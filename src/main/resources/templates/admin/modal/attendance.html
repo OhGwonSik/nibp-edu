@@ -1,0 +1,538 @@
+<th:block th:fragment="attendance" xmlns:th="http://www.thymeleaf.org">
+    <div id="attendance" class="layer_popup">
+        <div class="layer_popup_wrap">
+            <div class="popup_wrap wp1000">
+                <h1 class="p_tit">출석부</h1>
+                <div class="popup_inner">
+                    <div class="popup_cont_wrap">
+                        <div class="popup_cont_inner">
+                            <div class="table_desc mt30">
+                                <p>총 <strong id="total_count_p">34</strong>건이 검색되었습니다.</p>
+                                <div class="table_top_btn">
+                                    <a href="javascript:;" id="btn_exl_upload_p" class="s_btn_basic upload"><span>엑셀 업로드</span></a>
+                                    <a href="javascript:;" id="btn_exl_down_p" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+                                    <a href="javascript:;" id="btn_complete_all" class="btn_basic bg_type01">전체수료처리</a>
+                                </div>
+                            </div>
+                            <!-- 엑셀 업로드용 숨겨진 input -->
+                            <input type="file" id="excel_upload_input" accept=".xlsx,.xls" style="display:none;" />
+                            <div class="table_layout02 list_type mb20 o_h_300">
+                                <table>
+                                    <caption>회원목록</caption>
+                                    <colgroup id="att_colgroup"></colgroup>
+                                    <thead id="att_thead">
+                                    <tr>
+                                        <th scope="col" rowspan="2">번호</th>
+                                        <th scope="col" rowspan="2">구분</th>
+                                        <th scope="col" rowspan="2">회원아이디</th>
+                                        <th scope="col" rowspan="2">신청자명</th>
+                                        <th scope="col" rowspan="2">소속기관</th>
+                                        <th scope="col" colspan="1">교육일</th>
+                                        <th scope="col" rowspan="2">수료처리</th>
+                                    </tr>
+                                    <tr>
+                                        <th scope="col">2024-05-29</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="list_att_tbody"></tbody>
+                                </table>
+                                <span class="scroll_img">스크롤</span>
+                            </div>
+                            <div id="paging_wrap_p" class="paging_wrap">
+                                <a href="javascript:" class="first page_first">첫 페이지</a>
+                                <a href="javascript:" class="previous page_prev">전 페이지</a>
+                                <div class="namber pagination_container"></div>
+                                <a href="javascript:" class="next page_next">다음 페이지</a>
+                                <a href="javascript:" class="last page_last">끝 페이지</a>
+                            </div>
+                        </div>
+                        <div class="btn_wrap mt30">
+                            <a href="javascript:;" class="btn_basic bg_type02 btn_close_att_pop">닫기</a>
+                        </div>
+                    </div>
+                </div>
+                <a href="javascript:;" class="pop_close btn_close_att_pop">팝업 닫기</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        let attendance = {
+
+            /**
+             * 상태
+             */
+            state: {
+                all: [],        // 전체 목록
+                crclmOid: 0,
+                eduDates: [], // 교육일
+                eduPrograms : [], // { crclmPrgrmOid, crclmPrgrmDt, label }
+                uploadable: true, // 엑셀 업로드 가능 여부
+                pageId : null,
+                //pageInfo(페이징)
+                page: 1,  // 현재 페이지 번호
+                size: 10, // 한 페이지당 표시할 데이터 개수
+                total: 0, // 전체 데이터 총 개수
+                pages: 0 // 전체 페이지 수 (total / size)
+            },
+
+            /**
+             * 모달 show
+             */
+            initModal: function (data, pageId) {
+            	if(!pageId) return;
+                uiCommon.fnShowModal('attendance');
+                this.state.pageId = pageId;
+                this.init(data);
+            },
+
+            /**
+             * 초기 로드
+             */
+            init: function (data) {
+                this.state.crclmOid = data.crclmOid;
+                this.state.page = 1;
+
+                this.checkUploadable();
+                this.searchAttendanceList();
+                this.initEvent();
+            },
+
+            /**
+             * 업로드 가능 여부 확인
+             */
+            checkUploadable: async function () {
+                const _this = this;
+                try {
+                    const response = await API.get(`/api/admin/${_this.state.pageId}/course/attendance/excel/uploadable/${_this.state.crclmOid}`);
+                    _this.state.uploadable = response || false;
+
+                    // UI 업데이트
+                    if (_this.state.uploadable) {
+                        $('#btn_exl_upload_p').show();
+                    } else {
+                        $('#btn_exl_upload_p').hide();
+                    }
+                } catch (err) {
+                    console.error('업로드 가능 여부 확인 실패:', err);
+                    _this.state.uploadable = false;
+                    $('#btn_exl_upload_p').hide();
+                }
+            },
+
+            /**
+             * 이벤트 바인딩
+             */
+            initEvent: function () {
+                const _this = this;
+
+                // 엑셀 업로드 버튼
+                $('#btn_exl_upload_p').off("click").on('click', function (e) {
+                    e.preventDefault();
+
+                    // 업로드 가능 여부 재확인
+                    if (!_this.state.uploadable) {
+                        uiCommon.fnShowAlertModal('이미 출석부가 업로드되어 있습니다.\n출석부는 한 번만 업로드 가능합니다.');
+                        return;
+                    }
+
+                    $('#excel_upload_input').click();
+                });
+
+                // 엑셀 파일 선택 시
+                $('#excel_upload_input').off("change").on('change', async function (e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    // 파일 확장자 검증
+                    const strgFileNm = file.name;
+                    const fileTypeNm = strgFileNm.substring(strgFileNm.lastIndexOf('.') + 1).toLowerCase();
+                    if (fileTypeNm !== 'xlsx' && fileTypeNm !== 'xls') {
+                        uiCommon.fnShowAlertModal('엑셀 파일(.xlsx, .xls)만 업로드 가능합니다.');
+                        $(this).val('');
+                        return;
+                    }
+
+                    uiCommon.fnShowConfirmModal(
+                        '출석부 엑셀 파일을 업로드하시겠습니까?\n출석부는 교육당 한 번만 업로드 가능합니다.',
+                        async () => {
+                            uiCommon.fnHideConfirmModal();
+                            await _this.uploadAttendanceExcel(file);
+                            // 입력 초기화
+                            $('#excel_upload_input').val('');
+                        },
+                        () => {
+                            // 취소 시 입력 초기화
+                            $('#excel_upload_input').val('');
+                        }
+                    );
+                });
+
+                // 엑셀 다운로드 버튼
+                $('#btn_exl_down_p').off("click").on('click', async function (e) {
+                    e.preventDefault();
+
+                    const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                        title: '엑셀 다운로드 요청',
+                        defaultValue: '',
+                        placeholder: '사유 입력',
+                    });
+
+                    
+                    // 취소 시 조용히 종료
+                    if (reason === null) {
+                        return;
+                    }
+
+                    // 빈 값 체크
+                    if (reason.trim() === '') {
+                        uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                        return;
+                    }
+
+                    // 2자 미만 체크
+                    if (reason.trim().length < 2) {
+                        uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                        return;
+                    }
+
+                    const params = {
+                        pageId: 'attendance',
+                        crclmOid: attendance.state.crclmOid,
+                        reason: reason,
+                        page: attendance.state.page,
+                        size: attendance.state.size
+                    };
+
+                    try {
+                        await API.excelDownload(`/api/admin/${_this.state.pageId}/course/attendance/excel/export`, params);
+                    } catch (err) {
+                        console.error(err);
+                        uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+                    }
+                })
+
+                // 팝업 닫기 (중복 바인딩 방지: jQuery로 off/on)
+                $('#attendance').off('click', '.btn_close_att_pop')
+                    .on('click', '.btn_close_att_pop', (e) => {
+                        e.preventDefault();
+                        _this.resetState();
+                        uiCommon.fnHideModal("attendance");
+                    });
+
+                // 전체 수료 처리
+                $('#attendance').off('click', '#btn_complete_all')
+                    .on('click', '#btn_complete_all', async (e) => {
+                        e.preventDefault();
+
+                        if (!_this.state.all.length) {
+                            uiCommon.fnShowAlertModal('수강 인원이 없습니다.');
+                            return;
+                        }
+
+                        uiCommon.fnShowConfirmModal(
+                            "전체 수료처리를 진행하시겠습니까?",
+                            async () => {
+                                uiCommon.fnHideConfirmModal();
+                                await _this.updateCompletionAll();
+                            }
+                        );
+                    });
+
+                // 개별 수료 처리
+                $('#attendance').off('click', '.btn_complete_single')
+                    .on('click', '.btn_complete_single', async (e) => {
+                        e.preventDefault();
+
+                        const btn = e.currentTarget;
+                        const crclmOid = btn.dataset.crclmOid;
+                        const userId = btn.dataset.userId;
+                        const currentYn = btn.dataset.fnshYn;      // "Y" or "N"
+                        const nextYn = currentYn === "Y" ? "N" : "Y";    // 토글
+
+                        const fileExpln = nextYn === "Y"
+                            ? "해당 사용자를 수료 처리하시겠습니까?"
+                            : "해당 사용자의 수료를 취소하시겠습니까?";
+
+                        uiCommon.fnShowConfirmModal(fileExpln, async () => {
+                            uiCommon.fnHideConfirmModal();
+                            await _this.updateCompletionSingle(userId, crclmOid, nextYn);
+                        });
+                    });
+            },
+
+            /**
+             * 페이지네이션 렌더링
+             */
+            renderPagination: function () {
+                const _this = this;
+
+                // 공통 페이지네이션 함수 호출
+                uiCommon.pagination.render({
+                    currentPage: _this.state.page,
+                    totalPages: _this.state.pages,
+                    containerSelector: '#attendance #paging_wrap_p',
+                    onPageChange: function (page) {
+                        _this.state.page = page;
+                        _this.searchAttendanceList();
+                    }
+                });
+            },
+
+            /**
+             * 메인 테이블 렌더링
+             */
+            renderTable: function () {
+                const tbody = document.querySelector("#list_att_tbody");
+                tbody.innerHTML = "";
+
+                const list = this.state.all;
+                const eduPrograms = this.state.eduPrograms || [];
+                const colCnt = Math.max(eduPrograms.length, 1);
+
+                // 헤더를 교육일 개수만큼 동적으로 생성
+                const thead = document.querySelector("#att_thead");
+                if (thead) {
+                    thead.innerHTML = `
+                                        <tr>
+                                        <th scope="col" rowspan="2">번호</th>
+                                        <th scope="col" rowspan="2">구분</th>
+                                        <th scope="col" rowspan="2">회원아이디</th>
+                                        <th scope="col" rowspan="2">신청자명</th>
+                                        <th scope="col" rowspan="2">소속기관</th>
+                                        <th scope="col" colspan="${colCnt}">교육일</th>
+                                        <th scope="col" rowspan="2">수료처리</th>
+                                        </tr>
+                                        <tr>
+                        ${
+                            eduPrograms.length
+                                ? eduPrograms.map(p => `<th scope="col">${p.crclmPrgrmDt}</th>`).join("")
+                                : `<th scope="col">-</th>`
+                        }
+                        </tr>
+                    `;
+                }
+
+
+                const totalCols = 5 + colCnt + 1;
+
+                if (!list.length) {
+                    tbody.innerHTML = `<tr><td colspan="${totalCols}" class="tac">조회된 결과가 없습니다.</td></tr>`;
+                    document.querySelector("#attendance #total_count_p").textContent = 0;
+                    return;
+                }
+
+                list.forEach((item, i) => {
+                    const isCompleted = item.fnshYn === 'Y';
+                    const btnClass = isCompleted ? 'bg_type01' : 'bg_type02';
+                    const btnText = isCompleted ? '수료취소' : '수료처리';
+
+                    // 교육일(컬럼) 개수만큼 체크박스 셀 생성 (더미)
+                    const attendTds = eduPrograms.length
+                        ? eduPrograms.map(p => {
+                            const checked = item.attendanceMap?.[p.crclmPrgrmOid] ? "checked" : "";
+                            return `
+                                <td class="tac">
+                                <input type="checkbox"
+                                        class="chk_complete"
+                                        data-user-id="${item.userId}"
+                                        data-crclm-oid="${this.state.crclmOid}"
+                                        data-crclm-prgrm-oid="${p.crclmPrgrmOid}"
+                                        ${checked}
+                                        disabled>
+                                </td>
+                            `;
+                        }).join("")
+                        : `<td class="tac">-</td>`;
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                                    <td>${item.rn || i + 1}</td>
+                                    <td>${item.type || '-'}</td>
+                                    <td>${item.userId || '-'}</td>
+                                    <td>${item.userNm || '-'}</td>
+                                    <td>${item.instNm || '-'}</td>
+                                    ${attendTds}
+                                    <td>
+                                        <a href="#"
+                                        class="s_btn_basic btn_complete_single ${btnClass}"
+                                        data-user-id="${item.userId}"
+                                        data-crclm-oid="${this.state.crclmOid}"
+                                        data-fnsh-yn="${item.fnshYn}">
+                                        ${btnText}
+                                        </a>
+                                    </td>
+                                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.querySelector("#attendance #total_count_p").textContent = this.state.total;
+            },
+
+            updateCompletionAll: async function () {
+                try {
+                    const crclmOid = this.state.crclmOid;
+                    await API.patch(`/api/admin/${this.state.pageId}/course/user/completion-all`, { crclmOid });
+
+                    uiCommon.fnShowAlertModal("전체 수료 처리가 완료되었습니다.");
+                    await this.reloadData();
+                } catch (e) {
+                    uiCommon.fnShowAlertModal("전체 수료 처리 중 오류가 발생했습니다: " + e);
+                }
+            },
+
+            updateCompletionSingle: async function (userId, crclmOid, fnshYn) {
+                try {
+                     await API.patch(`/api/admin/${this.state.pageId}/course/user/completion`, {
+                        userId,
+                        crclmOid,
+                        fnshYn
+                    });
+
+                    const fileExpln = fnshYn === "Y" ? "수료 처리가 완료되었습니다." : "수료 취소 처리가 완료되었습니다.";
+
+                    uiCommon.fnShowAlertModal(fileExpln);
+                    await this.reloadData();
+
+                } catch (error) {
+                    uiCommon.fnShowAlertModal("수료 처리 중 오류: " + error);
+                }
+            },
+
+            reloadData: async function () {
+                await this.searchAttendanceList();
+            },
+
+            /**
+             * 교육일/출석 데이터
+             */
+            searchAttendanceList: async function () {
+				
+                // 1) 출석부 목록 조회(기존 그대로 유지)
+                const params = {
+                    crclmOid: this.state.crclmOid,
+                    page: this.state.page,
+                    size: this.state.size
+                };
+
+                const queryString = new URLSearchParams(params).toString();
+                const data = await API.get(`/api/admin/${this.state.pageId}/course/user/list?${queryString}`);
+
+                this.state.all = data.list || [];
+                this.state.total = data.total || 0;
+                this.state.pages = data.pages || 0;
+
+                // 2) 교육일(program_date) 조회해서 eduPrograms 세팅 (crclmPrgrmOid 순서)
+                try {
+                    const detail = await API.get(`/api/common/lecture/detail`, { crclmOid: this.state.crclmOid, isAdmin: 'Y' });
+                    const programList = detail?.programList || [];
+
+                    const programs = programList
+                        .map(p => ({
+                            crclmPrgrmOid: Number(p.program_no || p.crclmPrgrmOid),
+                            crclmPrgrmDt: (p.program_date || p.crclmPrgrmDt || '').toString().substring(0, 10),
+                        }))
+                        .filter(p => !!p.crclmPrgrmOid && !!p.crclmPrgrmDt)
+                        .sort((a, b) => a.crclmPrgrmOid - b.crclmPrgrmOid); // program_no 순서
+
+                    this.state.eduPrograms = programs;
+
+                } catch (e) {
+                    console.error("교육일 조회 실패:", e);
+                    this.state.eduPrograms = [];
+                }
+
+
+                // 2.5) 사용자별 출결 상태 조회
+                try {
+                    const attendList = await API.get(
+                        `/api/admin/${this.state.pageId}/course/attendance/map`,
+                        { crclmOid: this.state.crclmOid }
+                    );
+
+                    const attendMapByUserId = {};
+
+                    attendList.forEach(row => {
+                        const key = row.userId;                // dummy20
+                        const crclmPrgrmOid = Number(row.crclmPrgrmOid);
+
+                        if (!attendMapByUserId[key]) attendMapByUserId[key] = {};
+                        attendMapByUserId[key][crclmPrgrmOid] = (String(row.atndcStts).trim() === '출석');
+                    });
+
+                    // 기존 사용자 리스트에 매핑
+                    this.state.all.forEach(user => {
+                        user.attendanceMap = attendMapByUserId[user.userId] || {};
+                    });
+
+                } catch (e) {
+                    console.error('출결 데이터 조회 실패', e);
+                }
+
+                // 3) 렌더
+                this.renderTable();
+                this.renderPagination();
+            },
+
+            /**
+             * 엑셀 파일 업로드
+             */
+            uploadAttendanceExcel: async function (file) {
+                const _this = this;
+
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('crclmOid', _this.state.crclmOid);
+
+                    const response = await API.post(`/api/admin/${_this.state.pageId}/course/attendance/excel/upload`, formData);
+
+                    uiCommon.fnShowAlertModal('출석부가 성공적으로 업로드되었습니다.', () => {
+                        uiCommon.fnHideAlertModal();
+                        // 업로드 가능 여부 재확인 및 목록 재조회
+                        _this.checkUploadable();
+                        _this.searchAttendanceList();
+                    });
+
+                } catch (err) {
+                    console.error(err);
+                    const errorMsg = err?.response?.data?.message || '엑셀 업로드 중 오류가 발생했습니다.';
+                    uiCommon.fnShowAlertModal(errorMsg);
+                }
+            },
+
+            resetState: function () {
+                this.state.all = [];
+                this.state.eduDates = [];
+                this.state.page = 1;
+                this.state.total = 0;
+                this.state.pages = 0;
+
+                const tbody = document.querySelector('#list_att_tbody');
+                if (tbody) tbody.innerHTML = '';
+
+                const thead = document.querySelector('#att_thead');
+                if (thead) {
+                    thead.innerHTML = `
+    <tr>
+      <th scope="col" rowspan="2">번호</th>
+      <th scope="col" rowspan="2">구분</th>
+      <th scope="col" rowspan="2">회원아이디</th>
+      <th scope="col" rowspan="2">신청자명</th>
+      <th scope="col" rowspan="2">소속기관</th>
+      <th scope="col" colspan="1">교육일</th>
+      <th scope="col" rowspan="2">수료처리</th>
+    </tr>
+    <tr>
+      <th scope="col">-</th>
+    </tr>
+  `;
+                }
+
+
+                const cnt = document.querySelector('#attendance #total_count_p');
+                if (cnt) cnt.textContent = '0';
+            }
+        };
+
+    </script>
+</th:block>

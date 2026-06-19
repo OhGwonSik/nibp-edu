@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin100.mapper.Admin101Mapper">
+	<select id="selectUserWithFilter" parameterType="egovframework.admin.admin100.domain.Admin101filterDto" resultType="egovframework.admin.admin100.domain.Admin101ResponseDto">
+		<!-- selectUserWithFilter -->
+		SELECT
+			user_oid,
+			user_id,
+			user_nm_korn,
+			user_nm_eng,
+			CONCAT(${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}), '@', eml_dmn) AS email,
+			CONCAT(mpno_pfx, '-', ${schema}.fn_decrypt_aes(mpno_mid, #{aesKey}), '-', mpno_sfx) AS mpno,
+			inst_nm,
+			use_yn,
+			DATE_FORMAT(reg_dt, '%Y-%m-%d') AS reg_dt
+		FROM
+			${schema}.user
+		WHERE
+			user_stts != 'EXPIRED'
+			AND user_authrt = 'USER'
+			<if test="filter.keyword != null and filter.keyword != ''">
+				AND (UPPER(user_nm_korn) LIKE CONCAT('%', UPPER(#{filter.keyword}), '%') OR UPPER(user_id) LIKE CONCAT('%', UPPER(#{filter.keyword}), '%'))
+			</if>
+			<if test="filter.userNmKorn != null and filter.userNmKorn != ''">
+				AND UPPER(user_nm_korn) LIKE CONCAT('%', UPPER(#{filter.userNmKorn}), '%')
+			</if>
+			<if test="filter.emlLcal != null and filter.emlLcal != ''">
+				AND UPPER(${schema}.fn_decrypt_aes(eml_lcal, #{aesKey})) LIKE CAST(CONCAT('%', UPPER(#{filter.emlLcal}), '%') AS CHAR) collate utf8mb4_unicode_ci
+			</if>
+			<if test="filter.emlDmn != null and filter.emlDmn != ''">
+				AND UPPER(eml_dmn) LIKE CONCAT('%', UPPER(#{filter.emlDmn}), '%')
+			</if>
+			<if test="filter.mpno != null and filter.mpno != ''">
+				AND CONCAT(mpno_pfx, ${schema}.fn_decrypt_aes(mpno_mid, #{aesKey}), mpno_sfx) LIKE CAST(CONCAT('%', #{filter.mpno}, '%') AS CHAR) collate utf8mb4_unicode_ci
+			</if>
+			<if test="filter.instNm != null and filter.instNm != ''">
+				AND UPPER(inst_nm) LIKE CONCAT('%', UPPER(#{filter.instNm}), '%')
+			</if>
+			<if test="filter.regDt != null">
+				AND reg_dt <![CDATA[<]]> DATE_ADD(#{filter.regDt}, INTERVAL 1 DAY)
+			</if>
+			<if test="filter.useYn != null and filter.useYn != ''">
+				AND use_yn = #{filter.useYn}
+			</if>
+	</select>
+
+	<select	id="selectAdmin101_1UserDetail" parameterType="egovframework.admin.admin100.domain.Admin101_1ReqeustUserDetailDto" resultType="egovframework.admin.admin100.domain.Admin101_1ResponseUserDetailDto">
+		<!-- selectAdmin101_1UserDetail -->
+		SELECT
+		    user_oid,
+		    user_id,
+		    user_nm_korn,
+		    user_nm_eng,
+		    brdt,
+		    mpno_pfx,
+		    ${schema}.fn_decrypt_aes(mpno_mid, #{aesKey}) mpno_mid,
+		    mpno_sfx,
+			${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}) as eml_lcal,
+		    eml_dmn,
+			inst_oid,
+		    inst_nm,
+		    dept_nm,
+		    jbps_nm,
+		    use_yn,
+		    eml_rcptn_agre_yn
+		FROM
+			${schema}.user
+		WHERE
+			user_oid = #{detail.userOid}
+			AND user_id = #{detail.userId}
+			AND user_stts != 'EXPIRED'
+			AND use_yn = 'Y'
+	</select>
+
+	<select id="checkUserEmail" resultType="java.lang.Integer">
+		<!-- checkUserEmail -->
+		SELECT
+			COUNT(*)
+		FROM
+			${schema}.user
+		WHERE
+			CONCAT(${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}), '@', eml_dmn) = CAST(CONCAT(#{detail.emlLcal}, '@', #{detail.emlDmn}) AS CHAR)  collate utf8mb4_unicode_ci
+			<!-- AND user_id != #{detail.userId}  -->
+			AND user_oid != #{detail.userOid}
+	</select>	
+
+	<update id="updateAdmin101UserDetail" parameterType="egovframework.admin.admin100.domain.Admin101_1ReqeustUserDetailDto">
+		<!-- updateAdmin101UserDetail -->
+		UPDATE
+			${schema}.user
+		SET
+			<!-- 수정 불가능 항목 제거 (성명[한글] / 생년월일 / 아이디) -->
+			<trim prefixOverrides="" suffixOverrides=",">
+				<if test='userNmEng != null and userNmEng != ""'>
+					user_nm_eng = #{userNmEng},
+				</if>
+				<if test='mpnoPfx != null and mpnoPfx != ""'>
+					mpno_pfx = #{mpnoPfx},
+				</if>
+				<if test='mpnoMid != null and mpnoMid != ""'>
+					mpno_mid = #{mpnoMid},
+				</if>
+				<if test='mpnoSfx != null and mpnoSfx != ""'>
+					mpno_sfx = #{mpnoSfx},
+				</if>
+				<if test='emlLcal != null and emlLcal != ""'>
+					eml_lcal = #{emlLcal},
+				</if>
+				<if test='emlDmn != null and emlDmn != ""'>
+					eml_dmn = #{emlDmn},
+				</if>
+				<!--<if test='emlInpTyp != null and emlInpTyp != ""'>
+					eml_inp_typ = #{emlInpTyp},
+				</if>-->
+				<if test='instOid != null and instOid != ""'>
+					inst_oid = #{instOid},
+				</if>
+				<if test='instNm != null and instNm != ""'>
+					inst_nm = #{instNm},
+				</if>
+				<if test='deptNm != null and deptNm != ""'>
+					dept_nm = #{deptNm},
+				</if>
+				<if test='jbpsNm != null and jbpsNm != ""'>
+					jbps_nm = #{jbpsNm},
+				</if>
+				<if test='useYn != null and useYn != ""'>
+					use_yn = #{useYn},
+				</if>
+			<!-- 260220 이메일 수신 동의는 수정하지 않음.  -->
+			<!-- <if test='emlRcptnAgreYn != null and emlRcptnAgreYn != ""'>
+				eml_rcptn_agre_yn = #{emlRcptnAgreYn}
+			</if> -->
+			</trim>
+		WHERE
+			user_oid = #{userOid}
+			AND user_id = #{userId}
+	</update>
+</mapper>

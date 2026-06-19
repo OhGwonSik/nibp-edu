@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>비밀번호 재설정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">비밀번호 재설정</h3>
+
+    <div class="login_wrap">
+        <div class="login_tab_wrap">
+            <p class="tac" id="step_desc">
+                1단계의 본인인증, 2단계의 비밀번호 재설정을 진행해 주세요.
+            </p>
+
+            <div class="input_form02 mb30">
+                <h4 class="sstit pt0 pb10">1단계</h4>
+
+                <ul>
+                    <li>
+                        <label for="resetUserId">
+                            아이디
+                            <i class="hidden">필수 입력</i>
+                        </label>
+                        <div class="input_form_wrap">
+                            <input type="text"
+                                   id="resetUserId"
+                                   title="아이디입력"
+                                   aria-required="true"
+                                   required>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="text_box">
+                    <div class="help_text02">
+                        <ul>
+                            <li>아이디 입력 후 본인인증을 진행해 주세요.</li>
+                            <li>등록된 아이디와 본인인증 정보가 다른 경우 비밀번호 재설정이 불가합니다.</li>
+                            <li id="verify_success_msg" style="display:none; color:#008000;" aria-live="polite">
+                                본인인증이 완료되었습니다.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="btn_wrap mt10">
+                    <button type="button"
+                            class="btn_basic bg_green02"
+                            id="btn_checkplus">
+                        본인인증
+                    </button>
+                </div>
+
+                <!-- Step2: 처음엔 숨김 -->
+                <div id="step2_section" style="display:none;">
+                    <h4 class="sstit pt20 pb10">2단계</h4>
+
+                    <div class="text_box">
+                        <div class="help_text02">
+                            <ul>
+                                <li>비밀번호를 재설정해 주세요.</li>
+                                <li>비밀번호는 영문 대문자, 영문 소문자, 숫자, 특수문자 중 3가지 이상 조합하여 8자 이상으로 입력해 주세요.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li>
+                            <label for="new_pwd">
+                                새 비밀번호
+                                <i class="hidden">필수 입력</i>
+                            </label>
+                            <div class="input_form_wrap">
+                                <input type="password"
+                                       id="new_pwd"
+                                       title="새 비밀번호 입력"
+                                       autocomplete="new-password"
+                                       aria-required="false">
+                            </div>
+                        </li>
+
+                        <li>
+                            <label for="new_pwd_confirm">
+                                새 비밀번호 확인
+                                <i class="hidden">필수 입력</i>
+                            </label>
+                            <div class="input_form_wrap">
+                                <input type="password"
+                                       id="new_pwd_confirm"
+                                       title="새 비밀번호 확인 입력"
+                                       autocomplete="new-password"
+                                       aria-required="false">
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="btn_wrap mt10">
+                        <button type="button"
+                                class="btn_basic bg_green02"
+                                id="btn_save_pwd">
+                            비밀번호 저장
+                        </button>
+                    </div>
+                </div>
+
+                <input type="hidden" id="reset_verified" value="N">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const reset_pwd = {
+
+        state: {
+            verified: false
+        },
+
+        init: function () {
+            this.initEvent();
+
+            // Step2는 숨김 상태에서는 필수/접근성 속성 OFF
+            this.setStep2Required(false);
+        },
+
+        initEvent: function () {
+            const _this = this;
+
+            const btnCheckplus = document.getElementById("btn_checkplus");
+            const btnSave      = document.getElementById("btn_save_pwd");
+            const userIdInput  = document.getElementById("resetUserId");
+            const newPwd       = document.getElementById("new_pwd");
+            const newPwdC      = document.getElementById("new_pwd_confirm");
+
+            // 본인인증 버튼
+            if (btnCheckplus) {
+                btnCheckplus.addEventListener("click", function () {
+                    _this.openCheckplus();
+                });
+            }
+
+            // 아이디 input에서 Enter -> 본인인증 버튼 클릭
+            if (userIdInput && btnCheckplus) {
+                userIdInput.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        btnCheckplus.click();
+                    }
+                });
+            }
+
+            // 비밀번호 저장 버튼
+            if (btnSave) {
+                btnSave.addEventListener("click", function () {
+                    _this.savePassword();
+                });
+            }
+
+            // Step2 input에서 Enter -> 저장
+            if (newPwd && btnSave) {
+                newPwd.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        btnSave.click();
+                    }
+                });
+            }
+            if (newPwdC && btnSave) {
+                newPwdC.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        btnSave.click();
+                    }
+                });
+            }
+        },
+
+        setStep2Required: function (on) {
+            const newPwd  = document.getElementById("new_pwd");
+            const newPwdC = document.getElementById("new_pwd_confirm");
+
+            if (!newPwd || !newPwdC) return;
+
+            if (on) {
+                newPwd.setAttribute("required", "required");
+                newPwdC.setAttribute("required", "required");
+                newPwd.setAttribute("aria-required", "true");
+                newPwdC.setAttribute("aria-required", "true");
+            } else {
+                newPwd.removeAttribute("required");
+                newPwdC.removeAttribute("required");
+                newPwd.setAttribute("aria-required", "false");
+                newPwdC.setAttribute("aria-required", "false");
+            }
+        },
+
+        openCheckplus: function () {
+            const userIdInput = document.getElementById("resetUserId");
+            const userId = userIdInput ? userIdInput.value.trim() : "";
+
+            if (!userId) {
+                uiCommon.fnShowAlertModal('아이디를 입력해 주세요.', function () {
+                    userIdInput?.focus();
+                });
+                return;
+            }
+
+            const baseUrl = /*[[@{/api/common/portal/checkplus/main}]]*/ "/api/common/portal/checkplus/main";
+            const query = "?purpose=RESET_PWD&userId=" + encodeURIComponent(userId);
+
+            window.open(
+                baseUrl + query,
+                "checkplusPopup",
+                "width=500,height=650,scrollbars=yes"
+            );
+        },
+
+        /**
+         * NICE 인증 성공 시, 팝업에서 호출되는 함수
+         */
+        onNiceAuthSuccess: function (result) {
+            if (!result || result.success !== true) {
+                const msg = result && result.message
+                    ? result.message
+                    : '본인인증에 실패했습니다. 다시 시도해주세요.';
+
+                uiCommon.fnShowAlertModal(msg, function () {
+                    document.getElementById("resetUserId")?.focus();
+                });
+                return;
+            }
+
+            const desc = document.getElementById("step_desc");
+            if (desc) {
+                desc.textContent =
+                    "1단계 본인인증이 완료되었습니다. 이제 2단계 비밀번호 재설정을 진행해 주세요.";
+            }
+
+            this.state.verified = true;
+            document.getElementById("reset_verified").value = "Y";
+
+            // 성공 메시지 표시
+            const verifyMsg = document.getElementById("verify_success_msg");
+            if (verifyMsg) verifyMsg.style.display = "list-item";
+
+            // 아이디 입력 막기
+            const userIdInput = document.getElementById("resetUserId");
+            if (userIdInput) {
+                userIdInput.readOnly = true;
+                userIdInput.disabled = true;
+            }
+
+            // 본인인증 버튼 숨김
+            const btnCheckplus = document.getElementById("btn_checkplus");
+            if (btnCheckplus) {
+                btnCheckplus.style.display = "none";
+            }
+
+            // Step2 노출 + 필수 ON
+            const step2 = document.getElementById("step2_section");
+            if (step2) step2.style.display = "block";
+            this.setStep2Required(true);
+
+            // Step2 첫 입력으로 포커스 이동 (알럿 닫힌 뒤)
+            uiCommon.fnShowAlertModal(result.message || "휴대폰 본인인증이 완료되었습니다.", function () {
+                document.getElementById("new_pwd")?.focus();
+            });
+        },
+
+        savePassword: async function () {
+            const verifiedFlag = document.getElementById("reset_verified")?.value || "N";
+            if (verifiedFlag !== "Y") {
+                uiCommon.fnShowAlertModal("먼저 본인인증을 완료해 주세요.", function () {
+                    document.getElementById("resetUserId")?.focus();
+                });
+                return;
+            }
+
+            const newPwdEl  = document.getElementById("new_pwd");
+            const newPwdCEl = document.getElementById("new_pwd_confirm");
+
+            const data = {
+                newPswd: newPwdEl?.value || "",
+                newPwdConfirm: newPwdCEl?.value || ""
+            };
+
+            if (!this.validateResetPswd(data)) {
+                // validate 안에서 포커스까지 잡아줌
+                return;
+            }
+
+            try {
+                const result = await API.post("/auth/common/updatePswd", data);
+
+                // API 래퍼가 어떤 형태로 주는지 불명확해서 방어적으로 처리
+                // (기존 코드 유지 + 예외 케이스 보완)
+                if (result?.data?.success === false) {
+                    uiCommon.fnShowAlertModal(result.data.message || "비밀번호 변경에 실패했습니다.");
+                    return;
+                }
+
+                uiCommon.fnShowAlertModal("비밀번호가 변경되었습니다.", function () {
+                    location.href = "/login";
+                });
+            } catch (e) {
+                console.error("reset_pwd savePassword error", e);
+                uiCommon.fnShowAlertModal("서버 오류로 비밀번호 변경에 실패했습니다.");
+            }
+        },
+
+        validateResetPswd: function (data) {
+            const newPwdEl  = document.getElementById("new_pwd");
+            const newPwdCEl = document.getElementById("new_pwd_confirm");
+
+            if (!data.newPswd) {
+                uiCommon.fnShowAlertModal("새 비밀번호를 입력해 주세요.", function () {
+                    newPwdEl?.focus();
+                });
+                return false;
+            }
+
+            if (!data.newPwdConfirm) {
+                uiCommon.fnShowAlertModal("새 비밀번호 확인을 입력해 주세요.", function () {
+                    newPwdCEl?.focus();
+                });
+                return false;
+            }
+
+            if (data.newPswd !== data.newPwdConfirm) {
+                uiCommon.fnShowAlertModal("새 비밀번호와 비밀번호 확인이 일치하지 않습니다.", function () {
+                    newPwdCEl?.focus();
+                });
+                return false;
+            }
+
+            if (data.newPswd.length < 8) {
+                uiCommon.fnShowAlertModal("비밀번호는 8자 이상으로 입력해 주세요.", function () {
+                    newPwdEl?.focus();
+                });
+                return false;
+            }
+
+            let count = 0;
+            if (/[A-Z]/.test(data.newPswd)) count++;
+            if (/[a-z]/.test(data.newPswd)) count++;
+            if (/\d/.test(data.newPswd)) count++;
+            if (/[\W_]/.test(data.newPswd)) count++;
+
+            if (count < 3) {
+                uiCommon.fnShowAlertModal(
+                    "비밀번호는 영문 대문자, 영문 소문자, 숫자, 특수문자 중 3가지 이상 조합하여 8자 이상이어야 합니다.",
+                    function () { newPwdEl?.focus(); }
+                );
+                return false;
+            }
+
+            return true;
+        }
+    };
+
+    // 팝업에서 접근 가능하도록 전역 노출
+    window.reset_pwd = reset_pwd;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        reset_pwd.init();
+    });
+</script>
+</body>
+</html>

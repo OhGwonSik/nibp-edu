@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.common.audit.mapper.EmailSendLogMapper">
+
+    <!-- 여러 이메일로 사용자 정보 일괄 조회 -->
+    <select id="selectUsersByEmails" resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        SELECT
+            user_id AS userId,
+            user_nm_korn AS userNm,
+            ${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}) AS emlLcal,
+            eml_dmn AS emlDmn
+        FROM ${schema}.user
+        WHERE 1=1
+        <if test="emailSendLogs != null and emailSendLogs.size() > 0">
+            AND (
+            <foreach collection="emailSendLogs" item="email" separator=" OR ">
+                (${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}) = cast(#{email.emlLcal} as char) collate utf8mb4_unicode_ci
+                     AND eml_dmn = #{email.emlDmn})
+            </foreach>
+            )
+        </if>
+    </select>
+
+    <!-- 이메일 발송이력 일괄 등록 -->
+    <insert id="insertEmailSendLogBatch" parameterType="java.util.List">
+        INSERT INTO ${schema}.emll_sndng_hstry (
+               eml_lcal
+             , eml_dmn
+             , user_id
+             , user_nm
+             , eml_tmplt_oid
+             , sndng_dt
+             , sndng_rslt_cd
+             , fail_rsn
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+        (
+               #{item.emlLcal}
+             , #{item.emlDmn}
+             , #{item.userId}
+             , #{item.userNm}
+             , #{item.emlTmpltOid}
+             , NOW()
+             , #{item.sndngRsltCd}
+             , #{item.failRsn}
+        )
+        </foreach>
+    </insert>
+</mapper>

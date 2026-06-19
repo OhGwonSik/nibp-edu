@@ -1,0 +1,34 @@
+<header th:fragment="main_header" id="header" class="header"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+    <div class="header_wrap">
+        <h1 class="logo"><a th:href="@{/main}">konibo 국가생명윤리정책원 생명윤리 교육시스템</a></h1>
+        <a class="m_menu" href="#none">모바일메뉴</a>
+
+        <!-- GNB 영역: JS로 채움 -->
+        <nav class="gnb_wrap">
+            <ul id="gnbMenu"><!-- JS로 동적 메뉴 렌더링 --></ul>
+        </nav>
+
+        <div class="util_wrap">
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="login" title="로그인">로그인</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/signup/terms}" class="join" title="회원가입">회원가입</a>
+            <div sec:authorize="isAuthenticated()">
+                <strong th:text="${#authentication.principal.userNmKorn + '님'}"></strong>
+            </div>
+            <a sec:authorize="isAuthenticated()" href="javascript:API.logout();" class="logout" title="로그아웃">로그아웃</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/page/mypage01}" class="join" title="회원정보수정">회원정보수정</a>
+
+            <div class="all_menu">
+                <a href="javascript:;">전체메뉴 열기</a>
+                <div class="all_menu_layer">
+                    <div class="all_menu_wrap">
+                        <h2 class="sm_tit">전체메뉴</h2>
+                        <ul id="sitemapMenu"><!-- JS로 전체메뉴 렌더링 --></ul>
+                    </div>
+                    <a href="javascript:;" class="close_sitemap">전체메뉴 닫기</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

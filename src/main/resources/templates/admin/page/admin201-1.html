@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육관리 > 교육목록 > 교육상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">교육 상세정보</h3>
+        <div class="table_layout02 has_editor">
+            <table>
+                <caption>회원상세정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+                <tr>
+                    <th scope="row">교육명</th>
+                    <td id="admin201_1_course_nm" colspan="3"></td>
+                </tr>
+                <tr id="thumb_attach_row">
+                    <th scope="row">썸네일</th>
+                    <td colspan="3">
+                        <div class="table_layout">
+                            <table>
+                                <caption>첨부파일 : 파일명, 파일사이즈, 업로드일자, 다운로드</caption>
+                                <colgroup>
+                                    <col style="width: auto;">
+                                    <col style="width: 15%;">
+                                    <col style="width: 20%;">
+                                    <col style="width: 15%;">
+                                </colgroup>
+                                <thead>
+                                <tr>
+                                    <th scope="col">파일명</th>
+                                    <th scope="col">파일사이즈</th>
+                                    <th scope="col">업로드일자</th>
+                                    <th scope="col">다운로드</th>
+                                </tr>
+                                </thead>
+                                <tbody id="admin201_1_thumb_files_tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">주최기관</th>
+                    <td id="admin201_1_host_org_nm"></td>
+                    <th scope="row" class="bl">진행상태</th>
+                    <td id="admin201_1_progress_status"></td>
+                </tr>
+                <tr>
+                    <th scope="row">교육대상</th>
+                    <td><span id="admin201_1_edu_target"></span> <a href="javascript:;" id="admin201_1_btn_send_mail" class="s_btn_basic bg_type02 ml5">알람보내기</a></td>
+                    <th scope="row" class="bl">교육정원<br>(신청/승인/정원)</th>
+                    <td><span id="admin201_1_capacity_display">0</span> <a href="javascript:;" id="admin201_1_btn_attend" class="s_btn_basic bg_type02 ml5">출석부</a></td>
+                </tr>
+                <tr>
+                    <th scope="row">교육기간</th>
+                    <td id="admin201_1_edu_period"></td>
+                    <th scope="row" class="bl">교육시간</th>
+                    <td id="admin201_1_learn_time"></td>
+                </tr>
+                <tr>
+                    <th scope="row">교육방법</th>
+                    <td id="admin201_1_edu_method"></td>
+                    <th scope="row" class="bl">교육장소</th>
+                    <td id="admin201_1_course_loc"></td>
+                </tr>
+                <tr>
+                    <th scope="row">교육신청기간</th>
+                    <td id="admin201_1_rcpt_period"></td>
+                    <th scope="row" class="bl">신청방법</th>
+                    <td id="admin201_1_apply_method"></td>
+                </tr>
+                <tr>
+                    <th scope="row">교육내용(교육소개)</th>
+                    <td id="admin201_1_course_content" class="post-content" colspan="3"></td>
+                </tr>
+                <tr>
+                    <th scope="row">제출서류 여부</th>
+                    <td id="admin201_1_submit_doc_required"></td>
+                    <th scope="row">접수승인 여부</th>
+                    <td id="admin201_1_rcpt_approval"></td>
+                </tr>
+                <tr>
+                    <th scope="row">만족도 조사</th>
+                    <td id="admin201_1_survey_yn"></td>
+                    <th scope="row" class="bl">만족도 조사기간</th>
+                    <td id="admin201_1_survey_period"></td>
+                </tr>
+                <tr>
+                    <th scope="row">만족도 설문지</th>
+                    <td><span id="admin201_1_survey_title"></span> <a href="javascript:;" id="admin201_1_btn_survey_result" class="s_btn_basic bg_type02 ml5">조사결과보기</a></td>
+                    <th scope="row">사용자 페이지 공개</th>
+                    <td id="admin201_1_show_yn"></td>
+                </tr>
+                <!--<tr>
+                    <th scope="row" class="bl">과제제출 여부</th>
+                    <td id="admin201_1_assign_submit"></td>
+                </tr>-->
+                </tbody>
+            </table>
+        </div>
+        <h4 class="sstit">교육구성</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>교육구성</caption>
+                <colgroup>
+                    <col style="width: 143px;">
+                    <col style="width: auto;">
+                    <col style="width: 17%;">
+                    <col style="width: 12%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">교육일자</th>
+                    <th scope="col">내용</th>
+                    <th scope="col">강사명</th>
+                    <th scope="col">교육시간</th>
+                </tr>
+                </thead>
+                <tbody id="admin201_1_program_tbody"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <h4 class="sstit">수료기준</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>수료기준</caption>
+                <colgroup>
+                    <col style="width: 25%">
+                    <col style="width: 25%">
+                    <col style="width: 25%">
+                    <col style="width: 25%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">출석</th>
+                    <th scope="col">시험</th>
+                    <th scope="col">만족도조사</th>
+                    <th scope="col">수료기준점수</th>
+                </tr>
+                </thead>
+                <tbody id="admin201_1_completion_tbody">
+                <tr>
+                    <td id="admin201_1_attend_score">100 점</td>
+                    <td id="admin201_1_exam_score">50 점</td>
+                    <td id="admin201_1_survey_required">응시</td>
+                    <td id="admin201_1_completion_score">100 점</td>
+                </tr>
+                </tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <h4 class="sstit">추천교육과정</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>추천교육과정</caption>
+                <colgroup>
+                    <col style="width: 122px;">
+                    <col style="width: 178px;">
+                    <col style="width: auto;">
+                    <col style="width: 14%;">
+                    <col style="width: 14%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">교육방법</th>
+                    <th scope="col">교육대상</th>
+                    <th scope="col">교육명</th>
+                    <th scope="col">신청기간</th>
+                    <th scope="col">교육기간</th>
+                </tr>
+                </thead>
+                <tbody id="admin201_1_recommend_tbody"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div class="btn_wrap">
+            <a href="javascript:;" id="admin201_1_btn_list" class="btn_basic bg_type01">목록</a>
+            <a href="javascript:;" id="admin201_1_btn_update" class="btn_basic bg_type02">수정</a>
+            <a href="javascript:;" id="admin201_1_btn_delete" class="btn_basic line_type02">삭제</a>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="admin_modal">
+    <th:block th:replace="~{admin/modal/attendance :: attendance}"></th:block>
+    <th:block th:replace="~{admin/modal/select_template :: select_template}"></th:block>
+</th:block>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin201_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],        // 전체
+            crclmOid: null,
+            pageId: 'admin201',
+            strgFilePath: /*[[${basicFilePath}]]*/'',
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // 이벤트 바인딩
+            this.initEvent();
+
+            // 데이터 조회
+            this.fnGetData();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            const params = new URLSearchParams(window.location.search);
+            _this.state.crclmOid = params.get("crclmOid");
+
+            // 목록 버튼 클릭
+            $("#admin201_1_btn_list").on("click", function () {
+                location.href = contextPath + '/admin/page/admin201';
+            });
+
+            // 수정 버튼 클릭
+            $("#admin201_1_btn_update").on("click", function () {
+                if (!_this.state.crclmOid) {
+                    uiCommon.fnShowAlertModal("교육 정보를 찾을 수 없습니다.");
+                    return;
+                }
+                location.href = contextPath + "/admin/page/admin201-2?crclmOid=" + encodeURIComponent(_this.state.crclmOid);
+            });
+
+            // 삭제 버튼 클릭
+            $("#admin201_1_btn_delete").on("click", function () {
+                _this.fnDelete();
+            });
+            
+            // 출석부 버튼 클릭
+            document.querySelector("#admin201_1_btn_attend").addEventListener("click", function (e) {
+            	e.preventDefault();
+
+            	const crclmOid = admin201_1.state.crclmOid;
+            	attendance.initModal({crclmOid}, _this.state.pageId);
+            });	            
+
+            document.querySelector("#admin201_1_btn_send_mail").addEventListener("click", async function (e) {
+            	e.preventDefault();
+                try {
+                    // 수신자 정보 조회
+                    const recipients = await API.post('/api/admin/admin201/course/select-user-info', admin201_1.state.crclmOid);
+
+                    // 모달 열기
+                    selectTemplate.initModal(recipients);
+                } catch (error) {
+                    console.error('수신자 조회 실패:', error);
+                }
+            });
+            
+            $("#admin201_1_btn_survey_result").on("click", function (e) {
+                e.preventDefault();
+                
+                const data = _this.state.all;
+                const srvyOid = data.srvyOid; 
+                const crclmOid = _this.state.crclmOid; 
+
+                if (srvyOid && crclmOid) {
+                    location.href = `${contextPath}/admin/page/admin502-1?srvyOid=${srvyOid}&crclmOid=${crclmOid}`;
+                } else {
+                    uiCommon.fnShowAlertModal("설문 정보 또는 교육 정보가 부족하여 페이지를 이동할 수 없습니다.");
+                }
+            });            
+        },
+
+        /**
+         * 데이터 조회
+         */
+        fnGetData: async function () {
+            const crclmOid = this.state.crclmOid;
+
+            try {
+                const response = await API.get('/api/admin/admin201/course/detail?crclmOid=' + crclmOid);
+
+                // 페이지 데이터에 저장
+                this.state.all = response;
+                this.renderTable();
+            } catch (error) {
+                console.error('목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const data = this.state.all;
+
+            if (!data) {
+                console.error('데이터가 없습니다.');
+                return;
+            }
+
+            // 기본 정보 렌더링
+            document.getElementById('admin201_1_course_nm').textContent = data.crclmNm || '';
+            document.getElementById('admin201_1_host_org_nm').textContent = data.hstInstNm || '';
+            document.getElementById('admin201_1_progress_status').textContent = data.progressStatus || data.statusNm || '';
+            document.getElementById('admin201_1_edu_target').textContent = data.eduTrgtNm || '';
+            document.getElementById('admin201_1_capacity_display').textContent = data.eduPscpVl ? `${data.applyCnt || 0}/${data.approveCnt || 0}/${data.eduPscpVl || 0} 명`: '';
+            document.getElementById('admin201_1_edu_period').textContent = data.ednstBgngDt && data.ednstEndDt ? `${data.ednstBgngDt} ~ ${data.ednstEndDt}` : '';
+            document.getElementById('admin201_1_learn_time').textContent = data.lrnHrVl ? `${data.lrnHrVl}${data.lrnHrUnit || '분'}` : '';
+            document.getElementById('admin201_1_edu_method').textContent = data.eduMthdNm || '';
+            document.getElementById('admin201_1_course_loc').textContent = data.eduPlc || '';
+            document.getElementById('admin201_1_rcpt_period').textContent = data.rcptBgngDt && data.rcptEndDt ? `${data.rcptBgngDt} ~ ${data.rcptEndDt}` : '';
+            document.getElementById('admin201_1_apply_method').textContent = data.aplyMthd || '';
+            document.getElementById('admin201_1_course_content').innerHTML = data.crclmCn || '';
+            document.getElementById('admin201_1_submit_doc_required').textContent = data.sbmsnDcmntEsntlYn === 'Y' ? '제출' : '불필요';
+            // document.getElementById('admin201_1_assign_submit').textContent = data.asmtSbmsnYn === 'Y' ? '제출' : '불필요';
+            document.getElementById('admin201_1_survey_yn').textContent = data.srvyYn === 'Y' ? '응시' : '미응시';
+            document.getElementById('admin201_1_survey_period').textContent = data.srvyBgngDt && data.srvyEndDt ? `${data.srvyBgngDt} ~ ${data.srvyEndDt}` : '';
+            document.getElementById('admin201_1_survey_title').textContent = data.srvyTtl || data.surveyNm || '';
+            document.getElementById('admin201_1_rcpt_approval').textContent = data.rcptAprvYn === 'Y' ? '예' : '아니오';
+            document.getElementById('admin201_1_show_yn').textContent = data.showYn === 'Y' ? '공개' : '비공개';
+
+            // 조사결과보기 버튼
+			const surveyResultBtn = document.getElementById('admin201_1_btn_survey_result');
+			if (surveyResultBtn) {
+			    const isVisible = data.srvyYn === 'Y'; // 만족도 조사 실시 여부
+			
+			    // 로컬 시간 기준으로 오늘 날짜(YYYY-MM-DD) 생성
+			    const now = new Date();
+			    const year = now.getFullYear();
+			    const month = String(now.getMonth() + 1).padStart(2, '0');
+			    const day = String(now.getDate()).padStart(2, '0');
+			    const todayStr = `${year}-${month}-${day}`; 
+			    
+			    // 시작일(srvyBgngDt)이 존재하고, 오늘이 시작일과 같거나 그 이후라면 활성화
+			    const isStarted = data.srvyBgngDt && todayStr >= data.srvyBgngDt;
+			    
+			    // 시작되지 않았을 때만 비활성화
+			    const isDisabled = !isStarted;
+			
+			    surveyResultBtn.style.display = isVisible ? '' : 'none';
+			    surveyResultBtn.disabled = isDisabled;
+			    surveyResultBtn.style.opacity = isDisabled ? 0.3 : 1;
+			    surveyResultBtn.style.pointerEvents = isDisabled ? 'none' : '';
+			}
+
+            const sendMailBtn = document.getElementById('admin201_1_btn_send_mail');
+            if (sendMailBtn) {
+                sendMailBtn.style.display = (data.progressStatus === '접수완료' || data.statusNm === '접수완료') ? '' : 'none';
+            }
+
+            // 교육구성 테이블 렌더링
+            this.renderProgramTable(data.programList || []);
+
+            // 수료기준 렌더링
+            this.renderCompletionTable(data);
+
+            // 추천교육과정 렌더링
+            this.renderRecommendTable(data.recommendList || []);
+
+            // 썸네일 렌더링
+            this.renderThumbFile(data.thumbFile || {});
+        },
+
+        /**
+         * 교육구성 테이블 렌더링
+         */
+        renderProgramTable: function (programs) {
+            const tbody = document.getElementById('admin201_1_program_tbody');
+            tbody.innerHTML = '';
+
+            if (!programs || programs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="tac">조회된 결과가 없습니다.</td></tr>';
+                return;
+            }
+
+            programs.forEach((program) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${program.crclmPrgrmDt || ''}</td>
+                    <td>${program.crclmPrgrmNm || program.programName || ''}</td>
+                    <td>${program.instr || ''}</td>
+                    <td>${program.crclmPrgrmHr || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        },
+
+        /**
+         * 수료기준 테이블 렌더링
+         */
+        renderCompletionTable: function (data) {
+            document.getElementById('admin201_1_attend_score').textContent = `${data.atrtCrtrScr || '-'} 점`;
+            document.getElementById('admin201_1_exam_score').textContent = `${data.testScrcrtrScr || '-'} 점`;
+            document.getElementById('admin201_1_survey_required').textContent = data.srvyYn === 'Y' ? '응시' : '미응시';
+            document.getElementById('admin201_1_completion_score').textContent = `${data.fnshCrtrScr || '-'} 점`;
+        },
+
+        /**
+         * 추천교육과정 테이블 렌더링
+         */
+        renderRecommendTable: function (courses) {
+            const tbody = document.getElementById('admin201_1_recommend_tbody');
+            tbody.innerHTML = '';
+
+            if (!courses || courses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="tac">조회된 결과가 없습니다.</td></tr>';
+                return;
+            }
+
+            courses.forEach((course) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${course.eduMthdNm || ''}</td>
+                    <td>${course.eduTrgtNm || ''}</td>
+                    <td>${course.crclmNm || ''}</td>
+                    <td>${course.rcptBgngDt || ''}</td>
+                    <td>${course.ednstBgngDt || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        },
+
+        /**
+         * 썸네일 렌더링
+         */
+        renderThumbFile: function (thumb) {
+            const _this = this;
+            const tbody = document.getElementById('admin201_1_thumb_files_tbody');
+            tbody.innerHTML = '';
+
+            // 파일이 없는경우. 임시로 기본 이미지로 표시
+            if (!thumb || !(thumb.orgnlFileNm || thumb.strgFileNm) || !thumb.fileOid) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="tac">기본 이미지</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const strgFileCpct = common.bytesToMB(thumb.strgFileCpct || 0);
+            const regDt = common.formatDate(thumb.regDt);
+            const courseThumbNo = thumb.fileOid;
+
+            const fileRow = 
+                '<tr>\n' +
+                '<td><div class="tal">' + thumb.orgnlFileNm + '</div></td>\n' +
+                '<td>' + strgFileCpct + '</td>\n' +
+                '<td>' + regDt + '</td>\n' +
+                '<td><a href="' + _this.state.strgFilePath + thumb.strgSmlFilePath + '/' + thumb.strgSmlFileNm + '" class="a_link" download = ' + thumb.orgnlFileNm + '>다운로드</a></td>\n' +
+                '</tr>\n';
+
+            tbody.insertAdjacentHTML('beforeend', fileRow);
+        },
+
+        /**
+         * 교육 삭제
+         */
+        fnDelete: function () {
+            if (!this.state.crclmOid) {
+                uiCommon.fnShowAlertModal('교육 정보를 찾을 수 없습니다.');
+                return;
+            }
+            const crclmOid = this.state.crclmOid;
+
+            uiCommon.fnShowConfirmModal('해당 교육 정보를 삭제하시겠습니까?', async function () {
+                uiCommon.fnHideConfirmModal();
+                try {
+                    await API.patch(`/api/admin/admin201/course/delete/${crclmOid}`);
+                    uiCommon.fnShowAlertModal('삭제되었습니다.', function () {
+                        window.location.href = contextPath + '/admin/page/admin201';
+                    });
+                } catch (error) {
+                    console.error('삭제 실패:', error);
+                    uiCommon.fnShowAlertModal('삭제에 실패했습니다.');
+                }
+            });
+        }
+    };
+
+    $(document).ready(function () {
+        admin201_1.init();
+    });
+</script>
+</body>
+</html>

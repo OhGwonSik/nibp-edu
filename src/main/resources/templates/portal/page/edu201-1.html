@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육안내 > 교육일정 안내 > 교육상세</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">교육상세</h3>
+    <div class="education_list">
+        <!--섬네일 및 제목 영역--------------------------------->
+        <div class="education_inner">
+            <p class="education_img">
+                <img id="edu201_thumb_img"
+                     src="./images/s_img.png"
+                     alt="교육 썸네일 이미지">
+            </p>
+
+            <div class="education_detail" style="flex: 1;">
+                <h3 class="sstit" id="edu201_title">
+                    <!-- 교육명 -->
+                </h3>
+                <div class="day">
+                    <em id="edu201_edu_method_label" style="margin-left:auto; display:block; text-align:right;"></em>
+                </div>
+                <div class="btn_ing">
+                    <span id="edu201_status_label"></span>
+                    <a href="javascript:;" id="edu201_btn_apply">수강신청</a>
+                </div>
+            </div>
+        </div>
+        <!--/섬네일 및 제목 영역--------------------------------->
+
+        <!--내용텝이 나오는 부분--------------------------------->
+        <div class="education_description">
+            <div class="description_tab fixed" id="edu201_tab">
+                <ul>
+                    <li><a class="on" href="javascript:;" data-target="#sec_intro">교육소개</a></li>
+                    <li><a href="javascript:;" data-target="#sec_apply">신청정보</a></li>
+                    <li><a href="javascript:;" data-target="#sec_course">교육구성</a></li>
+                    <li><a href="javascript:;" data-target="#sec_standard">수료기준</a></li>
+                    <li><a href="javascript:;" data-target="#sec_recommend">추천교육과정</a></li>
+                </ul>
+            </div>
+
+            <!-- 교육소개 -->
+            <div class="desc_section" id="sec_intro">
+                <h3 class="sstit">교육소개</h3>
+                <div class="education_text post-content" id="edu201_intro">
+                    <!-- crclmCn 들어올 영역 -->
+                </div>
+            </div>
+
+            <!-- 신청정보 -->
+            <div class="desc_section" id="sec_apply">
+                <h3 class="sstit">신청정보</h3>
+                <div class="table_layout t_tal">
+                    <table style="table-layout: fixed">
+                        <caption>신청정보 테이블</caption>
+                        <colgroup>
+                            <col style="min-width: 100px;">
+                            <col style="width: auto;">
+                            <col style="min-width: 100px;">
+                            <col style="width: auto;">
+                        </colgroup>
+                        <tbody>
+                        <tr>
+                            <th scope="row">주최기관</th>
+                            <td colspan="3" id="edu201_host_org_nm">-</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">교육대상</th>
+                            <td id="edu201_edu_target">-</td>
+                            <th scope="row">신청인원/정원</th>
+                            <td id="edu201_apply_capacity">-</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">교육기간</th>
+                            <td id="edu201_edu_period">-</td>
+                            <th scope="row">교육시간</th>
+                            <td id="edu201_learn_time">-</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">교육방법</th>
+                            <td id="edu201_edu_method">-</td>
+                            <th scope="row">교육장소</th>
+                            <td id="edu201_course_loc">-</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">교육신청기간</th>
+                            <td id="edu201_rcpt_period">-</td>
+                            <th scope="row">신청방법</th>
+                            <td id="edu201_apply_method">-</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">만족도 조사</th>
+                            <td id="edu201_survey_yn">-</td>
+                            <th scope="row">만족도 조사기간</th>
+                            <td id="edu201_survey_period">-</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">제출서류</th>
+                            <td id="edu201_submit_doc_required" colspan="3">-</td>
+                        </tr>
+                        <!--<th scope="row">과제제출</th>
+                        <td id="edu201_assign_submit">-</td>-->
+                        </tbody>
+                    </table>
+                    <span class="scroll_img">스크롤</span>
+                </div>
+            </div>
+
+            <!-- 교육구성 -->
+            <div class="desc_section" id="sec_course">
+                <h3 class="sstit">교육구성</h3>
+                <div class="table_layout">
+                    <table>
+                        <caption>교육구성 테이블</caption>
+                        <colgroup>
+                            <col style="width: 145px;">
+                            <col style="width: auto;">
+                            <col style="width: 13%;">
+                            <col style="width: 15%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">교육일자</th>
+                            <th scope="col">내용</th>
+                            <th scope="col">강사명</th>
+                            <th scope="col">교육시간</th>
+                        </tr>
+                        </thead>
+                        <tbody id="edu201_program_tbody">
+                        <!-- 프로그램 리스트 -->
+                        </tbody>
+                    </table>
+                    <span class="scroll_img">스크롤</span>
+                </div>
+            </div>
+
+            <!-- 수료기준 -->
+            <div class="desc_section" id="sec_standard">
+                <h3 class="sstit">수료기준</h3>
+                <div class="table_layout">
+                    <table>
+                        <caption>수료기준 테이블</caption>
+                        <colgroup>
+                            <col style="width: 25%">
+                            <col style="width: 25%">
+                            <col style="width: 25%">
+                            <col style="width: 25%">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">출석</th>
+                            <th scope="col">시험</th>
+                            <th scope="col">만족도조사</th>
+                            <th scope="col">수료기준점수</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td id="edu201_attend_score">- 점</td>
+                            <td id="edu201_exam_score">- 점</td>
+                            <td id="edu201_survey_required">-</td>
+                            <td id="edu201_completion_score">- 점</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <span class="scroll_img">스크롤</span>
+                </div>
+            </div>
+
+            <!-- 추천교육과정 -->
+            <div class="desc_section" id="sec_recommend">
+                <h3 class="sstit">추천교육과정</h3>
+                <div class="table_layout">
+                    <table>
+                        <caption>추천교육과정 테이블</caption>
+                        <colgroup>
+                            <col style="width: 15%;">
+                            <col style="width: 15%;">
+                            <col style="width: auto;">
+                            <col style="width: 190px;">
+                            <col style="width: 190px;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">교육방법</th>
+                            <th scope="col">교육대상</th>
+                            <th scope="col">교육명</th>
+                            <th scope="col">신청기간</th>
+                            <th scope="col">교육기간</th>
+                        </tr>
+                        </thead>
+                        <tbody id="edu201_recommend_tbody">
+                        <!-- 추천 교육과정 -->
+                        </tbody>
+                    </table>
+                    <span class="scroll_img">스크롤</span>
+                </div>
+            </div>
+        </div>
+        <!--/내용텝이 나오는 부분--------------------------------->
+        <div class="btn_wrap mt20">
+            <a href="/page/edu102?view=list" class="btn_basic bg_green02 wp100">목록</a>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const edu201_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            crclmOid: null,
+            data: null,
+            strgFilePath: /*[[${basicFilePath}]]*/ '' // 업로드 디렉토리 경로
+        },
+
+        // 썸네일 기본 매핑 (없으면 공용)
+        THUMBNAIL_BY_TARGET: {
+            GEN: '/portal/images/s_img.png',
+            EMB: '/portal/images/s_img01.png',
+            BIO: '/portal/images/s_img02.png',
+            ETC: '/portal/images/s_img03.png'
+        },
+        DEFAULT_THUMBNAIL: '/portal/images/s_img04.png',
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            const params = new URLSearchParams(window.location.search);
+            this.state.crclmOid = params.get("crclmOid");
+
+            if (!this.state.crclmOid) {
+                uiCommon.fnShowAlertModal('교육 정보를 찾을 수 없습니다.');
+                // 필요하면 목록으로 이동
+                // location.href = '/page/edu201';
+                return;
+            }
+
+            this.initEvent();
+            this.fetchDetail();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 상단 탭 클릭 → 해당 섹션으로 스크롤 이동
+            const tabRoot = document.querySelector(".description_tab");
+            if (tabRoot) {
+                tabRoot.addEventListener("click", function (e) {
+                    const a = e.target.closest("a[data-target]");
+                    if (!a) return;
+
+                    e.preventDefault();
+
+                    // 탭 on 변경
+                    tabRoot.querySelectorAll("a").forEach(el => el.classList.remove("on"));
+                    a.classList.add("on");
+
+                    // 타겟 섹션으로 스크롤
+                    const targetSelector = a.getAttribute("data-target");
+                    const target = document.querySelector(targetSelector);
+                    if (target) {
+                        const headerOffset = 120; // 상단 고정 헤더 높이에 맞춰 조정 가능
+                        const rect = target.getBoundingClientRect();
+                        const offsetTop = window.pageYOffset + rect.top - headerOffset;
+
+                        window.scrollTo({
+                            top: offsetTop,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            }
+
+            // 수강신청 버튼
+            const applyBtn = document.getElementById("edu201_btn_apply");
+            if (applyBtn) {
+                applyBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    if (!_this.state.crclmOid) {
+                        uiCommon.fnShowAlertModal('교육 정보를 찾을 수 없습니다.');
+                        return;
+                    }
+                    window.location.href = contextPath + '/page/edu201-2?crclmOid=' + encodeURIComponent(_this.state.crclmOid);
+                });
+            }
+        },
+
+        /**
+         * 상세 데이터 조회
+         */
+        fetchDetail: async function () {
+            try {
+                const resp = await API.get('/api/common/lecture/detail?crclmOid=' + this.state.crclmOid);
+                this.state.data = resp;
+                this.render();
+            } catch (error) {
+                console.error('상세 조회 실패:', error);
+                uiCommon.fnShowAlertModal('교육 상세 정보를 불러오지 못했습니다.');
+            }
+        },
+
+        /**
+         * 날짜 포맷터
+         */
+        fmtDate: function (d) {
+            return d ? ('' + d).substring(0, 10) : '';
+        },
+
+        /**
+         * 진행상태 코드 → 한글명
+         */
+        getStatusLabel: function (code) {
+            switch (code) {
+                case "WRC":
+                    return "모집 예정";
+                case "RCV":
+                    return "모집중";
+                case "RCF":
+                    return "교육 시작 전";
+                case "ING":
+                    return "교육진행";
+                case "END":
+                    return "교육종료";
+                default:
+                    return "";
+            }
+        },
+
+        /**
+         * 진행상태 정규화
+         * - 코드/라벨 필드가 있으면 우선 사용
+         * - progressStatus에 코드 or 한글이 들어와도 모두 커버
+         */
+        normalizeStatus: function (data) {
+            const raw      = data.progressStatus   || "";  // 예전 구조: '모집중' 같은 한글 or 코드
+            const cdFromRow= data.progressStatusCd || "";  // 새 구조: 코드
+            const nmFromRow= data.progressStatusNm || "";  // 새 구조: 한글명
+
+            let cd = cdFromRow;
+            let nm = nmFromRow;
+
+            const knownCodes = ["WRC", "RCV", "RCF", "ING", "END"];
+
+            // progressStatusCd가 없다면, raw가 코드값일 수 있음
+            if (!cd && raw && knownCodes.includes(raw)) {
+                cd = raw;
+            }
+
+            // 코드가 있으면 라벨 매핑
+            if (cd && !nm) {
+                nm = this.getStatusLabel(cd);
+            }
+
+            // 여전히 라벨이 비어 있고, raw 값이 한글 문구라면 그대로 라벨 사용
+            if (!nm && raw && !knownCodes.includes(raw)) {
+                nm = raw;
+            }
+
+            return {
+                code: cd,
+                label: nm
+            };
+        },
+
+        /**
+         * 화면 전체 렌더링
+         */
+        render: function () {
+            const data = this.state.data;
+            if (!data) return;
+
+            const eduPeriod    = [this.fmtDate(data.ednstBgngDt), this.fmtDate(data.ednstEndDt)].filter(Boolean).join(' ~ ');
+            const rcptPeriod   = [this.fmtDate(data.rcptBgngDt), this.fmtDate(data.rcptEndDt)].filter(Boolean).join(' ~ ');
+            const surveyPeriod = [this.fmtDate(data.srvyBgngDt), this.fmtDate(data.srvyEndDt)].filter(Boolean).join(' ~ ');
+
+            const learnTimeLabel = data.lrnHrVl
+                ? `${data.lrnHrVl}${data.lrnHrUnit || '분'}`
+                : '';
+
+            const methodLabel  = data.eduMthdNm || '';
+            const targetNm     = data.eduTrgtNm || '';
+
+            // 진행상태 정규화 (코드/라벨 둘 다 확보)
+            const status = this.normalizeStatus(data);
+
+            // ===== 상단 썸네일/헤더 =====
+            const imgEl = document.getElementById("edu201_thumb_img");
+            if (imgEl) {
+                const baseFilePath = this.state.strgFilePath || '';
+                const actualFilePath = data.strgFilePath || data.file_path;
+                const actualFileName = data.strgFileNm || data.fileNm || data.file_name;
+                let thumbnailUrl = '';
+
+                if (actualFilePath && actualFileName) {
+                    const relativePath = actualFilePath.startsWith('/') ? actualFilePath.substring(1) : actualFilePath;
+                    const thumbnailFileName = common.changeToThumbnailPath(actualFileName) || actualFileName;
+                    thumbnailUrl = baseFilePath + (baseFilePath.endsWith('/') ? '' : '/') + relativePath + '/' + thumbnailFileName;
+                } else if (data.thumbnailUrl) {
+                    const url = data.thumbnailUrl.trim();
+                    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
+                    
+                    if (url.includes('/course_thumb/')) {
+                        thumbnailUrl = baseFilePath + (baseFilePath.endsWith('/') ? '' : '/') + common.changeToMiddleImagePath(cleanUrl);
+                    } else {
+                        const thumbnailPath = common.changeToMiddleImagePath(url) || url;
+                        const finalPath = thumbnailPath.startsWith('/') ? thumbnailPath.substring(1) : thumbnailPath;
+                        thumbnailUrl = baseFilePath + (baseFilePath.endsWith('/') ? '' : '/') + finalPath;
+                    }
+                } else if (data.eduTrgtCd && this.THUMBNAIL_BY_TARGET[data.eduTrgtCd]) {
+                    thumbnailUrl = this.THUMBNAIL_BY_TARGET[data.eduTrgtCd];
+                } else {
+                    thumbnailUrl = this.DEFAULT_THUMBNAIL;
+                }
+
+                imgEl.src = thumbnailUrl;
+                imgEl.alt = data.crclmNm;
+            }
+
+            const titleEl = document.getElementById("edu201_title");
+            if (titleEl) titleEl.textContent = data.crclmNm || '';
+
+            const methodTopEl = document.getElementById("edu201_edu_method_label");
+            if (methodTopEl) {
+                methodTopEl.textContent = methodLabel ? (methodLabel + ' 교육') : '';
+            }
+
+            const statusTopEl = document.getElementById("edu201_status_label");
+            if (statusTopEl) {
+                if (status.label) {
+                    statusTopEl.removeAttribute("disabled");
+                    statusTopEl.textContent = status.label;
+                } else {
+                    statusTopEl.setAttribute("disabled");
+                    statusTopEl.textContent = '';
+                }
+            }
+
+            // 수강신청 버튼 활성/비활성
+            const applyBtn = document.getElementById("edu201_btn_apply");
+            if (applyBtn) {
+                // 1순위: 코드 기준 (RCV일 때 신청 가능)
+                let canApply = (status.code === 'RCV' || status.code === 'RCF' || status.code === 'ING');
+
+                // 혹시 코드가 없는 옛 데이터라면, 한글 라벨 기준으로도 한 번 더 체크
+                if (!status.code && status.label === '모집중') {
+                    canApply = true;
+                }
+
+                applyBtn.style.display = canApply ? '' : 'none';
+            }
+
+            // ===== 신청정보 섹션 =====
+            const hostOrgEl     = document.getElementById("edu201_host_org_nm");
+            const targetEl      = document.getElementById("edu201_edu_target");
+            const capacityEl    = document.getElementById("edu201_apply_capacity");
+            const eduPeriodEl   = document.getElementById("edu201_edu_period");
+            const learnTimeEl   = document.getElementById("edu201_learn_time");
+            const eduMethodEl   = document.getElementById("edu201_edu_method");
+            const courseLocEl   = document.getElementById("edu201_course_loc");
+            const rcptEl        = document.getElementById("edu201_rcpt_period");
+            const applyMethodEl = document.getElementById("edu201_apply_method");
+            const submitDocEl   = document.getElementById("edu201_submit_doc_required");
+            // const assignEl      = document.getElementById("edu201_assign_submit");
+            const surveyYnEl    = document.getElementById("edu201_survey_yn");
+            const surveyPeriodEl= document.getElementById("edu201_survey_period");
+
+            if (hostOrgEl)   hostOrgEl.textContent   = data.hstInstNm || '';
+            if (targetEl)    targetEl.textContent    = targetNm;
+            if (capacityEl)  capacityEl.textContent  =
+                (data.applyCnt != null && data.eduPscpVl != null)
+                    ? `${data.applyCnt}/${data.eduPscpVl}`
+                    : '-';
+            if (eduPeriodEl) eduPeriodEl.textContent = eduPeriod || '-';
+            if (learnTimeEl) learnTimeEl.textContent = learnTimeLabel || '-';
+            if (eduMethodEl) eduMethodEl.textContent = methodLabel + '교육' || '-';
+            if (courseLocEl) courseLocEl.textContent = data.crclmPlc || '';
+            if (rcptEl)      rcptEl.textContent      = rcptPeriod || '-';
+            if (applyMethodEl) applyMethodEl.textContent = data.aplyMthd || '';
+            if (submitDocEl) submitDocEl.textContent =
+                data.sbmsnDcmntEsntlYn === 'Y' ? '제출' : '불필요';
+            // if (assignEl)    assignEl.textContent    =
+            //     data.asmtSbmsnYn === 'Y' ? '제출' : '불필요';
+            if (surveyYnEl)  surveyYnEl.textContent  =
+                data.srvyYn === 'Y' ? '응시' : '미응시';
+            if (surveyPeriodEl) surveyPeriodEl.textContent = surveyPeriod || '-';
+
+            // ===== 교육소개 섹션 =====
+            const introEl = document.getElementById("edu201_intro");
+            if (introEl) {
+                if (data.crclmCn && data.crclmCn.indexOf('<') !== -1) {
+                    introEl.innerHTML = data.crclmCn;
+                } else {
+                    introEl.textContent = data.crclmCn || '';
+                }
+            }
+
+            // ===== 수료기준 섹션 =====
+            const attendScoreEl   = document.getElementById("edu201_attend_score");
+            const examScoreEl     = document.getElementById("edu201_exam_score");
+            const surveyReqEl     = document.getElementById("edu201_survey_required");
+            const completionEl    = document.getElementById("edu201_completion_score");
+
+            if (attendScoreEl) attendScoreEl.textContent =
+                `${data.atrtCrtrScr != null ? data.atrtCrtrScr : '-'} 점`;
+            if (examScoreEl)   examScoreEl.textContent   =
+                `${data.testScrcrtrScr != null ? data.testScrcrtrScr : '-'} 점`;
+            if (surveyReqEl)   surveyReqEl.textContent   =
+                (data.srvyYn === 'Y' ? '응시' : '미응시');
+            if (completionEl)  completionEl.textContent  =
+                `${data.fnshCrtrScr != null ? data.fnshCrtrScr : '-'} 점`;
+
+            // ===== 교육구성 섹션 =====
+            this.renderProgramTable(data.programList || []);
+
+            // ===== 추천교육과정 섹션 =====
+            this.renderRecommendTable(data.recommendList || []);
+        },
+
+        /**
+         * 교육구성 테이블 렌더링
+         */
+        renderProgramTable: function (programs) {
+            const tbody = document.getElementById("edu201_program_tbody");
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (!programs || programs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="tac">등록된 교육구성이 없습니다.</td></tr>';
+                return;
+            }
+
+            programs.forEach((p) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.crclmPrgrmDt || ''}</td>
+                    <td><a class="tal" href="javascript:;">${p.crclmPrgrmNm || p.programName || ''}</a></td>
+                    <td>${p.instr || ''}</td>
+                    <td>${p.crclmPrgrmHr || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        },
+
+        /**
+         * 추천 교육과정 테이블 렌더링
+         */
+        renderRecommendTable: function (courses) {
+            const tbody = document.getElementById("edu201_recommend_tbody");
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (!courses || courses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="tac">추천 교육과정이 없습니다.</td></tr>';
+                return;
+            }
+
+            courses.forEach((course) => {
+                const rcptPeriod = [this.fmtDate(course.rcptBgngDt), this.fmtDate(course.rcptEndDt)]
+                    .filter(Boolean).join(' ~ ');
+                const eduPeriod  = [this.fmtDate(course.ednstBgngDt), this.fmtDate(course.ednstEndDt)]
+                    .filter(Boolean).join(' ~ ');
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${course.eduMthdNm ? course.eduMthdNm + ' 교육' : ''}</td>
+                    <td>${course.eduTrgtNm || ''}</td>
+                    <td>
+                        <a href="javascript:;" class="tal edu201_recommend_link" data-course-no="${course.crclmOid || ''}">
+                            ${course.crclmNm || ''}
+                        </a>
+                    </td>
+                    <td>${rcptPeriod}</td>
+                    <td>${eduPeriod}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 추천 교육명 클릭 시 해당 상세로 이동
+            tbody.addEventListener("click", (e) => {
+                const link = e.target.closest(".edu201_recommend_link");
+                if (!link) return;
+                const crclmOid = link.dataset.crclmOid;
+                if (!crclmOid) return;
+                window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(crclmOid);
+            }, { once: true });
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        edu201_1.init();
+    });
+</script>
+</body>
+</html>

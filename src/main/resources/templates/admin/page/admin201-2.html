@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>교육관리 > 교육목록 > 교육등록/수정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 id="page_caption" class="stit">교육등록</h3>
+
+        <div class="table_layout02">
+            <table>
+                <caption>교육 기본정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+
+                <tr>
+                    <th scope="row"><label for="admin2012CourseNm">교육명</label></th>
+                    <td colspan="3"><input type="text" id="admin2012CourseNm" class="w100"></td>
+                </tr>
+
+                <tr>
+                    <th scope="row">썸네일</th>
+                    <td>
+                        <div class="file_upload">
+                            <label for="admin2012Thumbnail"><span>파일찾기</span></label>
+                            <input type="file" id="admin2012Thumbnail"
+								accept="image/jpeg, image/png, image/gif, image/bmp"
+								th:attr="data-allowed-ext=${allowedExtensions}">
+                            <span id="admin2012ThumbnailText" class="file_txt">파일을 첨부해주세요</span>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th scope="row"><label for="admin2012HostOrgNm">주최기관</label></th>
+                    <td><input type="text" id="admin2012HostOrgNm" class="w100"></td>
+                    <th scope="row" id="admin2012ProgressStatusLabel" style="display:none;">
+                        <label for="admin2012ProgressStatus">진행상태</label>
+                    </th>
+                    <td id="admin2012ProgressStatusWrapper" style="display:none;">
+                        <div class="flex_col" id="admin2012ProgressStatus"></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th scope="row"><label for="admin2012EduTargetCd">교육대상</label></th>
+                    <td>
+                        <select id="admin2012EduTargetCd"></select>
+                    </td>
+                    <th scope="row"><label for="admin2012CourseCapacityVal">교육정원</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <input type="text" id="admin2012CourseCapacityVal" class="wp50 mr10"> 명
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th scope="row"><label>교육기간</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <span class="datepicker"><input type="text" id="admin2012EduStartDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span>
+                            ~
+                            <span class="datepicker"><input type="text" id="admin2012EduEndDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span>
+                        </div>
+                    </td>
+
+                    <th scope="row"><label for="admin2012LearnTimeHour">교육시간</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <input type="text" id="admin2012LearnTimeHour" class="wp50"> 시간
+                            <input type="text" id="admin2012LearnTimeMin" class="wp50"> 분
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th scope="row"><label for="admin2012EduMethod">교육방법</label></th>
+                    <td>
+                        <select id="admin2012EduMethod">
+                            <option value="">선택</option>
+                            <option value="ONLINE">비대면교육</option>
+                            <option value="OFFLINE">대면교육</option>
+                            <option value="ELN">이러닝</option>
+                        </select>
+                    </td>
+
+                    <th scope="row"><label for="admin2012CourseLoc">교육장소</label></th>
+                    <td><input type="text" id="admin2012CourseLoc" class="w100"></td>
+                </tr>
+
+                <tr>
+                    <th scope="row"><label>교육신청기간</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <span class="datepicker"><input type="text" id="admin2012RcptStartDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span>
+                            ~
+                            <span class="datepicker"><input type="text" id="admin2012RcptEndDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span>
+                        </div>
+                    </td>
+
+                    <!--<th scope="row"><label for="admin2012ApplyMethod">신청방법</label></th>
+                    <td><input type="text" id="admin2012ApplyMethod" class="w100"></td>-->
+                </tr>
+
+                <tr>
+                    <th scope="row"><label for="admin2012CourseContent">교육내용(교육소개)</label></th>
+                    <td colspan="3"><textarea id="admin2012CourseContent" rows="30"></textarea></td>
+                </tr>
+
+                <tr>
+                    <th scope="row">제출서류 여부</th>
+                    <td>
+                        <span class="radio-box">
+                            <input type="radio" id="admin2012SubmitDocRequiredY" name="admin2012SubmitDocRequiredYn" value="Y">
+                            <label for="admin2012SubmitDocRequiredY">제출</label>
+                        </span>
+                        <span class="radio-box ml10">
+                            <input type="radio" id="admin2012SubmitDocRequiredN" name="admin2012SubmitDocRequiredYn" value="N" checked>
+                            <label for="admin2012SubmitDocRequiredN">불필요</label>
+                        </span>
+                    </td>
+
+                    <th scope="row">접수승인 여부</th>
+                    <td>
+                        <span class="radio-box">
+                            <input type="radio" id="admin2012RcptApprovalY" name="admin2012RcptApprovalYn" value="Y">
+                            <label for="admin2012RcptApprovalY">예</label>
+                        </span>
+                        <span class="radio-box ml10">
+                            <input type="radio" id="admin2012RcptApprovalN" name="admin2012RcptApprovalYn" value="N" checked>
+                            <label for="admin2012RcptApprovalN">아니오</label>
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th scope="row">만족도 조사</th>
+                    <td>
+                        <span class="radio-box"><input type="radio" id="admin2012SurveyY" name="admin2012SurveyYn" value="Y">
+                            <label for="admin2012SurveyY">응시</label>
+                        </span>
+                        <span class="radio-box ml10">
+                            <input type="radio" id="admin2012SurveyN" name="admin2012SurveyYn" value="N" checked>
+                            <label for="admin2012SurveyN">미응시</label>
+                        </span>
+                    </td>
+
+                    <th scope="row"><label>만족도 조사기간</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <span class="datepicker">
+                                <input type="text" id="admin2012SurveyStartDt" name="admin2012Surveys" class="datepick" disabled>
+                                <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                            </span>
+                            ~
+                            <span class="datepicker">
+                                <input type="text" id="admin2012SurveyEndDt" name="admin2012Surveys" class="datepick" disabled>
+                                <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr id="admin2012SurveySection">
+                    <th scope="row"><label for="admin2012SurveyFileName">만족도 설문지</label></th>
+					<td colspan="3">
+					    <div class="flex_col">
+					        <input type="hidden" id="admin2012SurveyFileNo">
+
+					        <input type="text" id="admin2012NewSurveyTitle" class="w50 mr5" placeholder="설문 이름을 입력하세요">
+
+					        <input type="text" id="admin2012SurveyFileName" class="w100" readonly style="flex:1" placeholder="설문 템플릿 선택">
+
+					        <a href="javascript:;" id="btn_satisfaction_survey" name="admin2012Surveys" class="s_btn_basic bg_type01">검색</a>
+					    </div>
+					</td>
+                </tr>
+
+                <tr>
+                    <th scope="row">사용자 페이지 공개</th>
+                    <td>
+                        <span class="radio-box">
+                            <input type="radio" id="admin2012ShowY" name="admin2012ShowYn" value="Y" checked>
+                            <label for="admin2012ShowY">공개</label>
+                        </span>
+                        <span class="radio-box ml10">
+                            <input type="radio" id="admin2012ShowN" name="admin2012ShowYn" value="N">
+                            <label for="admin2012ShowN">비공개</label>
+                        </span>
+                    </td>
+                </tr>
+
+                <!--<tr>
+                    <th scope="row">과제제출 여부</th>
+                    <td>
+                        <span class="radio-box"><input type="radio" id="admin2012AssignSubmitY" name="admin2012AssignSubmitYn" value="Y">
+                            <label for="admin2012AssignSubmitY">제출</label>
+                        </span>
+                        <span class="radio-box ml10">
+                            <input type="radio" id="admin2012AssignSubmitN" name="admin2012AssignSubmitYn" value="N" checked>
+                            <label for="admin2012AssignSubmitN">불필요</label>
+                        </span>
+                    </td>
+                </tr>-->
+
+                </tbody>
+            </table>
+        </div>
+
+        <h4 class="sstit">교육구성</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>교육구성</caption>
+                <colgroup>
+                    <col style="width: 143px;">
+                    <col style="width: auto;">
+                    <col style="width: 17%;">
+                    <col style="width: 12%;">
+                    <col style="width: 142px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">교육일자</th>
+                    <th scope="col">내용</th>
+                    <th scope="col">강사명</th>
+                    <th scope="col">교육시간</th>
+                    <th scope="col">추가/삭제</th>
+                </tr>
+                </thead>
+                <tbody id="admin2012ProgramTbody">
+                <tr class="admin2012ProgramRow">
+                    <td>
+                        <span class="datepicker">
+                            <input type="text" class="admin2012ProgramDate datepick">
+                            <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                        </span>
+                    </td>
+                    <td><input type="text" class="admin2012ProgramName w100"></td>
+                    <td><input type="text" class="admin2012ProgramLecturer w100"></td>
+                    <td><input type="text" class="admin2012ProgramTime w100"></td>
+                    <td>
+                        <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnProgramAdd">추가</a>
+                        <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnProgramDelete">삭제</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+
+        <h4 class="sstit">수료기준</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>수료기준</caption>
+                <colgroup>
+                    <col style="width: 25%">
+                    <col style="width: 25%">
+                    <col style="width: 25%">
+                    <col style="width: 25%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">출석</th>
+                    <th scope="col">시험</th>
+                    <th scope="col">만족도조사</th>
+                    <th scope="col">수료기준점수</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><div class="flex_col flex_c"><input type="text" id="admin2012attendCriteriaScore" class="wp50" value="0"> 점</div></td>
+                    <td><div class="flex_col flex_c"><input type="text" id="admin2012examCriteriaScore" class="wp50" value="0"> 점</div></td>
+                    <td id="admin2012surveyYnNm"></td>
+                    <td><div class="flex_col flex_c"><input type="text" id="admin2012completionCriteriaScore" class="wp50" value="0"> 점</div></td>
+                </tr>
+                </tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+
+        <h4 class="sstit">추천교육과정</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>추천교육과정</caption>
+                <colgroup>
+                    <col style="width: 122px;">
+                    <col style="width: 178px;">
+                    <col style="width: auto;">
+                    <col style="width: 14%;">
+                    <col style="width: 14%;">
+                    <col style="width: 189px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">교육방법</th>
+                    <th scope="col">교육대상</th>
+                    <th scope="col">교육명</th>
+                    <th scope="col">신청기간</th>
+                    <th scope="col">교육기간</th>
+                    <th scope="col"></th>
+                </tr>
+                </thead>
+                <tbody id="admin2012RecommendTbody">
+                <tr class="admin2012RecommendRow">
+                    <td class="admin2012RecommendMethod"></td>
+                    <td class="admin2012RecommendTarget"></td>
+                    <td class="admin2012RecommendCourseNm"></td>
+                    <td class="admin2012RecommendRcpt"></td>
+                    <td class="admin2012RecommendPeriod"></td>
+                    <td>
+                        <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendSearch">검색</a>
+                        <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendAdd">추가</a>
+                        <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnRecommendDelete">삭제</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+
+        <div class="btn_wrap">
+            <a href="javascript:;" id="admin2012SaveBtn" class="btn_basic bg_type01">저장</a>
+            <a href="javascript:;" id="admin2012DeleteBtn" class="btn_basic bg_type02">삭제</a>
+            <a href="/admin/page/admin201" class="btn_basic bg_type01">목록</a>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="admin_modal">
+    <th:block th:replace="~{admin/modal/satisfaction_survey :: satisfaction_survey}"></th:block>
+    <th:block th:replace="~{admin/modal/recommended_course :: recommended_course}"></th:block>
+</th:block>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin201_2 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            detail: null,
+            crclmOid: null,
+            mode: 'insert',                     // 페이지 진입시 courseNo가 있으면 update 모드 없으면 insert모드
+            courseRecommends: [],               // crclm_rcmdtn
+            selectedRecommendRow: null,
+            deletedProgramNos: [],              // update 시 삭제할 프로그램
+            deletedCourseRecommends: [],        // update 시 삭제할 추천강의
+            thumbFile: null,
+            existingThumbFile: null,            // 기존 파일 정보 저장
+            chunkSize: 2 * 1024 * 1024,         // 2MB
+            editorFiles: [],                    // 새로 업로드된 에디터 이미지들
+            existingEditorFileKeys: [],         // 기존에 저장되어 있던 에디터 이미지 키
+            deleteEditorAttachNos: [],          // 삭제될 에디터 이미지 ID 목록
+            selectedGcode: 'EDU_CATEGORY_TYPE',
+            eduTargetCodes: [],
+            maxFileSize: /*[[${maxFileSize}]]*/ 10,
+            allowedExtensions: /*[[${allowedExtensions}]]*/ '',
+            isNewSurvey: false, // 설문 복사가 필요여부 플래그
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const queryParams = new URLSearchParams(location.search);
+            this.state.crclmOid = queryParams.get('crclmOid'); // 있으면 수정모드
+
+            this.bindEvents();
+
+            await this.initEditor();
+
+            await this.getEduTargetCodeData()
+                .then(() => this.renderEduTargetSelect())
+                .catch((e) => console.error(e));
+
+            if (this.state.crclmOid) {
+                // 수정 모드: 상세 조회 후 폼 바인딩
+                this.state.mode = 'update';
+             	// 새로운 설문 제목 입력창 숨기기
+                document.querySelector('#admin2012NewSurveyTitle').style.display = 'none';
+             	
+                await this.searchCourseDetail();
+                
+                const srvyOid = this.state.detail.srvyOid;
+                if (!srvyOid || srvyOid === 0) {
+                	this.state.isNewSurvey = true;
+                    document.querySelector('#admin2012NewSurveyTitle').style.display = ''; // 새로 추가할 땐 제목 필요
+                } else {
+                	this.state.isNewSurvey = false;
+                    document.querySelector('#admin2012NewSurveyTitle').style.display = 'none'; // 이미 있으면 숨김
+                }
+                
+                await this.updateRenderWithDetail(); //update 모드 시 바뀔 화면 렌더
+                await this.applyDetail(); // update 모드 시 값 세팅
+            } else {
+                this.state.mode = 'insert';
+                this.state.isNewSurvey = true;
+                document.querySelector('#admin2012DeleteBtn').style.display = 'none'; // 저장 모드인 경우 삭제버튼 안보이게
+                this.toggleSurveyFields();
+
+            }
+        },
+
+        /**
+         * 업데이트 모드시 수강 단일 정보
+         */
+        searchCourseDetail: async function () {
+            const crclmOid = this.state.crclmOid;
+
+            this.state.detail = await API.get(`/api/admin/admin201/course/detail?crclmOid=${crclmOid}`);
+        },
+
+        /**
+         * 업데이트 모드에 맞는 화면 렌더
+         */
+        updateRenderWithDetail: async function () {
+            const detail = this.state.detail;
+
+            // 페이지 타이틀 변경
+            document.getElementById('page_caption').textContent = '교육 수정';
+
+            // 진행상태 표시
+            document.querySelector("#admin2012ProgressStatusLabel").style.display = "";
+            document.querySelector("#admin2012ProgressStatusWrapper").style.display = "";
+            document.querySelector("#admin2012ProgressStatus").innerText =
+                    detail.progressStatus ?? detail.statusNm ?? "";
+
+            // 표시 span 보이기
+            document.querySelector("#admin2012CourseCapacityVal").value = detail.eduPscpVl;
+
+        },
+
+        /**
+         * update 모드 시 화면에 값 세팅
+         */
+        applyDetail: async function () {
+            const detail = this.state.detail;
+            if (!detail) return;
+
+            // 진행상태 텍스트
+            document.querySelector("#admin2012ProgressStatus").innerText =
+                    detail.progressStatus || detail.statusNm || "";
+
+            // 기본 텍스트 입력값
+            document.querySelector("#admin2012CourseNm").value = detail.crclmNm || "";
+            document.querySelector("#admin2012HostOrgNm").value = detail.hstInstNm || "";
+            document.querySelector("#admin2012CourseLoc").value = detail.eduPlc || "";
+            // document.querySelector("#admin2012ApplyMethod").value = detail.aplyMthd || "";
+
+            const content = detail.crclmCn || "";
+            // 에디터가 로드된 상태라면 내용 주입
+            if (window.CommonCKEditor) {
+                CommonCKEditor.setContent('admin2012CourseContent', content);
+            } else {
+                document.querySelector("#admin2012CourseContent").value = content;
+            }
+            this.syncExistingEditorImages(content, detail.editorFileList || []);
+
+            // select 값 매핑
+            document.querySelector("#admin2012EduMethod").value = detail.eduMthdCd || "";
+            document.querySelector("#admin2012EduTargetCd").value = detail.eduTrgtCd || "";
+
+            // 날짜 매핑
+            document.querySelector("#admin2012EduStartDt").value = detail.ednstBgngDt || "";
+            document.querySelector("#admin2012EduEndDt").value = detail.ednstEndDt || "";
+            document.querySelector("#admin2012RcptStartDt").value = detail.rcptBgngDt || "";
+            document.querySelector("#admin2012RcptEndDt").value = detail.rcptEndDt || "";
+
+            // 교육시간 (이 분 → 시/분)
+            if (detail.lrnHrVl) {
+                const hours = Math.floor(detail.lrnHrVl / 60);
+                const minutes = detail.lrnHrVl % 60;
+
+                document.querySelector("#admin2012LearnTimeHour").value = hours;
+                document.querySelector("#admin2012LearnTimeMin").value = minutes;
+            }
+
+            // 라디오 버튼 값 매핑
+            if (detail.sbmsnDcmntEsntlYn === '필수') {
+                document.getElementById('admin2012SubmitDocRequiredY').checked = true;
+            } else {
+                document.getElementById('admin2012SubmitDocRequiredN').checked = true;
+            }
+
+            if (detail.asmtSbmsnYn === 'Y') {
+                const el = document.querySelector(`#admin2012AssignSubmit${detail.asmtSbmsnYn}`);
+                if (el) el.checked = true;
+            }
+
+            if (detail.srvyYn === 'Y') {
+                const el = document.querySelector(`#admin2012Survey${detail.srvyYn}`);
+                if (el) el.checked = true;
+            }
+
+            if (detail.rcptAprvYn === 'Y') {
+                const el = document.querySelector(`#admin2012RcptApproval${detail.rcptAprvYn}`);
+                if (el) el.checked = true;
+            }
+
+            // 사용자 페이지에 공개 여부 라디오 버튼 값 매핑
+            if (detail.showYn === 'N') {
+                document.getElementById('admin2012ShowN').checked = true;
+            } else {
+                document.getElementById('admin2012ShowY').checked = true;
+            }
+
+            // 만족도 조사 필드 활성화/비활성화 초기 상태 적용
+            this.toggleSurveyFields();
+
+            // 만족도 조사 기간/파일 매핑
+            if (detail.srvyYn === "Y") {
+                document.querySelector("#admin2012SurveyStartDt").value = detail.srvyBgngDt || "";
+                document.querySelector("#admin2012SurveyEndDt").value = detail.srvyEndDt || "";
+                document.querySelector("#admin2012SurveyFileNo").value = detail.srvyOid || "";
+                document.querySelector("#admin2012SurveyFileName").value = detail.srvyTtl || "";
+            }
+            
+            document.querySelector('#admin2012attendCriteriaScore').value = detail.atrtCrtrScr || 0;
+            document.querySelector('#admin2012examCriteriaScore').value = detail.testScrcrtrScr || 0;
+            document.querySelector('#admin2012completionCriteriaScore').value = detail.fnshCrtrScr || 0;
+            document.querySelector('#admin2012surveyYnNm').innerHTML = detail.srvyYn === "Y" ? '응시' : '미응시';
+
+            // 썸네일 파일 렌더링
+            if (detail.thumbFile && (detail.thumbFile.orgnlFileNm || detail.thumbFile.fileNm)) {
+                this.state.existingThumbFile = detail.thumbFile;
+                document.getElementById("admin2012ThumbnailText").textContent = detail.thumbFile.orgnlFileNm || detail.thumbFile.fileNm;
+            } else {
+                document.getElementById("admin2012ThumbnailText").textContent = "기본이미지";
+            }
+
+            // 교육 프로그램 목록 렌더링
+            if (Array.isArray(detail.programList) && detail.programList.length > 0) {
+                this.loadPrograms(detail.programList);
+            } else {
+                // 데이터가 없으면 기본 row 생성
+                const tbody = document.querySelector("#admin2012ProgramTbody");
+                tbody.innerHTML = ""; // 기존 내용 초기화
+                this.createEmptyProgramRow(tbody);
+            }
+
+            // 추천 교육 목록 렌더링
+            if (Array.isArray(detail.recommendList) && detail.recommendList.length > 0) {
+                this.state.courseRecommends = detail.recommendList.map(item => ({
+                    eduMthdCd: item.eduMthdNm,
+                    eduTarget: item.eduTrgtNm,
+                    crclmNm: item.crclmNm,
+                    rcptBgngDt: item.rcptBgngDt,
+                    rcptEndDt: item.rcptEndDt,
+                    eduStartDt: item.ednstBgngDt,
+                    eduEndDt: item.ednstEndDt,
+                    crclmOid: item.rcmdtnCrclmOid
+                }));
+                this.renderRecommends();
+            } else {
+                // 데이터가 없으면 기본 row 생성
+                this.state.courseRecommends = []; // 빈 배열로 초기화
+                const tbody = document.querySelector("#admin2012RecommendTbody");
+                tbody.innerHTML = ""; // 기존 내용 초기화
+                this.createEmptyRecommendRow(tbody);
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        bindEvents: function () {
+            // 저장 버튼 클릭
+            document.querySelector('#admin2012SaveBtn').addEventListener('click', async function (e) {
+                e.preventDefault();
+
+                await admin201_2.saveCourseInfo();
+            });
+
+            // 삭제 버튼 클릭
+            document.querySelector('#admin2012DeleteBtn').addEventListener('click', async function (e) {
+                e.preventDefault();
+
+                await admin201_2.deleteCourseInfo();
+            });
+
+            // 교육구성 추가 버튼 클릭
+            document.addEventListener("click", (e) => {
+                if (!e.target.classList.contains("admin2012BtnProgramAdd")) return;
+
+                e.preventDefault();
+
+                const row = e.target.closest("tr");
+                const tbody = document.querySelector("#admin2012ProgramTbody");
+                const clone = row.cloneNode(true);
+                delete clone.dataset.crclmPrgrmOid;
+
+                // input 초기화
+                clone.querySelectorAll("input").forEach(input => {
+                    input.value = "";
+                });
+
+                // 기존 datepicker id 제거
+                clone.querySelectorAll(".hasDatepicker").forEach(el => {
+                    el.classList.remove("hasDatepicker");
+                    el.removeAttribute("id");
+                });
+
+                tbody.appendChild(clone);
+
+                // datepicker 다시 적용
+                const newDateInput = clone.querySelector(".admin2012ProgramDate");
+                this.initProgramDatePicker(newDateInput);
+            });
+
+
+            // 교육구성 삭제 버튼 클릭 (첫 번째 행은 삭제 불가)
+            document.addEventListener("click", (e) => {
+                if (!e.target.classList.contains("admin2012BtnProgramDelete")) return;
+
+                e.preventDefault();
+
+                const tbody = document.querySelector("#admin2012ProgramTbody");
+                const rows = tbody.querySelectorAll("tr");
+                const row = e.target.closest("tr");
+
+                // 전체 행이 1개면 삭제 불가
+                if (rows.length === 1) {
+                	row.querySelectorAll("input").forEach(input => {
+                        input.value = "";
+                    });
+                    return;
+                }
+
+                // update mode일떄 삭제할 프로그램Id 담기
+                if (admin201_2.state.mode === 'update') {
+                    const crclmPrgrmOid = row.dataset.crclmPrgrmOid;
+                    if (crclmPrgrmOid) {
+                        admin201_2.state.deletedProgramNos.push(Number(crclmPrgrmOid));
+                    }
+                }
+
+                // 행 삭제
+                tbody.removeChild(row);
+            });
+
+            // 추천교육과정 검색 버튼 클릭
+            document.addEventListener("click", (e) => {
+                if (!e.target.classList.contains("admin2012BtnRecommendSearch")) return;
+
+                e.preventDefault();
+
+                // 지금 클릭한 row 기억
+                admin201_2.state.selectedRecommendRow = e.target.closest("tr");
+
+                recommended_course.initModal(); // 팝업 열기
+            });
+
+            // 추천교육과정 추가버튼 클릭
+            document.addEventListener("click", (e) => {
+                if (!e.target.classList.contains("admin2012BtnRecommendAdd")) return;
+
+                e.preventDefault();
+
+                const row = e.target.closest("tr");
+                const tbody = document.querySelector("#admin2012RecommendTbody");
+                const clone = row.cloneNode(true);
+
+                // 기존 데이터 초기화
+                clone.querySelectorAll("td").forEach(td => {
+                    if (!td.querySelector("a")) {
+                        td.innerHTML = "";
+                    }
+                });
+
+                tbody.appendChild(clone);
+            });
+
+            // 추천교육과정 삭제 버튼 클릭
+            document.addEventListener("click", (e) => {
+                if (!e.target.classList.contains("admin2012BtnRecommendDelete")) return;
+
+                e.preventDefault();
+
+                const tbody = document.querySelector("#admin2012RecommendTbody");
+                const rows = tbody.querySelectorAll("tr");
+                const row = e.target.closest("tr");
+                const crclmOid = row.dataset.crclmOid;
+                
+                if (admin201_2.state.mode === "update") {
+                    const existedCourse = admin201_2.state.courseRecommends.find(el => {
+                        return el.crclmOid === Number(crclmOid);
+                    });
+                    if (existedCourse) {
+                        admin201_2.state.deletedCourseRecommends.push(Number(crclmOid));
+                    }
+                }
+
+                if (rows.length === 1) {
+                	row.querySelectorAll("td").forEach(td => {
+                        if (!td.querySelector("a")) {
+                            td.innerText = "";
+                            td.innerHTML = "";
+                        }
+                    });
+                    return;	
+                }
+                row.remove();
+            });
+
+            // 만족도 설문지 검색 버튼 클릭
+            $("#btn_satisfaction_survey").on("click", (e) => {
+                e.preventDefault();
+                satisfaction_survey.initModal();
+            });
+
+            // 만족도 조사 Y/N 변경 이벤트
+            document.querySelectorAll('input[name="admin2012SurveyYn"]').forEach(el => {
+                el.addEventListener('change', () => {
+                    this.toggleSurveyFields();
+                });
+            });
+
+            // 썸네일 파일 선택
+			document.getElementById("admin2012Thumbnail").addEventListener("change", function (e) {
+			    const file = e.target.files[0];
+			    if (file) {
+			    	
+			    	// 파일 유효성 검사
+			        if (!admin201_2.validateImageFile(file)) {
+			            e.target.value = "";
+			            admin201_2.state.thumbFile = null;
+			            document.getElementById("admin2012ThumbnailText").textContent = "파일을 첨부해주세요";
+			            return;
+			        }
+			
+			        admin201_2.state.thumbFile = file;
+			        admin201_2.state.existingThumbFile = null;
+			        document.getElementById("admin2012ThumbnailText").textContent = file.name;
+			    }
+			});
+            
+            // 날짜 범위 통합 바인딩
+            // 1. 교육 기간 (기준이 되는 날짜)
+            this.initEduDatePicker();
+
+            // 2. 신청 기간 (교육 시작일보다 빨라야 함)
+            this.initRcptDatePicker();
+
+            // 3. 만족도 조사 기간 (교육 시작일 이후여야 함)
+            this.initSurveyDatePicker();
+
+            // 4. 페이지 로드 시점에 존재하는 교육구성 날짜 input들 초기화
+            document.querySelectorAll(".admin2012ProgramDate").forEach(input => {
+                this.initProgramDatePicker(input);
+            });
+
+            // 5. 선입력 체크 이벤트 (mousedown)
+            this.bindEduPeriodRequiredCheck();
+
+            // 6. 점수 벨리데이션
+            this.bindCompletionScoreValidation();
+        },
+
+        /**
+         * 날짜 범위 바인딩
+         */
+         bindDateRange: function(startSelector, endSelector) {
+            const startInput = document.querySelector(startSelector);
+            const endInput = document.querySelector(endSelector);
+
+            if (!startInput || !endInput) return;
+
+            // 시작일 datepicker
+            uiCommon.datepicker.init(startSelector, {
+                onSelect: (startValue) => {
+                    const endValue = endInput.value;
+
+                    endInput.setAttribute("min", startValue);
+
+                    if (endValue && endValue < startValue) {
+                        uiCommon.fnShowAlertModal("시작일은 종료일보다 같거나 빨라야 합니다.", () => {
+                            startInput.value = "";
+                        });
+                    }
+                }
+            });
+
+            // 종료일 datepicker
+            uiCommon.datepicker.init(endSelector, {
+                onSelect: (endValue) => {
+                    const startValue = startInput.value;
+
+                    startInput.setAttribute("max", endValue);
+
+                    if (startValue && endValue < startValue) {
+                        uiCommon.fnShowAlertModal("종료일은 시작일과 같거나 시작일보다 늦어야 합니다.", () => {
+                            endInput.value = "";
+                        });
+                    }
+                }
+            });
+        },
+
+        /**
+         * 교육 기간 DatePicker
+         */
+        initEduDatePicker: function() {
+            const startSelector = "#admin2012EduStartDt";
+            const endSelector = "#admin2012EduEndDt";
+            const startInput = document.querySelector(startSelector);
+            const endInput = document.querySelector(endSelector);
+
+            // 교육 시작일
+            uiCommon.datepicker.init(startSelector, {
+                onSelect: (selectedDate) => {
+                    const eduEnd = endInput.value;
+                    const rcptStart = document.querySelector("#admin2012RcptStartDt").value;
+                    const rcptEnd = document.querySelector("#admin2012RcptEndDt").value;
+                    const surveyStart = document.querySelector("#admin2012SurveyStartDt").value;
+
+                    // 교육 종료일보다 늦을 수 없음
+                    if (eduEnd && selectedDate > eduEnd) {
+                        uiCommon.fnShowAlertModal("교육 시작일은 종료일보다 빨라야 합니다.", () => { startInput.value = ""; });
+                        return;
+                    }
+                    // 신청 기간(시작/종료)보다 빨라질 수 없음
+                    if (rcptEnd && selectedDate < rcptEnd) {
+                        uiCommon.fnShowAlertModal("교육 시작일은 신청 종료일보다 같거나 늦어야 합니다.", () => { startInput.value = ""; });
+                        return;
+                    }
+                    // 만족도 조사 시작일보다 늦어질 수 없음
+                    if (surveyStart && selectedDate > surveyStart) {
+                        uiCommon.fnShowAlertModal("교육 시작일은 만족도 조사 시작일보다 빠르거나 같아야 합니다.", () => { startInput.value = ""; });
+                    }
+                }
+            });
+
+            // 교육 종료일
+            uiCommon.datepicker.init(endSelector, {
+                onSelect: (selectedDate) => {
+                    const eduStart = startInput.value;
+                    if (eduStart && selectedDate < eduStart) {
+                        uiCommon.fnShowAlertModal("교육 종료일은 시작일보다 늦어야 합니다.", () => { endInput.value = ""; });
+                    }
+                }
+            });
+        },
+
+        /**
+         * 신청 기간 DatePicker
+         */
+        initRcptDatePicker: function() {
+            const startInput = document.querySelector("#admin2012RcptStartDt");
+            const endInput = document.querySelector("#admin2012RcptEndDt");
+            const eduStartInput = document.querySelector("#admin2012EduStartDt");
+
+            // 신청 시작일
+            uiCommon.datepicker.init("#admin2012RcptStartDt", {
+                onSelect: (selectedDate) => {
+                    const rcptEnd = endInput.value;
+                    const eduStart = eduStartInput.value;
+
+                    if (rcptEnd && selectedDate > rcptEnd) {
+                        uiCommon.fnShowAlertModal("신청 시작일은 종료일보다 빨라야 합니다.", () => { startInput.value = ""; });
+                    } else if (eduStart && selectedDate > eduStart) {
+                        uiCommon.fnShowAlertModal("신청 시작일은 교육 시작일보다 같거나 빨라야 합니다.", () => { startInput.value = ""; });
+                    }
+                }
+            });
+
+            // 신청 종료일
+            uiCommon.datepicker.init("#admin2012RcptEndDt", {
+                onSelect: (selectedDate) => {
+                    const rcptStart = startInput.value;
+                    const eduStart = eduStartInput.value;
+
+                    if (rcptStart && selectedDate < rcptStart) {
+                        uiCommon.fnShowAlertModal("신청 종료일은 시작일보다 늦어야 합니다.", () => { endInput.value = ""; });
+                    } else if (eduStart && selectedDate > eduStart) {
+                        uiCommon.fnShowAlertModal("신청 종료일은 교육 시작일보다 같거나 빨라야 합니다.", () => { endInput.value = ""; });
+                    }
+                }
+            });
+        },
+
+        /**
+         * 만족도 조사 기간 DatePicker
+         */
+        initSurveyDatePicker: function() {
+            const startInput = document.querySelector("#admin2012SurveyStartDt");
+            const endInput = document.querySelector("#admin2012SurveyEndDt");
+            const eduStartInput = document.querySelector("#admin2012EduStartDt");
+
+            // 만족도 시작일
+            uiCommon.datepicker.init("#admin2012SurveyStartDt", {
+                onSelect: (selectedDate) => {
+                    const surveyEnd = endInput.value;
+                    const eduStart = eduStartInput.value;
+
+                    if (surveyEnd && selectedDate > surveyEnd) {
+                        uiCommon.fnShowAlertModal("조사 시작일은 종료일보다 빨라야 합니다.", () => { startInput.value = ""; });
+                    } else if (eduStart && selectedDate < eduStart) {
+                        uiCommon.fnShowAlertModal("만족도 조사 시작일은 교육 시작일보다 같거나 늦어야 합니다.", () => { startInput.value = ""; });
+                    }
+                }
+            });
+
+            // 만족도 종료일
+            uiCommon.datepicker.init("#admin2012SurveyEndDt", {
+                onSelect: (selectedDate) => {
+                    const surveyStart = startInput.value;
+                    if (surveyStart && selectedDate < surveyStart) {
+                        uiCommon.fnShowAlertModal("조사 종료일은 시작일보다 늦어야 합니다.", () => { endInput.value = ""; });
+                    }
+                }
+            });
+        },
+
+        /**
+         * 교육구성 날짜 검증 및 DatePicker 초기화
+         */
+        initProgramDatePicker: function(inputElement) {
+            if (!inputElement) return;
+
+            uiCommon.datepicker.init(inputElement, {
+                onSelect: (selectedDate) => {
+                    // 비교를 위해 Date 객체로 변환 (yyyy-mm-dd 포맷 기준)
+                    const selDate = new Date(selectedDate).getTime();
+                    const eduStartVal = document.querySelector("#admin2012EduStartDt").value;
+                    const eduEndVal = document.querySelector("#admin2012EduEndDt").value;
+
+                    if (eduStartVal && eduEndVal) {
+                        const startDate = new Date(eduStartVal).getTime();
+                        const endDate = new Date(eduEndVal).getTime();
+
+                        // 1. 교육 시작일보다 빠른 경우
+                        if (selDate < startDate) {
+                            // 라이브러리 충돌 방지를 위해 setTimeout 사용
+                            setTimeout(() => {
+                                uiCommon.fnShowAlertModal("교육일자는 교육 시작일과 같거나 늦어야 합니다.", () => {
+                                    inputElement.value = "";
+                                    inputElement.focus();
+                                });
+                            }, 100);
+                            return;
+                        }
+
+                        // 2. 교육 종료일보다 늦은 경우
+                        if (selDate > endDate) {
+                            setTimeout(() => {
+                                uiCommon.fnShowAlertModal("교육일자는 교육 종료일과 같거나 빨라야 합니다.", () => {
+                                    inputElement.value = "";
+                                    inputElement.focus();
+                                });
+                            }, 100);
+                            return;
+                        }
+                    }
+                }
+            });
+        },
+
+        /**
+         * 교육 기간 선입력 체크 (신청기간, 만족도 조사기간 마우스 클릭 시)
+         */
+        bindEduPeriodRequiredCheck: function() {
+            const eduStartInput = document.querySelector("#admin2012EduStartDt");
+            const eduEndInput = document.querySelector("#admin2012EduEndDt");
+
+            document.addEventListener('mousedown', (e) => {
+                // 체크 대상 클래스들
+                const isTarget =
+                        e.target.id === "admin2012RcptStartDt" ||
+                        e.target.id === "admin2012RcptEndDt" ||
+                        e.target.id === "admin2012SurveyStartDt" ||
+                        e.target.id === "admin2012SurveyEndDt" ||
+                        e.target.classList.contains("admin2012ProgramDate"); // 교육구성 날짜 클래스
+
+                if (isTarget) {
+                    const eduStart = eduStartInput.value;
+                    const eduEnd = eduEndInput.value;
+
+                    // 이미 값이 있는 필드는 수정을 허용 (순환 참조 방지)
+                    const currentValue = e.target.value;
+                    if (currentValue) {
+                        return;
+                    }
+
+                    if (!eduStart || !eduEnd) {
+                        // DatePicker가 열리는 것을 방지
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        e.target.blur();
+
+                        const targetInput = !eduStart ? eduStartInput : eduEndInput;
+                        const fileExpln = !eduStart ? "교육 시작일을 먼저 입력하세요." : "교육 종료일을 먼저 입력하세요.";
+
+                        uiCommon.fnShowAlertModal(fileExpln, () => {
+                            setTimeout(() => targetInput.focus(), 150);
+                        });
+                    }
+                }
+            }, true);
+        },
+
+        /**
+         * 수료 기준 점수 <= 출석 + 시험 합계 validation
+         */
+        bindCompletionScoreValidation: function() {
+            const attendInput = document.querySelector("#admin2012attendCriteriaScore");
+            const examInput = document.querySelector("#admin2012examCriteriaScore");
+            const completionInput = document.querySelector("#admin2012completionCriteriaScore");
+
+            if (!attendInput || !examInput || !completionInput) return;
+
+            const validateScore = () => {
+                const attend = parseInt(attendInput.value) || 0;
+                const exam = parseInt(examInput.value) || 0;
+                const completion = parseInt(completionInput.value) || 0;
+                const total = attend + exam;
+
+                if (completion > total) {
+                    uiCommon.fnShowAlertModal(`수료 기준 점수(${completion})는 총 배점 합계(출석 ${attend} + 시험 ${exam} = ${total})보다 같거나 작아야 합니다.`, () => {
+                        completionInput.value = total;
+                    });
+                }
+            };
+
+            attendInput.addEventListener('change', validateScore);
+            examInput.addEventListener('change', validateScore);
+            completionInput.addEventListener('change', validateScore);
+        },
+
+        /**
+         * 교육 기간 입력 여부 체크 (교육일자용)
+         */
+        checkEduPeriodRequired: function() {
+            const eduStart = document.querySelector("#admin2012EduStartDt").value;
+            const eduEnd = document.querySelector("#admin2012EduEndDt").value;
+
+            if (!eduStart || !eduEnd) {
+                uiCommon.fnShowAlertModal("교육 기간을 먼저 입력하세요.", () => {
+                    document.querySelector("#admin2012EduStartDt").focus();
+                });
+                return false;
+            }
+            return true;
+        },
+
+        /**
+         * 만족도 조사 관련 필드 활성화/비활성화
+         */
+        toggleSurveyFields: function() {
+       	    const isSurveyEnabled = document.querySelector('#admin2012SurveyY').checked; // '응시' 선택 여부
+       	    const targets = document.querySelectorAll('[name="admin2012Surveys"]');
+
+       	    // 기본 필드(날짜, 검색버튼 등) 활성화/비활성화
+       	    targets.forEach(target => {
+       	        if (target.tagName === 'INPUT') {
+       	            target.disabled = !isSurveyEnabled;
+       	        } else if (target.tagName === 'A') {
+       	            target.style.pointerEvents = !isSurveyEnabled ? 'none' : '';
+       	            target.style.opacity = !isSurveyEnabled ? '0.5' : '';
+       	        }
+       	    });
+       	    
+       	    // 제목 입력창 제어
+       	    const newTitleInput = document.querySelector('#admin2012NewSurveyTitle');
+       	    if (isSurveyEnabled) {
+       	        newTitleInput.style.display = this.state.isNewSurvey ? '' : 'none';
+       	    } else {
+       	        newTitleInput.style.display = 'none';
+       	    }
+       	    
+       	    document.querySelector('#admin2012surveyYnNm').innerHTML = isSurveyEnabled ? '응시' : '미응시';
+       	},
+
+        insertRecommendToMain: function (chk) {
+            const row = this.state.selectedRecommendRow;
+
+            // 팝업에서 선택한 데이터 추출
+            const crclmOid = chk.dataset.crclmOid;
+            const method = chk.dataset.eduMthdNm;
+            const target = chk.dataset.eduTarget;
+            const crclmNm = chk.dataset.crclmNm;
+            const rcpt = `${chk.dataset.rcptBgngDt} ~ ${chk.dataset.rcptEndDt}`;
+            const period = `${chk.dataset.eduBgngDt} ~ ${chk.dataset.eduEndDt}`;
+
+            // 기존 행(row)이 존재하는 경우 -> 해당 행의 데이터를 수정 (덮어쓰기)
+            if (row) {
+                row.dataset.crclmOid = crclmOid;
+                row.querySelector(".admin2012RecommendMethod").innerText = method;
+                row.querySelector(".admin2012RecommendTarget").innerText = target;
+                row.querySelector(".admin2012RecommendCourseNm").innerText = crclmNm;
+                row.querySelector(".admin2012RecommendRcpt").innerText = rcpt;
+                row.querySelector(".admin2012RecommendPeriod").innerText = period;
+
+                // 처리가 끝났으므로 선택된 행 정보 초기화 후 종료
+                this.state.selectedRecommendRow = null;
+                return;
+            }
+
+            // 만약 선택된 행 정보가 없다면 -> 신규 행 추가 (예외 처리)
+            const tbody = document.querySelector("#admin2012RecommendTbody");
+            const tr = document.createElement("tr");
+            tr.dataset.crclmOid = crclmOid;
+
+            tr.innerHTML = `
+                <td class="admin2012RecommendMethod">${method}</td>
+                <td class="admin2012RecommendTarget">${target}</td>
+                <td class="admin2012RecommendCourseNm">${crclmNm}</td>
+                <td class="admin2012RecommendRcpt">${rcpt}</td>
+                <td class="admin2012RecommendPeriod">${period}</td>
+                <td>
+                    <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendSearch">검색</a>
+                    <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendAdd">추가</a>
+                    <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnRecommendDelete">삭제</a>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+            this.state.selectedRecommendRow = null;
+        },
+
+        /**
+         * 저장
+         */
+        saveCourseInfo: async function () {
+			const _this = this;
+			
+            const validationMsg = _this.validateParam();
+            if (validationMsg) {
+                uiCommon.fnShowAlertModal(validationMsg);
+                return;
+            }
+
+            uiCommon.fnShowConfirmModal('저장하시겠습니까?', async function () {
+                uiCommon.fnHideConfirmModal();
+
+                const crclmOid = admin201_2.state.crclmOid;
+                const editorContent = CommonCKEditor.getContent('admin2012CourseContent');
+                admin201_2.prepareEditorDeletionPayload(editorContent);
+
+                const payload = {
+                    crclmOid: crclmOid ? Number(crclmOid) : null,
+                    crclmNm: document.querySelector("#admin2012CourseNm").value.trim(),
+                    hstInstNm: document.querySelector("#admin2012HostOrgNm").value.trim(),
+                    // hstInstBgngDt: document.querySelector("#admin2012HostOrgStartDt").value.trim(),
+                    // hstInstEndDt: document.querySelector("#admin2012HostOrgEndDt").value.trim(),
+                    eduTrgtCd: document.querySelector("#admin2012EduTargetCd").value.trim(),
+                    eduPscpVl: Number(document.querySelector("#admin2012CourseCapacityVal").value.trim()),
+                    eduMthdCd: document.querySelector("#admin2012EduMethod").value.trim(),
+                    lrnHrVl: (
+                            Number(document.querySelector("#admin2012LearnTimeHour").value.trim()) * 60 +
+                            Number(document.querySelector("#admin2012LearnTimeMin").value.trim())
+                    ),
+                    lrnHrUnit: "분",
+                    ednstBgngDt: document.querySelector("#admin2012EduStartDt").value.trim(),
+                    ednstEndDt: document.querySelector("#admin2012EduEndDt").value.trim(),
+                    rcptBgngDt: document.querySelector("#admin2012RcptStartDt").value.trim(),
+                    rcptEndDt: document.querySelector("#admin2012RcptEndDt").value.trim(),
+                    // aplyMthd: document.querySelector("#admin2012ApplyMethod").value.trim(),
+                    eduPlc: document.querySelector("#admin2012CourseLoc").value.trim(),
+                    crclmCn: editorContent,
+                    sbmsnDcmntEsntlYn: document.querySelector("input[name='admin2012SubmitDocRequiredYn']:checked").value,
+                    // asmtSbmsnYn: document.querySelector("input[name='admin2012AssignSubmitYn']:checked").value,
+                    srvyYn: document.querySelector("input[name='admin2012SurveyYn']:checked").value,
+                    rcptAprvYn: document.querySelector("input[name='admin2012RcptApprovalYn']:checked").value,
+                    atrtCrtrScr: document.querySelector('#admin2012attendCriteriaScore').value,
+                    testScrcrtrScr: document.querySelector('#admin2012examCriteriaScore').value,
+                    fnshCrtrScr: document.querySelector('#admin2012completionCriteriaScore').value,
+                    showYn: document.querySelector("input[name='admin2012ShowYn']:checked").value,
+
+                    editorFiles: admin201_2.state.editorFiles,
+                    deleteEditorAttachNos: admin201_2.state.deleteEditorAttachNos
+                };
+
+                const srvyFileOidVal = document.querySelector("#admin2012SurveyFileNo").value.trim();
+
+                if (srvyFileOidVal) {
+                    payload.srvyFileOid = Number(srvyFileOidVal);
+                    payload.srvyBgngDt = document.querySelector("#admin2012SurveyStartDt").value.trim();
+                    payload.srvyEndDt = document.querySelector("#admin2012SurveyEndDt").value.trim();
+                    payload.newSrvyTtl = _this.state.isNewSurvey ? document.querySelector('#admin2012NewSurveyTitle').value.trim() : null;
+                    payload.isNewSurvey = _this.state.isNewSurvey;
+                } else {
+                    payload.srvyFileOid = null;
+                    payload.srvyBgngDt = null;
+                    payload.srvyEndDt = null;
+                    payload.newSrvyTtl = null;
+                    payload.isNewSurvey = false;
+                }
+
+                payload.programList = admin201_2.getProgramList();
+                payload.recommendList = admin201_2.getRecommendList();
+
+                payload.deletedProgramNos = admin201_2.state.deletedProgramNos;
+                payload.deletedRecommendNos = admin201_2.state.deletedCourseRecommends;
+
+                // formdata 적용
+                const formData = new FormData();
+                formData.append(
+                    "data",
+                    new Blob([JSON.stringify(payload)], { type: "application/json" })
+                );
+
+                if (admin201_2.state.thumbFile) {
+                    formData.append("file", admin201_2.state.thumbFile);
+                }
+
+
+                try {
+                    if (crclmOid) {
+                        await API.upload('/api/admin/admin201/course/upsert', formData);
+                    } else {
+                        await API.upload('/api/admin/admin201/course/save', formData, { method: 'PUT' });
+                    }
+
+                    uiCommon.fnShowAlertModal("저장되었습니다.", function () {
+                        uiCommon.fnHideAlertModal();
+                        window.location.href = contextPath + "/admin/page/admin201";
+                    });
+
+                } catch (error) {
+                    uiCommon.fnShowAlertModal("[error] : " + error.message, function () {
+                        uiCommon.fnHideAlertModal();
+                    });
+                }
+            });
+        },
+
+        /**
+         * 저장/수정 벨리데이션
+         */
+        validateParam: function () {
+
+            const crclmNm = document.querySelector("#admin2012CourseNm").value.trim();
+            if (!crclmNm) {
+                return "교육명을 입력하세요.";
+            }
+
+            const hstInstNm = document.querySelector("#admin2012HostOrgNm").value.trim();
+            if (!hstInstNm) {
+                return "주최기관을 입력하세요.";
+            }
+
+            const eduTrgtCd = document.querySelector("#admin2012EduTargetCd").value.trim();
+            if (!eduTrgtCd) {
+                return "교육대상을 선택하세요.";
+            }
+
+            const eduStart = document.querySelector("#admin2012EduStartDt").value.trim();
+            const eduEnd = document.querySelector("#admin2012EduEndDt").value.trim();
+            if (!eduStart || !eduEnd) {
+                return "교육기간을 입력하세요.";
+            }
+            if (eduStart > eduEnd) {
+                return "교육기간이 올바르지 않습니다.";
+            }
+
+            if (this.state.mode === 'insert') {
+                const capacity = document.querySelector("#admin2012CourseCapacityVal").value.trim();
+                if (!capacity || isNaN(capacity)) {
+                    return "교육정원은 숫자로 입력하세요.";
+                }
+            }
+
+            const hour = document.querySelector("#admin2012LearnTimeHour").value.trim();
+            const min = document.querySelector("#admin2012LearnTimeMin").value.trim();
+            if (!hour || isNaN(hour)) {
+                return "교육시간(시간)을 입력하세요.";
+            }
+            if (!min || isNaN(min)) {
+                return "교육시간(분)을 입력하세요.";
+            }
+
+            const eduMthdCd = document.querySelector("#admin2012EduMethod").value.trim();
+            if (!eduMthdCd) {
+                return "교육방법을 선택하세요.";
+            }
+
+            const eduPlc = document.querySelector("#admin2012CourseLoc").value.trim();
+            if (!eduPlc) {
+                return "교육장소를 입력하세요.";
+            }
+
+            const rcptStart = document.querySelector("#admin2012RcptStartDt").value.trim();
+            const rcptEnd = document.querySelector("#admin2012RcptEndDt").value.trim();
+            if (!rcptStart || !rcptEnd) {
+                return "신청기간을 입력하세요.";
+            }
+            if (rcptStart > rcptEnd) {
+                return "신청기간이 올바르지 않습니다.";
+            }
+
+            // 신청 종료일 <= 교육 시작일 (교육 시작일까지 신청 가능)
+            if (rcptEnd > eduStart) {
+                return "신청 종료일은 교육 시작일보다 같거나 빨라야 합니다.";
+            }
+
+            const content = CommonCKEditor.getContent('admin2012CourseContent');
+            if (!content) {
+                return "교육내용을 입력하세요.";
+            }
+
+            const submitYn = document.querySelector("input[name='admin2012SubmitDocRequiredYn']:checked");
+            if (!submitYn) {
+                return "제출서류 여부를 선택하세요.";
+            }
+
+            /*const assignYn = document.querySelector("input[name='admin2012AssignSubmitYn']:checked");
+            if (!assignYn) {
+                return "과제제출 여부를 선택하세요.";
+            }*/
+
+            const srvyYn = document.querySelector("input[name='admin2012SurveyYn']:checked");
+            if (!srvyYn) {
+                return "만족도 조사 여부를 선택하세요.";
+            }
+
+            const srvyFileOid = document.querySelector("#admin2012SurveyFileNo").value.trim();
+            
+            if (srvyFileOid) {
+                const surveyStart = document.querySelector("#admin2012SurveyStartDt").value.trim();
+                const surveyEnd = document.querySelector("#admin2012SurveyEndDt").value.trim();
+
+                if (!surveyStart || !surveyEnd) {
+                    return "만족도 조사기간(시작일/종료일)을 입력하세요.";
+                }
+
+                if (surveyStart > surveyEnd) {
+                    return "만족도 조사기간이 올바르지 않습니다.";
+                }
+                
+                if (this.state.isNewSurvey) {
+                    const surveyNewTitle = document.querySelector('#admin2012NewSurveyTitle').value.trim();
+                    if (!surveyNewTitle) {
+                        return "신규 생성될 만족도 조사 명을 입력해주세요.";
+                    }
+                }
+            }
+
+            const approvalYn = document.querySelector("input[name='admin2012RcptApprovalYn']:checked");
+            if (!approvalYn) {
+                return "접수승인 여부를 선택하세요.";
+            }
+
+            return null;
+        },
+
+        /**
+         * 교육과정 값 가져오기
+         */
+        getProgramList: function () {
+            const rows = document.querySelectorAll("#admin2012ProgramTbody tr");
+            const list = [];
+
+            rows.forEach((row, index) => {
+                const crclmPrgrmDt = row.querySelector(".admin2012ProgramDate").value.trim();
+                const crclmPrgrmNm = row.querySelector(".admin2012ProgramName").value.trim();
+                const instr = row.querySelector(".admin2012ProgramLecturer").value.trim();
+                const crclmPrgrmHr = row.querySelector(".admin2012ProgramTime").value.trim();
+
+                // 사용자 입력값이 없는 경우 return
+                if (!crclmPrgrmDt && !crclmPrgrmNm && !instr && !crclmPrgrmHr) {
+                    return;
+                }
+
+                list.push({
+                    crclmPrgrmSeq: index + 1,
+                    crclmPrgrmDt: crclmPrgrmDt || null, // yyyy-MM-dd
+                    crclmPrgrmNm: crclmPrgrmNm,
+                    instr: instr,
+                    crclmPrgrmHr: crclmPrgrmHr ? Number(crclmPrgrmHr) : 0,
+                    crclmPrgrmOid: row.dataset.crclmPrgrmOid ? Number(row.dataset.crclmPrgrmOid) : null
+                });
+            });
+
+            return list;
+        },
+
+        /**
+         * 추천 강의 선택값 세팅
+         */
+        getRecommendList: function () {
+            const list = [];
+
+            document.querySelectorAll("#admin2012RecommendTbody tr").forEach((tr, index) => {
+
+                const method = tr.querySelector(".admin2012RecommendMethod")?.innerText.trim();
+                const target = tr.querySelector(".admin2012RecommendTarget")?.innerText.trim();
+                const crclmNm = tr.querySelector(".admin2012RecommendCourseNm")?.innerText.trim();
+
+                if (!method && !target && !crclmNm) return;
+
+                const rcptText = tr.querySelector(".admin2012RecommendRcpt")?.innerText || "";
+                const periodText = tr.querySelector(".admin2012RecommendPeriod")?.innerText || "";
+
+                const [rcptBgngDt, rcptEndDt] = rcptText.split("~").map(v => v?.trim() || null);
+                const [eduStartDt, eduEndDt] = periodText.split("~").map(v => v?.trim() || null);
+
+
+                const rcmdtnCrclmOid = tr.dataset.crclmOid ? Number(tr.dataset.crclmOid) : null;
+
+                list.push({
+                    recommendSeq: list.length + 1,
+                    eduMthdCd: method,
+                    eduTarget: target,
+                    crclmNm: crclmNm,
+                    rcptBgngDt,
+                    rcptEndDt,
+                    eduStartDt,
+                    eduEndDt,
+                    rcmdtnCrclmOid
+                });
+            });
+
+            return list;
+        },
+
+        /**
+         * 만족도 조사 선택값 세팅
+         */
+        setSurveyData: function (surveyId, srvyTtl, srvyBgngDt, srvyEndDt) {
+       	    const _this = this;
+       	    const surveyFileNoEl = document.querySelector("#admin2012SurveyFileNo");
+       	    const surveyFileNameEl = document.querySelector("#admin2012SurveyFileName");
+       	    const newTitleInput = document.querySelector('#admin2012NewSurveyTitle');
+
+       	    // 기본값 세팅
+       	    surveyFileNoEl.value = surveyId;
+       	    surveyFileNameEl.value = srvyTtl;
+
+       	    // 복사 필요 여부(isNewSurvey) 판별
+       	    if (_this.state.mode === 'update') {
+       	        const originalSurveyNo = _this.state.detail.srvyOid; // 상세조회 시 서버에서 받은 번호
+
+       	        // 선택한 ID가 기존 번호와 다르면 새로운 설문을 복사해야 함
+       	        _this.state.isNewSurvey = (Number(surveyId) !== Number(originalSurveyNo));
+
+       	        if (_this.state.isNewSurvey) {
+       	            // 다른 설문 선택 시: 제목 입력창 표시 및 날짜 초기화
+       	            newTitleInput.value = ""; 
+       	            document.querySelector('#admin2012SurveyStartDt').value = "";
+       	            document.querySelector('#admin2012SurveyEndDt').value = "";
+       	        } else {
+       	            // 기존 설문 재선택 시: 제목창 숨기고 원래 날짜 복원
+       	            newTitleInput.value = ""; 
+       	            document.querySelector('#admin2012SurveyStartDt').value = _this.state.detail.srvyBgngDt || "";
+       	            document.querySelector('#admin2012SurveyEndDt').value = _this.state.detail.srvyEndDt || "";
+       	        }
+       	    } else {
+       	        // 등록 모드(insert)는 무조건 새로 만드니까 true
+       	        _this.state.isNewSurvey = true;
+       	    }
+
+       	    newTitleInput.style.display = _this.state.isNewSurvey ? '' : 'none';
+       	},
+
+        /**
+         * 빈 교육구성 row 생성
+         */
+        createEmptyProgramRow: function (tbody) {
+            const tr = document.createElement("tr");
+            tr.classList.add("admin2012ProgramRow");
+
+            tr.innerHTML = `
+       	        <td>
+       	            <span class="datepicker">
+       	                <input type="text" class="admin2012ProgramDate datepick">
+       	            </span>
+       	        </td>
+       	        <td><input type="text" class="admin2012ProgramName w100"></td>
+       	        <td><input type="text" class="admin2012ProgramLecturer w100"></td>
+       	        <td><input type="text" class="admin2012ProgramTime w100"></td>
+       	        <td>
+       	            <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnProgramAdd">추가</a>
+       	            <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnProgramDelete">삭제</a>
+       	        </td>
+       	    `;
+
+            tbody.appendChild(tr);
+
+            // datepicker 적용
+            this.initProgramDatePicker(tr.querySelector(".admin2012ProgramDate"));
+        },
+
+        /**
+         * 추천과정 렌더
+         */
+        renderRecommends: function () {
+            const tbody = document.querySelector("#admin2012RecommendTbody");
+            tbody.innerHTML = "";
+
+            this.state.courseRecommends.forEach(item => {
+
+                const tr = document.createElement("tr");
+                tr.dataset.crclmOid = item.crclmOid || "";
+
+                tr.innerHTML = `
+       	            <td class="admin2012RecommendMethod">${item.eduMthdCd || ""}</td>
+       	            <td class="admin2012RecommendTarget">${item.eduTarget || ""}</td>
+       	            <td class="admin2012RecommendCourseNm">${item.crclmNm || ""}</td>
+       	            <td class="admin2012RecommendRcpt">${item.rcptBgngDt || ""} ~ ${item.rcptEndDt || ""}</td>
+       	            <td class="admin2012RecommendPeriod">${item.eduStartDt || ""} ~ ${item.eduEndDt || ""}</td>
+       	            <td>
+       	                <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendSearch">검색</a>
+       	                <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendAdd">추가</a>
+       	                <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnRecommendDelete">삭제</a>
+       	            </td>
+       	        `;
+
+                tbody.appendChild(tr);
+            });
+        },
+
+        /**
+         * 빈 추천과정 row 생성
+         */
+        createEmptyRecommendRow: function (tbody) {
+            const tr = document.createElement("tr");
+            tr.classList.add("admin2012RecommendRow");
+
+            tr.innerHTML = `
+       	        <td class="admin2012RecommendMethod"></td>
+       	        <td class="admin2012RecommendTarget"></td>
+       	        <td class="admin2012RecommendCourseNm"></td>
+       	        <td class="admin2012RecommendRcpt"></td>
+       	        <td class="admin2012RecommendPeriod"></td>
+       	        <td>
+       	            <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendSearch">검색</a>
+       	            <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnRecommendAdd">추가</a>
+       	            <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnRecommendDelete">삭제</a>
+       	        </td>
+       	    `;
+
+            tbody.appendChild(tr);
+        },
+
+        /**
+         * update 모드시 교육구성 리스트 세팅
+         */
+        loadPrograms: function (programs) {
+            const tbody = document.querySelector("#admin2012ProgramTbody");
+            tbody.innerHTML = "";
+
+            // 데이터가 없으면 기본 row 1개 생성
+            if (!programs || programs.length === 0) {
+                this.createEmptyProgramRow(tbody);
+                return;
+            }
+
+            // 데이터가 있으면 각 프로그램별로 row 생성
+            programs.forEach((p, idx) => {
+                const tr = document.createElement("tr");
+                tr.classList.add("admin2012ProgramRow");
+                tr.dataset.crclmPrgrmOid = p.crclmPrgrmOid;
+
+                tr.innerHTML = `
+       	            <td>
+       	                <span class="datepicker">
+       	                    <input type="text"
+       	                        class="admin2012ProgramDate datepick"
+       	                        value='${p.crclmPrgrmDt ? p.crclmPrgrmDt : ""}'>
+       	                </span>
+       	            </td>
+       	            <td><input type="text" class="admin2012ProgramName w100" value="${p.crclmPrgrmNm || ""}"></td>
+       	            <td><input type="text" class="admin2012ProgramLecturer w100" value="${p.instr || ""}"></td>
+       	            <td><input type="text" class="admin2012ProgramTime w100" value="${p.crclmPrgrmHr || ""}"></td>
+       	            <td>
+       	                <a href="javascript:;" class="s_btn_basic bg_type01 admin2012BtnProgramAdd">추가</a>
+       	                <a href="javascript:;" class="s_btn_basic bg_type02 admin2012BtnProgramDelete">삭제</a>
+       	            </td>
+       	        `;
+
+                tbody.appendChild(tr);
+
+                // DatePicker 및 검증 적용
+                this.initProgramDatePicker(tr.querySelector(".admin2012ProgramDate"));
+            });
+        },
+
+        /**
+         * 강의 삭제
+         */
+        deleteCourseInfo: async function () {
+            const crclmOid = this.state.crclmOid;
+            if (!crclmOid) {
+                uiCommon.fnShowAlertModal("잘못된 접근입니다.", function () {
+                    window.location.href = '/admin/page/admin201';
+                });
+            }
+            uiCommon.fnShowConfirmModal('저장하시겠습니까?', async function () {
+                uiCommon.fnHideConfirmModal();
+
+                try {
+                    await API.patch(`/api/admin/admin201/course/delete/${crclmOid}`);
+
+                    uiCommon.fnShowAlertModal("삭제되었습니다.", function () {
+                        uiCommon.fnHideAlertModal();
+                        window.location.href = contextPath + "/admin/page/admin201";
+                    });
+                } catch (error) {
+                    uiCommon.fnShowAlertModal("[error] : " + error.message, function () {
+                        uiCommon.fnHideAlertModal();
+                    })
+                }
+            });
+        },
+        
+        /**
+         * CKEditor 초기화
+         */
+        initEditor: function () {
+            const editorId = 'admin2012CourseContent';
+            
+            // 기존 인스턴스가 있다면 제거
+            if(window.CommonCKEditor) {
+                CommonCKEditor.destroy(editorId);
+            }
+
+            $('#' + editorId).show().css('visibility', 'visible');
+
+            return CommonCKEditor.init({
+                editorId: editorId,
+                content: '', // 초기값은 applyDetail에서 덮어씌움
+                chunkUpload: {
+                    enabled: true,
+                    chunkUrl: '/api/common/file/tmp/ck-image/chunk',
+                    chunkSize: this.state.chunkSize,
+                    thresholdBytes: 5 * 1024 * 1024,
+                    onUploadComplete: (payload) => {
+                        // this 컨텍스트 유지를 위해 화살표 함수 사용
+                        this.handleEditorUploadComplete(payload);
+                    }
+                },
+                onReady: function (editor) {
+                }
+            });
+        },
+
+        /**
+         * 에디터 업로드 완료 핸들러
+         */
+        handleEditorUploadComplete: function (payload) {
+            if (!payload || !payload.strgFilePath || !payload.strgFileNm) {
+                return;
+            }
+            const meta = {
+                originalStrgFileNm: payload.originalStrgFileNm || payload.strgFileNm,
+                storedStrgFileNm: payload.strgFileNm,
+                strgFilePath: payload.strgFilePath,
+                strgFileCpct: payload.strgFileCpct || null,
+                fileTypeNm: payload.fileTypeNm || this.extractFileExtension(payload.originalStrgFileNm || payload.strgFileNm)
+            };
+            this.upsertEditorFile(meta);
+        },
+
+        /**
+         * 에디터 파일 리스트 갱신 (중복 방지)
+         */
+        upsertEditorFile: function (fileMeta) {
+            if (!fileMeta || !fileMeta.strgFilePath || !fileMeta.storedStrgFileNm) {
+                return;
+            }
+            const key = `${fileMeta.strgFilePath}__${fileMeta.storedStrgFileNm}`;
+            const idx = this.state.editorFiles.findIndex(item => `${item.strgFilePath}__${item.storedStrgFileNm}` === key);
+            if (idx > -1) {
+                this.state.editorFiles[idx] = fileMeta;
+            } else {
+                this.state.editorFiles.push(fileMeta);
+            }
+        },
+
+        extractFileExtension: function (strgFileNm) {
+            if (!strgFileNm) return '';
+            const pos = strgFileNm.lastIndexOf('.');
+            return pos > -1 ? strgFileNm.substring(pos + 1).toLowerCase() : '';
+        },
+
+        /**
+         * HTML 내용에서 이미지 소스 추출
+         */
+        extractImageKeysFromHtml: function (html) {
+            if (!html) return [];
+            
+            const container = document.createElement('div');
+            container.innerHTML = html;
+            const uniqueKeys = {};
+            const results = [];
+            
+            Array.from(container.querySelectorAll('img[src]')).forEach(img => {
+                const parsed = this.normalizeImageSrc(img.getAttribute('src'));
+                if (!parsed || uniqueKeys[parsed.key]) {
+                    return;
+                }
+                uniqueKeys[parsed.key] = true;
+                results.push(parsed);
+            });
+            return results;
+        },
+
+        /**
+         * 이미지 경로 정규화 및 키 생성
+         */
+        normalizeImageSrc: function (src) {
+            if (!src || typeof src !== 'string') return null;
+            
+            let cleaned = src.trim();
+            if (!cleaned || cleaned.indexOf('data:') === 0) return null;
+            
+            const qIdx = cleaned.indexOf('?');
+            if (qIdx > -1) cleaned = cleaned.substring(0, qIdx);
+            
+            const hashIdx = cleaned.indexOf('#');
+            if (hashIdx > -1) cleaned = cleaned.substring(0, hashIdx);
+            
+            const origin = window.location.origin;
+            if (cleaned.startsWith(origin)) {
+                cleaned = cleaned.substring(origin.length);
+            }
+            
+            const uploadsIdx = cleaned.indexOf('/files/');
+            if (uploadsIdx === -1) return null;
+            
+            const relative = cleaned.substring(uploadsIdx + '/files/'.length);
+            const lastSlash = relative.lastIndexOf('/');
+            if (lastSlash === -1) return null;
+            
+            const strgFilePath = relative.substring(0, lastSlash);
+            const strgFileNm = relative.substring(lastSlash + 1);
+            if (!strgFilePath || !strgFileNm) return null;
+            
+            return {
+                strgFilePath: strgFilePath.replace(/^\/+/, '').replace(/\\/g, '/'),
+                storedStrgFileNm: strgFileNm,
+                key: this.buildEditorFileKey(strgFilePath, strgFileNm)
+            };
+        },
+
+        buildEditorFileKey: function (strgFilePath, storedStrgFileNm) {
+            const normalizedPath = (strgFilePath || '').replace(/^\/+/, '').replace(/\\/g, '/');
+            return `${normalizedPath}__${storedStrgFileNm}`;
+        },
+
+        /**
+         * 기존 저장된 이미지와 에디터 내용 동기화
+         */
+        syncExistingEditorImages: function (content, attachments) {
+            this.state.existingEditorFileKeys = [];
+            if (!attachments || !attachments.length || !content) return;
+            
+            const attachMap = {};
+            // 서버에서 내려온 첨부파일 리스트 매핑 (필드명 확인 필요: file.strgFilePath, file.strgFileNm 등)
+            attachments.forEach(file => {
+                if (!file || !file.strgFilePath || !file.strgFileNm) return;
+                const fName = file.strgFileNm || file.fileNm || file.storedStrgFileNm;
+                
+                const key = this.buildEditorFileKey(file.strgFilePath, fName);
+                
+                attachMap[key] = file.fileOid || file.courseFileNo; 
+            });
+            
+            const keys = this.extractImageKeysFromHtml(content);
+            keys.forEach(item => {
+                const attachNo = attachMap[item.key];
+                if (attachNo) {
+                    this.state.existingEditorFileKeys.push({
+                        key: item.key,
+                        fileOid: attachNo
+                    });
+                }
+            });
+        },
+
+        /**
+         * 삭제 대상 이미지 계산 (저장 전 호출)
+         */
+        prepareEditorDeletionPayload: function (currentContent) {
+            const currentKeys = this.extractImageKeysFromHtml(currentContent);
+            const keySet = currentKeys.reduce((acc, item) => {
+                acc[item.key] = true;
+                return acc;
+            }, {});
+
+            this.state.deleteEditorAttachNos = this.state.existingEditorFileKeys
+                    .filter(item => item && item.fileOid && !keySet[item.key])
+                    .map(item => item.fileOid);
+        },
+
+        /**
+         * 교육대상 공통코드 조회
+         */
+        getEduTargetCodeData: async function () {
+            const params = { grpCd: this.state.selectedGcode };
+            const list = await API.get('/api/common/code/grpCd/list', params);
+            this.state.eduTargetCodes = Array.isArray(list) ? list : [];
+            return this.state.eduTargetCodes;
+        },
+
+        /**
+         * 교육대상 select 렌더링 (공통코드 기반)
+         */
+        renderEduTargetSelect: function () {
+            const sel = document.querySelector("#admin2012EduTargetCd");
+            if (!sel) return;
+
+            const prev = sel.value || ""; // 기존 선택값(수정모드면 applyDetail이 나중에 세팅)
+
+            // 등록 화면 기본값: "선택"
+            let html = `<option value="">선택</option>`;
+
+            (this.state.eduTargetCodes || []).forEach(code => {
+                const val = code.cdVal;
+                const nm = code.cdNm;
+
+                let label;
+                if (val === 'ETC' || nm === '기타') label = '기타';
+                else label = `${nm} 종사자`;
+
+                html += `<option value="${val}">${label}</option>`;
+            });
+            sel.innerHTML = html;
+
+            // 값 복원 (없으면 빈값 유지)
+            const exists = Array.from(sel.options).some(o => o.value === prev);
+            sel.value = exists ? prev : "";
+        },
+        
+        /**
+         * 썸네일 이미지 전용 벨리데이션
+         */
+        validateImageFile: function (file) {
+            if (!file) return false;
+
+            // 이미지 확장자 체크
+            const strgFileNm = file.name;
+            const fileTypeNm = strgFileNm.split('.').pop().toLowerCase();
+            const imgExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
+            
+            // 서버 허용 리스트와 교집합 확인
+            const systemAllowed = this.state.allowedExtensions.split(',').map(s => s.trim().toLowerCase());
+            const finalAllowed = imgExts.filter(ext => systemAllowed.includes(ext));
+
+            if (!finalAllowed.includes(fileTypeNm)) {
+                uiCommon.fnShowAlertModal(`이미지 파일만 업로드 가능합니다.`);
+                return false;
+            }
+
+            // 용량 체크
+            const maxMb = parseInt(this.state.maxFileSize) || 10;
+            const maxSizeInBytes = maxMb * 1024 * 1024;
+
+            if (file.size > maxSizeInBytes) {
+                uiCommon.fnShowAlertModal(`최대 ${maxMb}MB까지만 업로드 가능합니다.`);
+                return false;
+            }
+
+            return true;
+        },        
+    };
+
+    $(document).ready(function () {
+        admin201_2.init();
+    });
+</script>
+</body>
+</html>

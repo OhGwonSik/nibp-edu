@@ -1,0 +1,916 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin200.mapper.Admin201Mapper">
+
+    <!-- 컬럼-프로퍼티 매핑 -->
+    <resultMap id="CourseMap" type="egovframework.admin.admin200.domain.Admin201VO">
+        <id     property="crclmOid"           column="crclm_oid"/>
+        <result property="crclmNm"           column="crclm_nm"/>
+        <result property="hstInstNm"          column="hst_inst_nm"/>
+        <result property="hstInstBgngDt"     column="hst_inst_bgng_dt"/>
+        <result property="hstInstEndDt"       column="hst_inst_end_dt"/>
+        <result property="eduPlc"          column="edu_plc"/>
+        <result property="ednstNm"           column="ednst_nm"/>
+        <result property="ednstBgngDt"      column="ednst_bgng_dt"/>
+        <result property="ednstEndDt"        column="ednst_end_dt"/>
+        <result property="lrnHrVl"       column="lrn_hr_vl"/>
+        <result property="lrnHrUnit"      column="lrn_hr_unit"/>
+        <result property="eduPscpVl"  column="edu_pscp_vl"/>
+        <result property="eduPscpUnit" column="edu_pscp_unit"/>
+        <result property="eduTrgtCd"        column="edu_trgt_cd"/>
+        <result property="eduTrgtNm"        column="edu_trgt_nm"/>
+        <result property="rcptBgngDt"        column="rcpt_bgng_dt"/>
+        <result property="rcptEndDt"          column="rcpt_end_dt"/>
+        <result property="crclmCn"      column="crclm_cn"/>
+        <result property="crclmCnTxt"      column="crclm_cn_txt"/>
+        <result property="srvyYn"           column="srvy_yn"/>
+        <result property="srvyType"           column="srvy_type"/>
+        <result property="srvyBgngDt"      column="srvy_bgng_dt"/>
+        <result property="srvyEndDt"        column="srvy_end_dt"/>
+        <result property="srvyFileOid"       column="srvy_file_oid"/>
+        <result property="sbmsnDcmntEsntlType"  column="sbmsn_dcmnt_esntl_type"/>
+        <result property="asmtSbmsnYn"     column="asmt_sbmsn_yn"/>
+        <result property="asmtSbmsnType"     column="asmt_sbmsn_type"/>
+        <result property="rcptAprvYn"     column="rcpt_aprv_yn"/>
+        <result property="rcptAprvType"     column="rcpt_aprv_type"/>
+        <result property="infoRlsYn"       column="info_rls_yn"/>
+        <result property="infoRlsType"       column="info_rls_type"/>
+        <result property="regId"          column="reg_id"/>
+        <result property="regDt"              column="reg_dt"/>
+        <result property="mdfcnId"          column="mdfcn_id"/>
+        <result property="mdfcnDt"              column="mdfcn_dt"/>
+    </resultMap>
+
+    <!-- 썸네일까지 매핑 -->
+    <resultMap id="Admin201DetailMap" type="egovframework.admin.admin200.dto.Admin201DTO">
+        <id property="crclmOid" column="crclm_oid"/>
+        <result property="crclmNm" column="crclm_nm"/>
+        <result property="eduMthdCd" column="edu_mthd_cd"/>
+        <result property="eduMthdNm" column="edu_mthd_nm"/>
+        <result property="hstInstNm" column="hst_inst_nm"/>
+        <result property="hstInstBgngDt" column="hst_inst_bgng_dt"/>
+        <result property="hstInstEndDt" column="hst_inst_end_dt"/>
+        <result property="eduPlc" column="edu_plc"/>
+        <result property="ednstNm" column="ednst_nm"/>
+        <result property="ednstBgngDt" column="ednst_bgng_dt"/>
+        <result property="ednstEndDt" column="ednst_end_dt"/>
+        <result property="lrnHrVl" column="lrn_hr_vl"/>
+        <result property="lrnHrUnit" column="lrn_hr_unit"/>
+        <result property="eduPscpVl" column="edu_pscp_vl"/>
+        <result property="aplyMthd" column="aply_mthd"/>
+        <result property="applyCnt" column="apply_cnt"/>
+        <result property="approveCnt" column="approve_cnt"/>
+        <result property="progressStatus" column="progress_status"/>
+        <result property="eduPscpUnit" column="edu_pscp_unit"/>
+        <result property="eduTrgtCd" column="edu_trgt_cd"/>
+        <result property="eduTrgtNm" column="edu_trgt_nm"/>
+        <result property="rcptBgngDt" column="rcpt_bgng_dt"/>
+        <result property="rcptEndDt" column="rcpt_end_dt"/>
+        <result property="crclmCn" column="crclm_cn"/>
+        <result property="crclmCnTxt" column="crclm_cn_txt"/>
+        <result property="atrtCrtrScr" column="atrt_crtr_scr"/>
+        <result property="testScrcrtrScr" column="test_scrcrtr_scr"/>
+        <result property="fnshCrtrScr" column="fnsh_crtr_scr"/>
+        <result property="srvyYn" column="srvy_yn"/>
+        <result property="srvyBgngDt" column="srvy_bgng_dt"/>
+        <result property="srvyEndDt" column="srvy_end_dt"/>
+        <result property="srvyFileOid" column="srvy_file_oid"/>
+        <result property="sbmsnDcmntEsntlYn" column="sbmsn_dcmnt_esntl_type"/>
+        <result property="asmtSbmsnYn" column="asmt_sbmsn_yn"/>
+        <result property="rcptAprvYn" column="rcpt_aprv_yn"/>
+        <result property="infoRlsYn" column="info_rls_yn"/>
+        <result property="showYn" column="show_yn"/>
+        <result property="regId" column="reg_id"/>
+        <result property="mdfcnId" column="mdfcn_id"/>
+        <result property="regDt" column="reg_dt"/>
+        <result property="mdfcnDt" column="mdfcn_dt"/>
+        <result property="srvyOid" column="srvy_oid"/>
+        <result property="srvyTtl" column="srvy_ttl"/>
+        <association property="thumbFile" javaType="egovframework.common.file.domain.FileDTO">
+            <id property="fileOid" column="file_oid"/>
+            <result property="tblNm" column="tbl_nm"/>
+            <result property="tblOid" column="tbl_oid"/>
+            <result property="orgnlFileNm" column="orgnl_file_nm"/>
+            <result property="strgFileNm" column="strg_file_nm"/>
+            <result property="strgFilePath" column="strg_file_path"/>
+            <result property="strgFileCpct" column="strg_file_cpct"/>
+            <result property="fileTypeNm" column="file_type_nm"/>
+            <result property="fileType" column="file_type"/>
+            <result property="atchFileSeq" column="atch_file_seq"/>
+            <result property="useYn" column="file_use_yn"/>
+            <result property="regId" column="file_reg_user_id"/>
+            <result property="regDt" column="file_reg_dt"/>
+            <result property="mdfcnId" column="file_upd_user_id"/>
+            <result property="mdfcnDt" column="file_upd_dt"/>
+        </association>
+    </resultMap>
+
+
+    <!-- 목록 조회 (동적 검색 + 페이징) -->
+    <select id="selectAdmin201List"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        <![CDATA[
+    SELECT
+      c.crclm_oid,
+      c.crclm_nm,
+      c.edu_mthd_cd,
+      cd1.cd_nm AS edu_mthd_nm,
+      c.hst_inst_nm,
+      c.hst_inst_bgng_dt,
+      c.hst_inst_end_dt,
+      c.edu_plc,
+      c.ednst_nm,
+      c.ednst_bgng_dt,
+      c.ednst_end_dt,
+      c.lrn_hr_vl,
+      c.lrn_hr_unit,
+      c.edu_pscp_vl,
+
+      /* 신청/승인 집계 (취소 제외, 승인만 카운트) */
+      COALESCE(ap.apply_cnt,   0) AS apply_cnt,
+      COALESCE(ap.approve_cnt, 0) AS approve_cnt,
+
+      /* 진행상태 계산 */
+	  COALESCE(cd.cd_val, '') AS progress_status_code,
+      COALESCE(cd.cd_nm, '미정') AS progress_status,
+
+      c.edu_pscp_unit,
+      c.edu_trgt_cd,
+      c.edu_trgt_nm,
+      c.rcpt_bgng_dt,
+      c.rcpt_end_dt,
+      c.crclm_cn,
+      c.crclm_cn_txt,
+      c.srvy_yn,
+      c.srvy_type,
+      c.srvy_bgng_dt,
+      c.srvy_end_dt,
+      c.srvy_file_oid,
+      c.sbmsn_dcmnt_esntl_type,
+      c.asmt_sbmsn_yn,
+      c.asmt_sbmsn_type,
+      c.rcpt_aprv_yn,
+      c.rcpt_aprv_type,
+      c.info_rls_yn,
+      c.info_rls_type,
+      c.show_yn,
+      c.reg_id,
+      c.reg_dt,
+      c.mdfcn_id,
+      c.mdfcn_dt,
+        /* 썸네일 정보 */
+      tf.file_oid ,
+      tf.strg_file_nm ,
+      tf.orgnl_file_nm ,
+      tf.strg_file_path ,
+      CONCAT('/', tf.strg_file_path, '/', tf.strg_file_nm) AS thumbnail_url
+    FROM ${schema}.crclm c
+    /* 신청/승인 집계 조인 */
+    LEFT JOIN (
+      SELECT
+        a.crclm_oid,
+        COUNT(*) AS apply_cnt,
+        SUM(CASE WHEN a.aply_stts = '승인' THEN 1 ELSE 0 END) AS approve_cnt
+      FROM ${schema}.crclm_aply a
+      WHERE a.aply_stts <> '취소'
+      GROUP BY a.crclm_oid
+    ) ap ON ap.crclm_oid = c.crclm_oid
+    /* 썸네일 조인 */
+    LEFT JOIN ${schema}.file tf
+      ON tf.tbl_oid = c.crclm_oid
+     AND tf.tbl_nm = 'crclm'
+     AND tf.thmb_yn = 'Y'
+     AND tf.use_yn = 'Y'
+	LEFT JOIN ${schema}.grp_cd gc ON
+		gc.grp_cd = 'EDU_STATUS_TYPE'
+     	AND gc.use_yn = 'Y'
+    LEFT JOIN ${schema}.cd cd
+      ON cd.grp_cd_oid = gc.grp_cd_oid
+     AND cd.use_yn = 'Y'
+     AND cd.cd_val = (
+          CASE
+            WHEN CURDATE() <  c.rcpt_bgng_dt THEN 'WRC'       /* 모집 예정 */
+            WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV' /* 모집 중 */
+            WHEN CURDATE() >  c.rcpt_end_dt AND CURDATE() < c.ednst_bgng_dt THEN 'RCF' /* 모집 마감 */
+            WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING' /* 교육진행 */
+            WHEN CURDATE() >  c.ednst_end_dt THEN 'END'      /* 교육종료 */
+            ELSE ''
+          END
+     ) 
+	LEFT JOIN ${schema}.grp_cd gc1 ON
+		gc1.grp_cd = 'EDU_METHOD_TYPE'
+     	AND gc1.use_yn = 'Y'
+    LEFT JOIN ${schema}.cd cd1
+      ON cd1.grp_cd_oid = gc1.grp_cd_oid
+     AND cd1.use_yn = 'Y'
+     AND cd1.cd_val = c.edu_mthd_cd
+  ]]>
+        <where>
+        	c.use_yn = 'Y'
+            <if test="crclmOid != null">
+                AND c.crclm_oid = #{crclmOid}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                AND (
+                c.crclm_nm   LIKE CONCAT('%', #{keyword}, '%')
+                <!-- OR c.hst_inst_nm LIKE CONCAT('%', #{keyword}, '%')
+                OR c.ednst_nm  LIKE CONCAT('%', #{keyword}, '%') -->
+                )
+            </if>
+
+            <if test="infoRlsYn != null and infoRlsYn != ''">
+                AND c.info_rls_yn = #{infoRlsYn}
+            </if>
+            <if test="infoRlsType != null and infoRlsType != ''">
+                AND c.info_rls_type = #{infoRlsType}
+            </if>
+            <if test="srvyYn != null and srvyYn != ''">
+                AND c.srvy_yn = #{srvyYn}
+            </if>
+            <if test="srvyType != null and srvyType != ''">
+                AND c.srvy_type = #{srvyType}
+            </if>
+
+            <!-- 날짜 조건 -->
+            <if test="rcptStartFrom != null">
+                AND c.rcpt_bgng_dt <![CDATA[>=]]> #{rcptStartFrom,jdbcType=DATE}
+            </if>
+            <if test="rcptStartTo != null">
+                AND c.rcpt_bgng_dt <![CDATA[<=]]> #{rcptStartTo,jdbcType=DATE}
+            </if>
+            <if test="rcptEndFrom != null">
+                AND c.rcpt_end_dt <![CDATA[>=]]> #{rcptEndFrom,jdbcType=DATE}
+            </if>
+            <if test="rcptEndTo != null">
+                AND c.rcpt_end_dt <![CDATA[<=]]> #{rcptEndTo,jdbcType=DATE}
+            </if>
+
+            <if test="hostOrgFrom != null">
+                AND c.hst_inst_bgng_dt <![CDATA[>=]]> #{hostOrgFrom,jdbcType=DATE}
+            </if>
+            <if test="hostOrgTo != null">
+                AND c.hst_inst_end_dt <![CDATA[<=]]> #{hostOrgTo,jdbcType=DATE}
+            </if>
+            <if test="eduOrgFrom != null">
+                AND c.ednst_bgng_dt <![CDATA[>=]]> #{eduOrgFrom,jdbcType=DATE}
+            </if>
+            <if test="eduOrgTo != null">
+                AND c.ednst_end_dt <![CDATA[<=]]> #{eduOrgTo,jdbcType=DATE}
+            </if>
+            <!-- 교육일 기간 조건 추가 -->
+            <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+                AND c.ednst_bgng_dt &lt;= #{endDate}
+                AND COALESCE(c.ednst_end_dt, c.ednst_bgng_dt) &gt;= #{startDate}
+            </if>
+            <if test="(startDate != null and startDate != '') and (endDate == null or endDate == '')">
+                AND COALESCE(c.ednst_end_dt, c.ednst_bgng_dt) &gt;= #{startDate}
+            </if>
+            <if test="(endDate != null and endDate != '') and (startDate == null or startDate == '')">
+                AND c.ednst_bgng_dt &lt;= #{endDate}
+            </if>
+
+            <!-- 신청대상 코드 필터 (전체/빈값은 무시) -->
+            <if test="eduTrgtCd != null and eduTrgtCd != '' and eduTrgtCd != 'ALL'">
+                AND c.edu_trgt_cd = #{eduTrgtCd}
+            </if>
+            <!-- 사용유무 선택 필터 -->
+			<if test="progressStatus != null and progressStatus != '' and progressStatus != 'ALL'">
+                AND cd.cd_val = #{progressStatus}
+            </if>
+        </where>
+        <![CDATA[
+    ORDER BY c.reg_dt DESC
+  ]]>
+    </select>
+
+    <!-- 세부 프로그램 -->
+    <select id="selectProgramListByCrclmOid"
+            parameterType="long"
+            resultType="egovframework.admin.admin200.domain.CourseProgramDTO">
+        SELECT
+            tcp.crclm_prgrm_oid,
+            tcp.crclm_oid,
+            tcp.crclm_prgrm_seq,
+            tcp.crclm_prgrm_nm,
+            tcp.crclm_prgrm_dt,
+            tcp.crclm_prgrm_hr,
+            tcp.instr,
+            tcp.crclm_prgrm_expln,
+            tcp.reg_id,
+            tcp.reg_dt,
+            tcp.mdfcn_id,
+            tcp.mdfcn_dt
+        FROM ${schema}.crclm_prgrm tcp
+        WHERE tcp.crclm_oid = #{crclmOid}
+        ORDER BY tcp.crclm_prgrm_seq ASC, tcp.crclm_prgrm_oid ASC
+    </select>
+
+    <!-- 관련자료 -->
+    <select id="selectRefDataListByCrclmOid"
+            parameterType="long"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        SELECT
+            tcrd.ref_data_no,
+            tcrd.crclm_oid,
+            tcrd.ref_data_seq,
+            tcrd.ref_data_type,
+            tcrd.file_oid,
+            tcrd.file_nm,
+            tcrd.file_desc,
+            tcrd.reg_id,
+            tcrd.reg_dt,
+            tcrd.mdfcn_id,
+            tcrd.mdfcn_dt
+        FROM ${schema}.tb_course_ref_data tcrd
+        WHERE tcrd.crclm_oid = #{crclmOid}
+        ORDER BY tcrd.ref_data_seq ASC, tcrd.ref_data_no ASC
+    </select>
+
+    <!-- 교육교재 -->
+    <select id="selectMaterialListByCrclmOid"
+            parameterType="long"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        SELECT
+            tcm.material_no,
+            tcm.crclm_oid,
+            tcm.material_seq,
+            tcm.material_type,
+            tcm.file_oid,
+            tcm.file_nm,
+            tcm.file_desc,
+            tcm.reg_id,
+            tcm.reg_dt,
+            tcm.mdfcn_id,
+            tcm.mdfcn_dt
+        FROM ${schema}.tb_course_material tcm
+        WHERE tcm.crclm_oid = #{crclmOid}
+        ORDER BY tcm.material_seq ASC, tcm.material_no ASC
+    </select>
+
+
+
+    <!-- 목록 카운트 (페이징용) -->
+    <select id="selectAdmin201ListCount" parameterType="map" resultType="int">
+        SELECT COUNT(1)
+        FROM ${schema}.crclm
+        <where>
+            <if test="crclmOid != null">crclm_oid = #{crclmOid}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                crclm_nm     LIKE CONCAT('%', #{keyword}, '%')
+                OR hst_inst_nm  LIKE CONCAT('%', #{keyword}, '%')
+                OR ednst_nm   LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="infoRlsYn != null and infoRlsYn != ''">AND info_rls_yn = #{infoRlsYn}</if>
+            <if test="infoRlsType != null and infoRlsType != ''">AND info_rls_type = #{infoRlsType}</if>
+            <if test="srvyYn != null and srvyYn != ''">AND srvy_yn = #{srvyYn}</if>
+            <if test="srvyType != null and srvyType != ''">AND srvy_type = #{srvyType}</if>
+            <if test="rcptStartFrom != null">AND rcpt_bgng_dt &gt;= #{rcptStartFrom}</if>
+            <if test="rcptStartTo   != null">AND rcpt_bgng_dt &lt;= #{rcptStartTo}</if>
+            <if test="rcptEndFrom   != null">AND rcpt_end_dt   &gt;= #{rcptEndFrom}</if>
+            <if test="rcptEndTo     != null">AND rcpt_end_dt   &lt;= #{rcptEndTo}</if>
+            <if test="hostOrgFrom != null">AND hst_inst_bgng_dt &gt;= #{hostOrgFrom}</if>
+            <if test="hostOrgTo   != null">AND hst_inst_end_dt   &lt;= #{hostOrgTo}</if>
+            <if test="eduOrgFrom  != null">AND ednst_bgng_dt  &gt;= #{eduOrgFrom}</if>
+            <if test="eduOrgTo    != null">AND ednst_end_dt    &lt;= #{eduOrgTo}</if>
+            <if test="eduTrgtCd != null and eduTrgtCd != ''">AND edu_trgt_cd = #{eduTrgtCd}</if>
+            <if test="eduTrgtNm != null and eduTrgtNm != ''">AND edu_trgt_nm LIKE CONCAT('%', #{eduTrgtNm}, '%')</if>
+        </where>
+    </select>
+
+    <!-- 단건 조회 -->
+    <select id="selectAdmin201ById" parameterType="map" resultMap="CourseMap">
+        SELECT *
+        FROM ${schema}.crclm
+        WHERE crclm_oid = #{crclmOid}
+    </select>
+    
+    <!-- 만족도 조사 설문 조회 -->
+    <select id="selectAdmin201SatisfactionSurveyList" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+    	/* selectAdmin201SatisfactionSurveyList */
+    	SELECT
+	    	survey_id ,srvy_ttl ,srvy_cn ,survey_type_cd
+			, target_grp, DATE_FORMAT(start_dt, '%Y-%m-%d') AS start_dt, DATE_FORMAT(end_dt, '%Y-%m-%d') AS end_dt ,status_cd ,use_yn
+			, create_id , DATE_FORMAT(create_dt, '%Y-%m-%d') AS create_dt ,update_id ,DATE_FORMAT(update_dt ,'%Y-%m-%d') AS update_dt
+    	FROM
+    		${schema}.srvy
+    	<where>
+    		<if test='srvyTtl != null and srvyTtl != ""'>
+    			AND srvy_ttl = #{srvyTtl}
+    		</if>
+    		<if test='useYn != null and useYn != ""'>
+    			AND use_yn = #{useYn}
+    		</if>   
+    		<if test='satisfactionSurveyStartDt != null and satisfactionSurveyStartDt != ""'>
+    			AND create_dt <![CDATA[>=]]> #{satisfactionSurveyStartDt}
+    		</if>  
+    		<if test='satisfactionSurveyEndDt != null and satisfactionSurveyEndDt != ""'>
+    			AND create_dt <![CDATA[<=]]> CONCAT(#{satisfactionSurveyEndDt}, ' 23:59:59')
+    		</if>      		    		 		
+    	</where>
+    </select>
+
+    <!-- 등록 -->
+    <insert id="insertAdmin201" useGeneratedKeys="true" keyProperty="crclmOid" parameterType="egovframework.admin.admin200.domain.Admin201SaveDTO">
+    	/* insertAdmin201 */
+        INSERT INTO ${schema}.crclm (
+                                          crclm_nm, hst_inst_nm, edu_mthd_cd
+                                        , edu_mthd_nm
+                                        ,edu_plc , lrn_hr_vl, lrn_hr_unit, edu_pscp_vl
+                                        , edu_trgt_cd, edu_trgt_nm
+                                        , ednst_bgng_dt, ednst_end_dt
+                                        , rcpt_bgng_dt, rcpt_end_dt
+                                        , atrt_crtr_scr, test_scrcrtr_scr, fnsh_crtr_scr
+                                        , crclm_cn, crclm_cn_txt, srvy_yn, srvy_type, srvy_bgng_dt
+                                        , srvy_end_dt, srvy_file_oid, sbmsn_dcmnt_esntl_yn
+                                        , sbmsn_dcmnt_esntl_type, asmt_sbmsn_yn, asmt_sbmsn_type
+                                        , rcpt_aprv_yn, rcpt_aprv_type, aply_mthd
+                                        , show_yn
+                                        , reg_id, mdfcn_id
+        )
+        VALUES (
+                 #{crclmNm}, #{hstInstNm}, #{eduMthdCd}
+               , (
+                     SELECT cd_nm
+                     FROM ${schema}.cd
+                     WHERE grp_cd_oid = '85'
+                       AND cd_val = #{eduMthdCd}
+                 )
+               , #{eduPlc}, #{lrnHrVl}, #{lrnHrUnit}, #{eduPscpVl}
+               , #{eduTrgtCd}
+               , (
+                     SELECT cd_nm
+                     FROM ${schema}.cd
+                     WHERE grp_cd_oid = '84'
+                       AND cd_val = #{eduTrgtCd}
+                 )
+               , #{ednstBgngDt}, #{ednstEndDt}
+               , #{rcptBgngDt, jdbcType=DATE}
+               , #{rcptEndDt, jdbcType=DATE}
+               , #{atrtCrtrScr}, #{testScrcrtrScr}, #{fnshCrtrScr}
+               , #{crclmCn} , #{crclmCnTxt}
+               , #{srvyYn}
+               , CASE WHEN #{srvyYn} = 'Y' THEN '실시' ELSE '미실시' END
+               , #{srvyBgngDt, jdbcType=DATE}
+               , #{srvyEndDt, jdbcType=DATE}
+               , #{srvyFileOid}, #{sbmsnDcmntEsntlYn}
+               , CASE WHEN #{sbmsnDcmntEsntlYn} = 'Y' THEN '필수' ELSE '불필요' END
+               , #{asmtSbmsnYn}
+               , CASE WHEN #{asmtSbmsnYn} = 'Y' THEN '제출' ELSE '불필요' END
+               , #{rcptAprvYn}
+               , CASE WHEN #{rcptAprvYn} = 'Y' THEN '예' ELSE '아니오' END
+               , #{aplyMthd}
+               , IFNULL(#{showYn}, 'Y')
+               , #{regId}, #{mdfcnId}
+               )
+    </insert>
+
+
+    <!-- 수정 -->
+	<update id="updateAdmin201" parameterType="egovframework.admin.admin200.domain.Admin201UpsertDTO">
+	    UPDATE ${schema}.crclm
+	    <set>
+	
+	        <!-- 교육명 / 주최기관 -->
+	        <if test="crclmNm != null">crclm_nm = #{crclmNm},</if>
+	        <if test="hstInstNm != null">hst_inst_nm = #{hstInstNm},</if>
+	
+	        <!-- 교육방법 -->
+	        <if test="eduMthdCd != null">edu_mthd_cd = #{eduMthdCd},</if>
+	        <if test="eduMthdCd != null">edu_mthd_nm = (
+	            SELECT cd_nm
+	            FROM ${schema}.cd
+	            WHERE grp_cd_oid = '85'
+	              AND cd_val = #{eduMthdCd}
+	        ) ,
+	        </if>
+	
+	        <!-- 교육장소 -->
+	        <if test="eduPlc != null">edu_plc = #{eduPlc},</if>
+	
+	        <!-- 교육기간 -->
+	        <if test="ednstBgngDt != null">ednst_bgng_dt = #{ednstBgngDt,jdbcType=DATE},</if>
+	        <if test="ednstEndDt != null">ednst_end_dt = #{ednstEndDt,jdbcType=DATE},</if>
+	
+	        <!-- 교육시간 -->
+	        <if test="lrnHrVl != null">lrn_hr_vl = #{lrnHrVl},</if>
+	        <if test="lrnHrUnit != null">lrn_hr_unit = #{lrnHrUnit},</if>
+	
+	        <!-- 교육정원 -->
+	        <if test="eduPscpVl != null">edu_pscp_vl = #{eduPscpVl},</if>
+	
+	        <!-- 교육대상 코드 / 이름 -->
+	        <if test="eduTrgtCd != null">
+	            edu_trgt_cd = #{eduTrgtCd},
+	            edu_trgt_nm =
+		            (
+		            SELECT cd_nm
+		            FROM ${schema}.cd
+		            WHERE grp_cd_oid = '84'
+		              AND cd_val = #{eduTrgtCd}
+		        ),
+	        </if>
+	        <if test="eduTrgtCd == null and eduTrgtNm != null">
+	            edu_trgt_nm = #{eduTrgtNm},
+	        </if>
+	
+	        <!-- 신청기간 -->
+	        <if test="rcptBgngDt != null">rcpt_bgng_dt = #{rcptBgngDt,jdbcType=DATE},</if>
+	        <if test="rcptEndDt != null">rcpt_end_dt = #{rcptEndDt,jdbcType=DATE},</if>
+	
+	        <!-- 신청방법 -->
+	        <if test="aplyMthd != null">aply_mthd = #{aplyMthd},</if>
+	
+	        <!-- 교육내용 -->
+	        <if test="crclmCn != null">crclm_cn = #{crclmCn},</if>
+	        <if test="crclmCnTxt != null">crclm_cn_txt = #{crclmCnTxt},</if>
+
+	        <!-- 제출서류 -->
+	        <if test="sbmsnDcmntEsntlYn != null">
+	            sbmsn_dcmnt_esntl_yn = #{sbmsnDcmntEsntlYn},
+	        </if>
+	
+	        <!-- 과제제출 -->
+	        <if test="asmtSbmsnYn != null">
+	            asmt_sbmsn_yn = #{asmtSbmsnYn},
+	            asmt_sbmsn_type = CASE WHEN #{asmtSbmsnYn} = 'Y' THEN '제출' ELSE '불필요' END,
+	        </if>
+	
+	        <!-- 만족도 조사 -->
+	        <if test="srvyYn != null">
+	            srvy_yn = #{srvyYn},
+	            srvy_type = CASE WHEN #{srvyYn} = 'Y' THEN '실시' ELSE '미실시' END,
+	        </if>
+	        <if test="srvyFileOid != null">srvy_file_oid = #{srvyFileOid},</if>
+	        <if test="srvyBgngDt != null">srvy_bgng_dt = #{srvyBgngDt,jdbcType=DATE},</if>
+	        <if test="srvyEndDt != null">srvy_end_dt = #{srvyEndDt,jdbcType=DATE},</if>
+	
+	        <!-- 접수승인 -->
+	        <if test="rcptAprvYn != null">
+	            rcpt_aprv_yn = #{rcptAprvYn},
+	            rcpt_aprv_type = CASE WHEN #{rcptAprvYn} = 'Y' THEN '예' ELSE '아니오' END,
+	        </if>
+	        <!-- 출석 -->
+     	    <if test="atrtCrtrScr != null">
+	            atrt_crtr_scr = #{atrtCrtrScr},
+	        </if>
+	        <!-- 시험 -->
+         	<if test="testScrcrtrScr != null">
+	            test_scrcrtr_scr = #{testScrcrtrScr},
+	        </if>
+	        <!-- 수료기준점수 -->
+         	<if test="fnshCrtrScr != null">
+	            fnsh_crtr_scr = #{fnshCrtrScr},
+	        </if>
+	        <!-- 사용자 페이지에 공개 여부 -->
+	        <if test="showYn != null">
+	            show_yn = #{showYn},
+	        </if>
+	        <!-- 수정자 -->
+	        <if test="mdfcnId != null">mdfcn_id = #{mdfcnId},</if>
+	
+	        mdfcn_dt = CURRENT_TIMESTAMP
+	    </set>
+	    WHERE crclm_oid = #{crclmOid}
+	</update>
+
+	<!-- 설문의 날짜 변경 -->
+	<update id="updateAdmin201SurveyDt" parameterType="egovframework.admin.admin200.domain.Admin201UpsertDTO">
+		/* updateAdmin201SurveyDt */
+		UPDATE ${schema}.srvy
+			SET srvy_bgng_dt = #{srvyBgngDt}
+			    , srvy_end_dt = #{srvyEndDt}
+			    , mdfcn_id = #{mdfcnId}
+			    , mdfcn_dt = now()
+		WHERE
+			srvy_oid = #{srvyFileOid}
+	</update>
+
+    <select id="selectAdmin201Detail"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultMap="Admin201DetailMap">
+	   <![CDATA[
+	    SELECT
+	      c.crclm_oid,
+	      c.crclm_nm,
+	      c.edu_mthd_cd,
+	      cd.cd_nm AS edu_mthd_nm,
+	      c.hst_inst_nm,
+	      c.hst_inst_bgng_dt,
+	      c.hst_inst_end_dt,
+	      c.edu_plc,
+	      c.ednst_nm,
+	      c.ednst_bgng_dt,
+	      c.ednst_end_dt,
+	      c.lrn_hr_vl,
+	      c.lrn_hr_unit,
+	      c.edu_pscp_vl,
+	      c.aply_mthd,
+	
+	      /* 신청/승인 집계 (취소 제외, 승인만 카운트) */
+	      COALESCE(ap.apply_cnt,   0) AS apply_cnt,
+	      COALESCE(ap.approve_cnt, 0) AS approve_cnt,
+	
+	      /* 진행상태 계산 */
+	      CASE
+	        WHEN CURDATE() <  c.rcpt_bgng_dt THEN '접수대기'
+	        WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN '접수중'
+	        WHEN CURDATE() >  c.rcpt_end_dt AND CURDATE() < c.ednst_bgng_dt THEN '접수완료'
+	        WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN '교육진행'
+	        WHEN CURDATE() >  c.ednst_end_dt THEN '교육종료'
+	        ELSE '미정'
+	      END AS progress_status,
+	
+	      c.edu_pscp_unit,
+	      c.edu_trgt_cd,
+	      c.edu_trgt_nm,
+	      c.rcpt_bgng_dt,
+	      c.rcpt_end_dt,
+	      c.crclm_cn,
+	      c.crclm_cn_txt,
+	      c.atrt_crtr_scr,
+	      c.test_scrcrtr_scr, 
+	      c.fnsh_crtr_scr,
+	      c.srvy_yn,
+	      c.srvy_type,
+	      ts.srvy_bgng_dt, /* course의 날짜가 아닌 설문의 날짜 */
+	      ts.srvy_end_dt, /* course의 날짜가 아닌 설문의 날짜 */
+	      c.srvy_file_oid,
+	      c.sbmsn_dcmnt_esntl_type,
+	      c.asmt_sbmsn_yn,
+	      c.asmt_sbmsn_type,
+	      c.rcpt_aprv_yn,
+	      c.rcpt_aprv_type,
+	      c.info_rls_yn,
+	      c.info_rls_type,
+	      c.show_yn,
+	      c.reg_id,
+	      c.reg_dt,
+	      c.mdfcn_id,
+	      c.mdfcn_dt,
+	      ts.srvy_oid,
+	      ts.srvy_ttl,
+          tf.file_oid,
+          tf.tbl_nm,
+          tf.tbl_oid,
+          tf.strg_file_nm,
+          tf.orgnl_file_nm,
+          tf.strg_file_path,
+          tf.strg_file_cpct,
+          tf.file_type_nm,
+          tf.use_yn AS file_use_yn,
+          tf.reg_id AS file_reg_user_id,
+          tf.reg_dt AS file_reg_dt,
+          tf.mdfcn_id AS file_upd_user_id,
+          tf.mdfcn_dt AS file_upd_dt
+	    FROM ${schema}.crclm c
+	    /* 신청/승인 집계 조인 */
+	    LEFT JOIN (
+	      SELECT
+	        a.crclm_oid,
+	        COUNT(*) AS apply_cnt,
+	        SUM(CASE WHEN a.aply_stts = '승인' THEN 1 ELSE 0 END) AS approve_cnt
+	      FROM ${schema}.crclm_aply a
+	      WHERE a.aply_stts <> '취소'
+	      GROUP BY a.crclm_oid
+	    ) ap ON ap.crclm_oid = c.crclm_oid
+	    LEFT JOIN ${schema}.srvy ts ON
+	    	ts.srvy_oid = c.srvy_file_oid
+	    	AND ts.srvy_type = 'SATISFACTION'
+        /* 썸네일 파일 정보 조인 */
+        LEFT JOIN ${schema}.file tf ON
+            tf.tbl_oid = c.crclm_oid
+            AND tf.tbl_nm = 'crclm'
+            AND tf.thmb_yn = 'Y'
+            AND tf.use_yn = 'Y'
+		LEFT JOIN ${schema}.grp_cd gc ON
+			gc.grp_cd = 'EDU_METHOD_TYPE'
+	     	AND gc.use_yn = 'Y'
+	    LEFT JOIN ${schema}.cd cd
+	      ON cd.grp_cd_oid = gc.grp_cd_oid
+	     AND cd.use_yn = 'Y'
+	     AND cd.cd_val = c.edu_mthd_cd            
+	  ]]>
+        WHERE c.crclm_oid = #{crclmOid}
+        	AND c.use_yn = 'Y'
+            LIMIT 1
+    </select>
+
+    <!-- egovframework/mapper/admin/admin200/Admin201Mapper.xml -->
+
+    <!-- 자식 테이블들 먼저 삭제 -->
+    <delete id="deleteProgramsByCrclmOid" parameterType="long">
+        DELETE FROM ${schema}.crclm_prgrm
+        WHERE crclm_oid = #{crclmOid}
+    </delete>
+
+    <delete id="deleteMaterialsByCrclmOid" parameterType="long">
+        DELETE FROM ${schema}.tb_course_material
+        WHERE crclm_oid = #{crclmOid}
+    </delete>
+
+    <delete id="deleteRefDataByCrclmOid" parameterType="long">
+        DELETE FROM ${schema}.tb_course_ref_data
+        WHERE crclm_oid = #{crclmOid}
+    </delete>
+
+    <!-- 본 테이블 삭제 (SOFT DELETE) -->
+    <update id="deleteAdmin201" parameterType="egovframework.admin.admin200.dto.Admin201DTO">
+    	/* deleteAdmin201 */
+        UPDATE ${schema}.crclm
+        	SET use_yn = 'N'
+        		, mdfcn_id = #{mdfcnId}
+        		, mdfcn_dt = CURRENT_TIMESTAMP
+        WHERE crclm_oid = #{crclmOid}
+    </update>
+
+    <select id="existsCourse" parameterType="long" resultType="int">
+        SELECT 1 FROM ${schema}.crclm WHERE crclm_oid = #{crclmOid} LIMIT 1
+    </select>
+    
+    <select id="selectRecommendByCrclmOid" resultType="egovframework.admin.admin200.domain.CourseRecommendDTO">
+    	/* selectRecommendByCourseNo */
+    	SELECT
+    		tc.crclm_oid AS rcmdtnCrclmOid, tc.edu_mthd_cd , tc.edu_mthd_nm, tc.edu_trgt_nm, tc.crclm_nm
+    		, tc.rcpt_bgng_dt, tc.rcpt_end_dt, tc.ednst_bgng_dt, tc.ednst_end_dt
+    	FROM
+    		${schema}.crclm_rcmdtn tcr
+    	LEFT JOIN ${schema}.crclm tc ON
+    		tc.crclm_oid = tcr.rcmdtn_crclm_oid
+    	<where>
+    		<if test='crclmOid != null and crclmOid != ""'>
+    			AND tcr.trgt_crclm_oid = #{crclmOid}
+    		</if>
+    	</where>
+    		
+    </select>
+    
+    <insert id="insertCourseRecommend" parameterType="egovframework.admin.admin200.domain.CourseRecommendDTO">
+    	/* insertCourseRecommend */
+	    INSERT INTO ${schema}.crclm_rcmdtn (
+	        trgt_crclm_oid,
+	        rcmdtn_crclm_oid,
+	        reg_id,
+	        mdfcn_id
+	    )
+	    VALUES (
+	        #{trgtCrclmOid},
+	        #{rcmdtnCrclmOid},
+	        #{regId},
+	        #{mdfcnId}
+	    )
+	    ON DUPLICATE KEY UPDATE
+	        mdfcn_id = VALUES(mdfcn_id),
+	        mdfcn_dt = CURRENT_TIMESTAMP
+    </insert>
+
+    <insert id="insertProgram" parameterType="egovframework.admin.admin200.domain.CourseProgramDTO" useGeneratedKeys="true" keyProperty="crclmPrgrmOid">
+    	/* insertProgram */
+        INSERT INTO ${schema}.crclm_prgrm (
+            crclm_oid, crclm_prgrm_seq, crclm_prgrm_nm
+            , crclm_prgrm_dt, crclm_prgrm_hr
+            , instr, crclm_prgrm_expln
+            , reg_id, mdfcn_id
+        ) VALUES (
+                     #{crclmOid, jdbcType=NUMERIC}
+                     , #{crclmPrgrmSeq, jdbcType=INTEGER}
+                     , IFNULL(#{crclmPrgrmNm}, '')
+                     , #{crclmPrgrmDt}, #{crclmPrgrmHr}
+                     , #{instr}, #{crclmPrgrmExpln}
+                     , #{regId}, #{mdfcnId}
+                 )
+    </insert>
+
+    <update id="updateProgram" parameterType="egovframework.admin.admin200.domain.CourseProgramDTO">
+    	/* updateProgram */
+        UPDATE ${schema}.crclm_prgrm
+        SET crclm_prgrm_seq = #{crclmPrgrmSeq, jdbcType=INTEGER},
+            crclm_prgrm_nm  = #{crclmPrgrmNm},
+            crclm_prgrm_dt  = #{crclmPrgrmDt},
+            crclm_prgrm_hr  = #{crclmPrgrmHr},
+            instr    = #{instr},
+            crclm_prgrm_expln= #{crclmPrgrmExpln},
+            mdfcn_id = #{mdfcnId},
+            mdfcn_dt      = CURRENT_TIMESTAMP
+        WHERE crclm_prgrm_oid = #{crclmPrgrmOid}
+          AND crclm_oid  = #{crclmOid}
+    </update>
+
+    <delete id="deleteProgramsByIds">
+    	/* deleteProgramsByIds */
+        DELETE FROM ${schema}.crclm_prgrm
+        WHERE crclm_prgrm_oid IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+	<delete id="deleteCourseRecommendByIds">
+		/* deleteCourseRecommendByIds */
+	    DELETE FROM ${schema}.crclm_rcmdtn
+	    WHERE trgt_crclm_oid = #{trgtCrclmOid}
+	    AND rcmdtn_crclm_oid IN
+	    <foreach collection="recommendCourseNos" item="rcNo" open="(" separator="," close=")">
+	        #{rcNo}
+	    </foreach>
+	</delete>
+	
+	<delete id="deleteCourseRecommendById">
+		/* deleteCourseRecommendById */
+    	DELETE FROM ${schema}.crclm_rcmdtn
+	    WHERE trgt_crclm_oid = #{trgtCrclmOid}
+	</delete>
+
+    <insert id="insertRefData" parameterType="map" useGeneratedKeys="true" keyProperty="refDataNo">
+        INSERT INTO ${schema}.tb_course_ref_data (
+            crclm_oid, ref_data_seq, ref_data_type,
+            file_oid, file_nm, file_desc,
+            reg_id, mdfcn_id
+        ) VALUES (
+                     #{crclmOid, jdbcType=NUMERIC},
+                     #{refDataSeq, jdbcType=INTEGER},
+                     #{refDataType},
+                     #{fileOid, jdbcType=NUMERIC},
+                     #{fileNm},
+                     #{fileDesc},
+                     #{regId},
+                     #{mdfcnId}
+                 )
+    </insert>
+
+    <update id="updateRefData" parameterType="map">
+        UPDATE ${schema}.tb_course_ref_data
+        SET ref_data_seq  = #{refDataSeq, jdbcType=INTEGER},
+            ref_data_type = #{refDataType},
+            file_oid       = #{fileOid, jdbcType=NUMERIC},
+            file_nm       = #{fileNm},
+            file_desc     = #{fileDesc},
+            mdfcn_id   = #{mdfcnId},
+            mdfcn_dt        = CURRENT_TIMESTAMP
+        WHERE ref_data_no = #{refDataNo}
+          AND crclm_oid   = #{crclmOid}
+    </update>
+
+    <delete id="deleteRefDatasByIds">
+        DELETE FROM ${schema}.tb_course_ref_data
+        WHERE ref_data_no IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="insertMaterial" parameterType="map" useGeneratedKeys="true" keyProperty="materialNo">
+        INSERT INTO ${schema}.tb_course_material (
+            crclm_oid, material_seq, material_type,
+            file_oid, file_nm, file_desc,
+            reg_id, mdfcn_id
+        ) VALUES (
+                     #{crclmOid, jdbcType=NUMERIC},
+                     #{materialSeq, jdbcType=INTEGER},
+                     #{materialType},
+                     #{fileOid, jdbcType=NUMERIC},
+                     #{fileNm},
+                     #{fileDesc},
+                     #{regId},
+                     #{mdfcnId}
+                 )
+    </insert>
+
+    <update id="updateMaterial" parameterType="map">
+        UPDATE ${schema}.tb_course_material
+        SET material_seq  = #{materialSeq, jdbcType=INTEGER},
+            material_type = #{materialType},
+            file_oid       = #{fileOid, jdbcType=NUMERIC},
+            file_nm       = #{fileNm},
+            file_desc     = #{fileDesc},
+            mdfcn_id   = #{mdfcnId},
+            mdfcn_dt        = CURRENT_TIMESTAMP
+        WHERE material_no = #{materialNo}
+          AND crclm_oid   = #{crclmOid}
+    </update>
+
+    <delete id="deleteMaterialsByIds">
+        DELETE FROM ${schema}.tb_course_material
+        WHERE material_no IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 메일 발송 대상자 정보 조회 -->
+    <select id="selectUserListForAlarm" resultType="egovframework.admin.admin200.dto.Admin201EmailDTO">
+        SELECT CONCAT(${schema}.fn_decrypt_aes(u.eml_lcal, #{aesKey}), '@', u.eml_dmn) AS email,
+               u.user_id
+        FROM ${schema}.user u
+        LEFT JOIN ${schema}.crclm_aply c
+        ON u.user_oid = c.user_oid
+        WHERE c.crclm_oid = #{crclmOid}
+          AND c.aply_stts = '승인'
+          AND u.eml_rcptn_agre_yn = 'Y'
+    </select>
+</mapper>

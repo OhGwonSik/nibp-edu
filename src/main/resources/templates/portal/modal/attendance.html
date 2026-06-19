@@ -1,0 +1,142 @@
+<th:block th:fragment="attendance" xmlns:th="http://www.thymeleaf.org">
+    <div id="attendance" class="layer_popup">
+        <div class="layer_popup_wrap">
+            <div class="popup_wrap wp700">
+                <h1 class="p_tit">출석부</h1>
+                <div class="popup_inner">
+                    <h2 class="sstit pt0 pb10">출석 현황</h2>
+                    <div class="popup_cont_wrap">
+                        <div class="popup_cont_inner">
+                            <div class="table_layout pop mb10">
+                                <table>
+                                    <caption>출석부</caption>
+                                    <colgroup>
+                                        <col style="width: 50%;">
+                                        <col style="width: 50%;">
+                                    </colgroup>
+                                    <thead>
+                                    <tr>
+                                        <th scope="col">교육일</th>
+                                        <th scope="col">출결상태</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="attendance_tbody">
+                                    <tr>
+                                        <td colspan="2" class="tac">출석 정보가 없습니다.</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn_wrap mt30">
+                        <a href="javascript:;" class="btn_basic bg_gray wp100 btn_close_attendance_pop">닫기</a>
+                    </div>
+                </div>
+                <a href="javascript:;" class="pop_close btn_close_attendance_pop">팝업 닫기</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        const attendance = {
+
+            /**
+             * 상태
+             */
+            state: {
+                crclmOid: null,
+                list: [],
+            },
+
+            /**
+             * 모달 show
+             */
+            initModal: function () {
+                // edu401-1 페이지에서 crclmOid 가져오기
+                if (typeof edu401_1 !== 'undefined' && edu401_1.state && edu401_1.state.crclmOid) {
+                    this.state.crclmOid = edu401_1.state.crclmOid;
+                }
+
+                uiCommon.fnShowModal('attendance');
+                this.init();
+            },
+
+            /**
+             * 초기 로드
+             */
+            init: function () {
+                // 이벤트 바인딩
+                this.initEvent();
+                // 출석 정보 가져오기
+                this.fetchAttendanceList();
+            },
+
+            /**
+             * 이벤트 바인딩
+             */
+            initEvent: function (){
+                const _this = this;
+
+                // 닫기 버튼 클릭
+                $('.btn_close_attendance_pop').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    uiCommon.fnHideModal('attendance');
+                });
+            },
+
+            /**
+             * 출석 정보 조회
+             */
+            fetchAttendanceList: async function () {
+                if (!this.state.crclmOid) {
+                    console.error('crclmOid가 없습니다.');
+                    return;
+                }
+
+                try {
+                    const resp = await API.get('/api/user/lecture/my-lecture/attendance?crclmOid=' + this.state.crclmOid);
+                    const list = resp.data || resp || [];
+                    this.state.list = list;
+                    this.renderTable();
+                } catch (error) {
+                    console.error('출석 정보 조회 실패:', error);
+                    this.renderTable();
+                }
+            },
+
+            /**
+             * 테이블 렌더링
+             */
+            renderTable: function () {
+                const tbody = document.getElementById('attendance_tbody');
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                if (!this.state.list || this.state.list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2" class="tac">출석 정보가 없습니다.</td></tr>';
+                    return;
+                }
+
+                this.state.list.forEach(function (item) {
+                    const tr = document.createElement('tr');
+
+                    // 날짜 포맷 (YYYY-MM-DD) - program_date 사용
+                    let crclmPrgrmDt = item.crclmPrgrmDt || item.program_date || '';
+                    if (crclmPrgrmDt && crclmPrgrmDt.length >= 10) {
+                        crclmPrgrmDt = crclmPrgrmDt.substring(0, 10);
+                    }
+
+                    // 출결 상태
+                    let statusText = item.atndcStts || item.attend_status || '';
+
+                    tr.innerHTML = `
+                        <td class="tac">${crclmPrgrmDt}</td>
+                        <td class="tac">${statusText}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+    </script>
+</th:block>

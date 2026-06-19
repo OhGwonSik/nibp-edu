@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>회원관리 > 휴면계정 > 휴면계정 상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">휴면계정 상세정보</h3>
+        <div class="table_layout02">
+            <table>
+                <caption>휴면계정 상세정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th scope="row">성명(한글)</th>
+                        <td id="admin102_1UserNmKr"></td>
+                        <th scope="row" class="bl">성명(영문)</th>
+                        <td id="admin102_1UserNmEn"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">생년월일</th>
+                        <td id="admin102_1Brdt"></td>
+                        <th scope="row">아이디</th>
+                        <td id="admin102_1UserId"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">이메일</th>
+                        <td id="admin102_1Email"></td>
+                        <th scope="row">휴대폰</th>
+                        <td id="admin102_1Mpno"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">소속기관번호</th>
+                        <td id="admin102_1OrgCd"></td>
+                        <th scope="row" class="bl">소속기관</th>
+                        <td id="admin102_1OrgNm"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">부서</th>
+                        <td id="admin102_1DeptNm"></td>
+                        <th scope="row" class="bl">직위</th>
+                        <td id="admin102_1PstnNm"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">이메일 정보수신</th>
+                        <td id="admin102_1SendEmailYn"></td>
+                        <th scope="row">사용 여부</th>
+                        <td id="admin102_1UseYn"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a th:href="@{/admin/page/admin102}" id="admin102_1ListBtn" class="btn_basic bg_type02">목록</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    const admin102_1 = {
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+            const userId = sessionStorage.getItem('admin101_userId');
+            const userOid = sessionStorage.getItem('admin101_userOid');
+
+            if (!userId || !userOid) {
+                uiCommon.fnShowAlertModal("사용자 정보를 찾을 수 없습니다.");
+                window.location.href = contextPath + '/admin/page/admin102';
+                return;
+            }
+
+            try {
+                await _this.fetchDetail();
+            } catch (error) {
+                console.error("admin102_1 init error", error);
+            }
+        },
+
+        /**
+         * 상세 정보 조회
+         */
+        fetchDetail: async function() {
+            const data = {
+                userOid: sessionStorage.getItem('admin101_userOid'),
+                userId: sessionStorage.getItem('admin101_userId')
+            }
+
+            try {
+                const userData = await API.post('/api/admin/admin102/expired-user/detail', data);
+                this.setInformations(userData);
+            } catch (error) {
+                uiCommon.fnShowAlertModal("사용자 정보 조회 중 오류가 발생했습니다.");
+            }
+        },
+
+        setInformations: function(data) {
+            document.getElementById('admin102_1UserNmKr').textContent = data.userNmKorn || '-';
+            document.getElementById('admin102_1UserNmEn').textContent = data.userNmEng || '-';
+            document.getElementById('admin102_1Brdt').textContent = data.brdt || '-';
+            document.getElementById('admin102_1UserId').textContent = data.userId || '-';
+            document.getElementById('admin102_1Email').textContent = (data.emlLcal && data.emlDmn) ? `${data.emlLcal}@${data.emlDmn}` : '-';
+            document.getElementById('admin102_1Mpno').textContent = (data.mpnoPfx && data.mpnoMid && data.mpnoSfx) ? `${data.mpnoPfx}-${data.mpnoMid}-${data.mpnoSfx}` : '-';
+            document.getElementById('admin102_1OrgCd').textContent = data.instOid || '-';
+            document.getElementById('admin102_1OrgNm').textContent = data.instNm || '-';
+            document.getElementById('admin102_1DeptNm').textContent = data.deptNm || '-';
+            document.getElementById('admin102_1PstnNm').textContent = data.jbpsNm || '-';
+            document.getElementById('admin102_1SendEmailYn').textContent = data.emlRcptnAgreYn === 'Y' ? '수신허용' : '수신거부';
+            document.getElementById('admin102_1UseYn').textContent = data.useYn === 'Y' ? '사용' : '미사용';
+        },
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        admin102_1.init();
+    });
+</script>
+</body>
+</html>

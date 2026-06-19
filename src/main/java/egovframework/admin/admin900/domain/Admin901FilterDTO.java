@@ -1,0 +1,30 @@
+package egovframework.admin.admin900.domain;
+
+import java.util.Set;
+
+import egovframework.common.util.SortByValidator;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class Admin901FilterDTO {
+    private String keyword;         // 검색어
+    private String useYn;           // 사용 여부
+
+    private Integer page = 1;
+    private Integer size = 10;
+
+    private static final Set<String> ALLOWED_COLUMNS = Set.of(
+        "eml_tmplt_oid", "eml_tmplt_ttl", "reg_dt"
+    );
+    private static final String DEFAULT_SORT = "reg_dt DESC";
+
+    private String sortBy = DEFAULT_SORT;
+
+    public void setSortBy(String sortBy) {
+        this.sortBy = SortByValidator.sanitize(sortBy, ALLOWED_COLUMNS, DEFAULT_SORT);
+    }
+}

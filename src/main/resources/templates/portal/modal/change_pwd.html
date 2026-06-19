@@ -1,0 +1,315 @@
+<!-- templates/portal/fragments/change_pwd.html -->
+<th:block th:fragment="change_pwd" xmlns:th="http://www.thymeleaf.org">
+    <div id="change_pwd" class="layer_popup">
+        <div class="layer_popup_wrap">
+            <div class="popup_wrap" tabindex="-1">
+                <h1 class="p_tit">비밀번호 변경</h1>
+                <div class="popup_inner">
+                    <div class="popup_cont_wrap">
+                        <div class="popup_cont_inner">
+                            <h3 class="mb10">비밀번호 변경</h3>
+                            <div class="table_layout s_table mb10">
+                                <table>
+                                    <caption>비밀번호 변경</caption>
+                                    <colgroup>
+                                        <col style="width: 150px">
+                                        <col style="width: auto">
+                                    </colgroup>
+                                    <tbody>
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="ChangePwdVerifyBtn">본인인증</label>
+                                            <i class="hidden">필수 입력</i>
+                                        </th>
+                                        <td>
+                                            <div class="flex_col">
+                                                <input type="text"
+                                                       id="ChangePwdVerifyStatus"
+                                                       class="wp200"
+                                                       readonly
+                                                       value="미인증"
+                                                       style="background-color: #f5f5f5;"
+                                                       aria-live="polite">
+                                                <button type="button"
+                                                        class="btn_basic_s"
+                                                        id="ChangePwdVerifyBtn"
+                                                        aria-describedby="change_pwd_verify_help">
+                                                    본인인증
+                                                </button>
+                                            </div>
+                                            <p id="change_pwd_verify_help" class="hidden">
+                                                본인인증을 완료해야 비밀번호를 변경할 수 있습니다.
+                                            </p>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="ChangePwdCurrentPwd">현재 비밀번호</label>
+                                            <i class="hidden">필수 입력</i>
+                                        </th>
+                                        <td>
+                                            <input type="password"
+                                                   id="ChangePwdCurrentPwd"
+                                                   class="w100"
+                                                   autocomplete="current-password"
+                                                   aria-required="true"
+                                                   required>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="ChangePwdNewPwd">새로운 비밀번호</label>
+                                            <i class="hidden">필수 입력</i>
+                                        </th>
+                                        <td>
+                                            <input type="password"
+                                                   id="ChangePwdNewPwd"
+                                                   class="w100"
+                                                   autocomplete="new-password"
+                                                   aria-required="true"
+                                                   required>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="ChangePwdNewPwdConfirm">새로운 비밀번호 확인</label>
+                                            <i class="hidden">필수 입력</i>
+                                        </th>
+                                        <td>
+                                            <input type="password"
+                                                   id="ChangePwdNewPwdConfirm"
+                                                   class="w100"
+                                                   autocomplete="new-password"
+                                                   aria-required="true"
+                                                   required>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>※ 본인인증을 먼저 완료해 주세요.</p>
+                            <p>※ 8자 이상의 영문대문자, 영문소문자, 특수기호, 숫자 중 3가지 이상 조합</p>
+                        </div>
+
+                        <div class="btn_wrap mt30">
+                            <a href="javascript:;" id="ChangePwdBtn" class="btn_basic bg_type01">저장</a>
+                            <a href="javascript:;" id="ChangePwdCancelBtn" class="btn_basic bg_type02 btn_close_pwd">취소</a>
+                        </div>
+                    </div>
+                </div>
+                <a href="javascript:;" class="pop_close btn_close_pwd">팝업 닫기</a>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const change_pwd = {
+            state: {
+                verified: false,
+                verifyData: null
+            },
+
+            initModal: function () {
+                uiCommon.fnShowModal('change_pwd');
+                this.init();
+
+                // 모달 열리면 "본인인증" 버튼에 포커스
+                setTimeout(() => {
+                    document.getElementById("ChangePwdVerifyBtn")?.focus();
+                }, 0);
+            },
+
+            init: function () {
+                this.state.verified = false;
+                this.state.verifyData = null;
+                this.clearInputs();
+                this.updateVerifyStatus();
+                this.initEvent();
+            },
+
+            initEvent: function () {
+                const _this = this;
+
+                // 닫기 / 취소
+                $(".btn_close_pwd").off("click").on("click", function (e) {
+                    e.preventDefault();
+                    _this.closeModal();
+                });
+
+                // 본인인증 버튼
+                const verifyBtn = document.getElementById("ChangePwdVerifyBtn");
+                if (verifyBtn) {
+                    verifyBtn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        _this.startNiceAuth();
+                    });
+                }
+
+                // 저장
+                const saveBtn = document.getElementById("ChangePwdBtn");
+                if (saveBtn) {
+                    saveBtn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        _this.fetchChangePwd();
+                    });
+                }
+            },
+
+            startNiceAuth: async function () {
+                const _this = this;
+
+                try {
+                    // const contextPath = /*[[${#httpServletRequest.contextPath}]]*/ '';
+                    const popupUrl = contextPath + "/api/common/portal/checkplus/main?purpose=CHANGE_PWD";
+
+                    window.changePwdNiceAuthCallback = function (result) {
+                        _this.state.verified = true;
+                        _this.state.verifyData = {
+                            name: result.name,
+                            birth: result.birth,
+                            mobileNo: result.mobileNo
+                        };
+                        _this.updateVerifyStatus();
+                        uiCommon.fnShowAlertModal("본인인증이 완료되었습니다.", function () {
+                            // 인증 완료 후 다음 필드로 자연스럽게 이동
+                            document.getElementById("ChangePwdCurrentPwd")?.focus();
+                        });
+                    };
+
+                    window.changePwdNiceAuthErrorCallback = function (result) {
+                        uiCommon.fnShowAlertModal(result.message || "본인인증에 실패했습니다.", function () {
+                            document.getElementById("ChangePwdVerifyBtn")?.focus();
+                        });
+                    };
+
+                    const popup = window.open(
+                        popupUrl,
+                        "changePwdNiceAuthPopup",
+                        "width=430,height=640,scrollbars=yes,resizable=no"
+                    );
+
+                    if (!popup) {
+                        uiCommon.fnShowAlertModal("팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해 주세요.", function () {
+                            document.getElementById("ChangePwdVerifyBtn")?.focus();
+                        });
+                    }
+                } catch (e) {
+                    console.error("본인인증 시작 중 오류:", e);
+                    uiCommon.fnShowAlertModal("본인인증 시작 중 오류가 발생했습니다.", function () {
+                        document.getElementById("ChangePwdVerifyBtn")?.focus();
+                    });
+                }
+            },
+
+            updateVerifyStatus: function () {
+                const statusInput = document.getElementById("ChangePwdVerifyStatus");
+                if (!statusInput) return;
+
+                if (this.state.verified) {
+                    statusInput.value = "인증완료";
+                    statusInput.style.backgroundColor = "#e8f5e9";
+                    statusInput.style.color = "#2e7d32";
+                } else {
+                    statusInput.value = "미인증";
+                    statusInput.style.backgroundColor = "#f5f5f5";
+                    statusInput.style.color = "#666";
+                }
+            },
+
+            fetchChangePwd: async function () {
+                // 본인인증 확인
+                if (!this.state.verified) {
+                    uiCommon.fnShowAlertModal("본인인증을 먼저 완료해 주세요.", function () {
+                        document.getElementById("ChangePwdVerifyBtn")?.focus();
+                    });
+                    return;
+                }
+
+                const currentPwdEl = document.getElementById("ChangePwdCurrentPwd");
+                const newPwdEl     = document.getElementById("ChangePwdNewPwd");
+                const confirmEl    = document.getElementById("ChangePwdNewPwdConfirm");
+
+                const data = {
+                    currentPswd    : currentPwdEl ? currentPwdEl.value : "",
+                    newPswd        : newPwdEl ? newPwdEl.value : "",
+                    newPwdConfirm : confirmEl ? confirmEl.value : "",
+                    verifyName    : this.state.verifyData?.name,
+                    verifyBirth   : this.state.verifyData?.birth,
+                    verifyMobileNo: this.state.verifyData?.mobileNo
+                };
+
+                if (!this.validateChangePwd(data)) return;
+
+                try {
+                    await API.post("/api/user/portal/mypage/updatePswd", data);
+                    uiCommon.fnShowAlertModal("비밀번호가 변경되었습니다.", () => {
+                        this.closeModal();
+                    });
+                } catch (e) {
+                    console.error("ChangePwd fetchChangePwd error", e);
+                    uiCommon.fnShowAlertModal("비밀번호 변경 중 오류가 발생했습니다.");
+                }
+            },
+
+            validateChangePwd: function (data) {
+                if (!data.currentPswd) {
+                    uiCommon.fnShowAlertModal("현재 비밀번호를 입력해 주세요.", function () {
+                        document.getElementById("ChangePwdCurrentPwd")?.focus();
+                    });
+                    return false;
+                }
+
+                if (!data.newPswd) {
+                    uiCommon.fnShowAlertModal("새로운 비밀번호를 입력해 주세요.", function () {
+                        document.getElementById("ChangePwdNewPwd")?.focus();
+                    });
+                    return false;
+                }
+
+                if (!data.newPwdConfirm) {
+                    uiCommon.fnShowAlertModal("새로운 비밀번호 확인을 입력해 주세요.", function () {
+                        document.getElementById("ChangePwdNewPwdConfirm")?.focus();
+                    });
+                    return false;
+                }
+
+                if (data.newPswd !== data.newPwdConfirm) {
+                    uiCommon.fnShowAlertModal("새로운 비밀번호와 확인 비밀번호가 일치하지 않습니다.", function () {
+                        document.getElementById("ChangePwdNewPwdConfirm")?.focus();
+                    });
+                    return false;
+                }
+
+                if (!common.regPassword(data.newPswd)) {
+                    uiCommon.fnShowAlertModal("비밀번호는 8자 이상의 영문대문자, 영문소문자, 특수기호, 숫자 중 3가지 이상 조합이어야 합니다.", function () {
+                        document.getElementById("ChangePwdNewPwd")?.focus();
+                    });
+                    return false;
+                }
+
+                return true;
+            },
+
+            clearInputs: function () {
+                const a = document.getElementById("ChangePwdCurrentPwd");
+                const b = document.getElementById("ChangePwdNewPwd");
+                const c = document.getElementById("ChangePwdNewPwdConfirm");
+                if (a) a.value = "";
+                if (b) b.value = "";
+                if (c) c.value = "";
+            },
+
+            closeModal: function () {
+                this.state.verified = false;
+                this.state.verifyData = null;
+                this.clearInputs();
+                this.updateVerifyStatus();
+
+                uiCommon.fnHideModal('change_pwd');
+            }
+        }
+    </script>
+</th:block>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko"
+      layout:decorate="~{layout/main_layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>교육지원 > 미디어자료</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+</head>
+<body>
+<div class="content_wrap" layout:fragment="main_content">
+    <div class="content_wrap">
+        <h3 class="stit">미디어 자료</h3>
+        <div class="sub_tab_menu">
+            <ul>
+                <li class="on"><a href="javascript:;" data-tab="cardnews">카드뉴스</a></li>
+                <li><a href="javascript:;" data-tab="video">동영상</a></li>
+            </ul>
+        </div>
+        <div class="board_search">
+            <strong>총 <span id="total_count">0</span>건</strong>
+            <fieldset>
+                <input type="text" id="keyword" name="keyword" value="" title="검색어를 입력해주세요." class="wp200">
+                <button id="media_btn_search" class="btn_basic_ss">검색</button>
+            </fieldset>
+        </div>
+        <hr class="hr_line">
+        <div class="thumbnail_wrap card" id="media_list_container">
+            <!-- 카드뉴스/동영상 목록이 여기에 동적으로 추가됩니다 -->
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const media = {
+
+        /**
+         * 상태
+         */
+        state: {
+            currentTab: 'cardnews',  // 현재 탭 (cardnews/video)
+            all: null,
+            pageIndex: 1,
+            pageSize: 12,
+            strgFilePath: /*[[${basicFilePath}]]*/ ''
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            const _this = this;
+
+            // URL 파라미터에서 탭 정보 가져오기
+            const urlParams = new URLSearchParams(window.location.search);
+            const tabParam = urlParams.get('tab');
+
+            if (tabParam === 'video') {
+                _this.state.currentTab = 'video';
+            } else {
+                _this.state.currentTab = 'cardnews';
+            }
+
+            // 초기 탭 UI 설정
+            _this.setActiveTab(_this.state.currentTab);
+
+            _this.initEvent();
+
+            // 검색조건 복원
+            _this.fnRestoreState();
+
+            _this.getListData();
+        },
+
+        /**
+         * 활성 탭 UI 설정
+         */
+        setActiveTab: function (tab) {
+            document.querySelectorAll('.sub_tab_menu li').forEach(function (li) {
+                li.classList.remove('on');
+            });
+
+            const targetTab = document.querySelector('.sub_tab_menu a[data-tab="' + tab + '"]');
+            if (targetTab) {
+                targetTab.parentElement.classList.add('on');
+            }
+
+            // 탭 접근성 속성 업데이트
+            uiCommon.updateTabAccessibility('.sub_tab_menu');
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 탭 클릭 → 카드뉴스/동영상 전환
+            document.querySelector('.sub_tab_menu').addEventListener('click', function (e) {
+                const a = e.target.closest('a[data-tab]');
+                if (!a) return;
+
+                const tab = a.dataset.tab;
+                if (_this.state.currentTab === tab) return;
+
+                _this.state.currentTab = tab;
+
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('tab', tab);
+                window.location.href = newUrl.toString();
+                return;
+            });
+
+            // 검색 버튼 클릭
+            document.getElementById('media_btn_search').addEventListener('click', function () {
+                _this.state.pageIndex = 1;
+                _this.getListData();
+            });
+
+            // Enter 로 검색
+            document.getElementById('keyword').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('media_btn_search').click();
+                }
+            });
+
+            // 카드 클릭 처리
+            document.getElementById('media_list_container').addEventListener('click', function (e) {
+                const link = e.target.closest('.thumbnail_inner');
+                if (!link) return;
+                e.preventDefault();
+
+                const id = Number(link.dataset.id);
+                _this.fnGoToDetail(id);
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+
+            if (!_this.state.all) {
+                return;
+            }
+
+            const totalPages = _this.state.all.pages;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: _this.state.pageIndex,
+                totalPages: totalPages,
+                onPageChange: function(page) {
+                    _this.state.pageIndex = page;
+                    _this.getListData();
+                }
+            });
+        },
+
+        /**
+         * 목록 데이터 조회
+         */
+        getListData: async function () {
+            SearchState.saveForm('portal_media', '.board_search', { pageIndex: this.state.pageIndex });
+
+            const param = new URLSearchParams({
+                page: this.state.pageIndex,
+                size: this.state.pageSize,
+                keyword: document.getElementById('keyword').value.trim() || ''
+            });
+
+            SearchState.updateUrl(param);
+
+            const apiUrl = this.state.currentTab === 'cardnews'
+                ? '/api/common/portal/cardnews/list/filter'
+                : '/api/common/portal/video/list/filter';
+
+            try {
+                const response = await API.get(apiUrl + '?' + param);
+
+                // 페이지 데이터에 저장
+                this.state.all = response;
+                this.renderList();
+                this.renderPagination();
+            } catch (error) {
+                console.error('목록 조회 실패:', error);
+            }
+        },
+
+        /**
+         * 메인 리스트 렌더링
+         */
+        renderList: function () {
+            const container = document.getElementById('media_list_container');
+            container.innerHTML = '';
+
+            if (!this.state.all || !this.state.all.list || this.state.all.list.length === 0) {
+                container.innerHTML = '<p class="tac" width="100%">조회된 결과가 없습니다.</p>';
+                document.getElementById('total_count').innerText = 0;
+                return;
+            }
+
+            const list = this.state.all.list;
+            const _this = this;
+            const isVideo = _this.state.currentTab === 'video';
+            let html = '';
+
+            list.forEach(function (item) {
+                let thumbnailUrl, itemId, itemTitle, imgSbstTxtCn;
+
+                if (!isVideo) {
+                    itemId = item.cardNewsOid;
+                    itemTitle = item.cardNewsNm || '';
+                    imgSbstTxtCn = item.thumbnailAltText || itemTitle || '카드뉴스';
+                    thumbnailUrl = item.thmbPath
+                        ? _this.state.strgFilePath + item.thmbPath
+                        : contextPath + '/portal/images/card_img.png';
+                } else {
+                    itemId = item.vdoOid;
+                    itemTitle = item.vdoTtl || '';
+                    imgSbstTxtCn = item.vdoExpln || '동영상';
+                    thumbnailUrl = item.thmbPath
+                        ? item.thmbPath
+                        : contextPath + '/portal/images/vod_03.png';
+                }
+
+                html += `
+                    <a class="thumbnail_inner" href="javascript:" data-id="${itemId}"${isVideo ? ' title="새창열림"' : ''}>
+                        <p class="thumbnail_img${isVideo ? ' v' : ''}">
+                            <img src="${thumbnailUrl}" alt="${imgSbstTxtCn}">
+                        </p>
+                        <p class="thumbnail_text">
+                            <span>${itemTitle}</span>
+                        </p>
+                    </a>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            document.getElementById('total_count').innerText = this.state.all.total || 0;
+        },
+
+        /**
+         * 페이지 이동 - 상세
+         */
+        fnGoToDetail: function (id) {
+            const targetItem = this.state.all.list.find(item => {
+                if (this.state.currentTab === 'cardnews') {
+                    return item.cardNewsOid === id;
+                } else {
+                    return item.vdoOid === id;
+                }
+            });
+
+            if (!targetItem) {
+                uiCommon.fnShowAlertModal('상세 정보를 찾을 수 없습니다.');
+                return;
+            }
+
+            // 상세 페이지로 이동
+            if (this.state.currentTab === 'cardnews') {
+                window.location.href = contextPath + '/board/cardnews/post?cardNewsOid=' + targetItem.cardNewsOid;
+            } else {
+                if (targetItem.vdoUrl) {
+                    window.open(targetItem.vdoUrl, '_blank');
+                } else {
+                    uiCommon.fnShowAlertModal('동영상 정보를 찾을 수 없습니다.');
+                }
+            }
+        },
+
+        /**
+         * 검색조건 복원
+         */
+        fnRestoreState: function() {
+            const _this = this;
+            const _fieldMap = { keyword: 'keyword' };
+            const urlPage = SearchState.restoreFromUrl(_fieldMap);
+            if (urlPage !== null) {
+                _this.state.pageIndex = urlPage;
+            } else {
+                const saved = SearchState.restoreForm('portal_media', '.board_search');
+                if (saved) {
+                    _this.state.pageIndex = saved._extra.pageIndex || 1;
+                }
+            }
+            SearchState.handlePopState(_fieldMap, 'page', function(page) {
+                _this.state.pageIndex = page;
+                _this.getListData();
+            });
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        media.init();
+    });
+</script>
+</body>
+</html>

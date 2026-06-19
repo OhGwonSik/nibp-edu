@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>회원관리 > 휴면계정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="search_wrap">
+        <ul>
+            <li>
+                <label for="admin102UserNmKr">성명</label>
+                <input type="text" name="" id="admin102UserNmKr" placeholder="" value="" title="성명">
+            </li>
+            <li>
+                <label for="admin102OrgNm">소속기관</label>
+                <input type="text" name="" id="admin102OrgNm" placeholder="" value="" title="소속기관">
+            </li>
+            <li>
+                <label for="admin102LastLoginDt">최종로그인일</label>
+                <span class="datepicker"><input type="text" value="" id="admin102LastLoginDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span>
+            </li>
+            <li>
+                <label for="admin102Mpno">휴대폰</label>
+                <input type="text" name="" id="admin102Mpno" placeholder="" value="" title="통신사">
+            </li>
+            <li>
+                <label for="admin102EmlLocal">이메일</label>
+                <input type="text" name="" id="admin102EmlLocal" placeholder="" value="" title="이메일 아이디" style="width: 140px;">
+                @
+                <input type="text" name="" id="admin102EmlDmn" placeholder="" value="" title="이메일 주소" style="width: 160px;">
+                <select id="admin102EmlInpTyp" title="이메일 직접입력" style="width: 160px;">
+                    <option>직접입력</option>
+                    <option>naver.com</option>
+                    <option>gmail.com</option>
+                    <option>hanmail.net</option>
+                    <option>yahoo.co.kr</option>
+                    <option>daum.net</option>
+                </select>
+            </li>
+        </ul>
+        <div class="s_wrap"><a id="admin102SearchBtn" class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>총 <strong id="total_count"></strong>건</p>
+            <div class="table_top_btn">
+                <a href="javascript:;" id="btn_inactive_release" class="btn_basic bg_type01">휴면해제</a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>휴면계정 목록</caption>
+                <colgroup>
+                    <col style="width: 50px;">
+                    <col style="width: 40px;">
+                    <col style="width: 140px;">
+                    <col style="width: 101px;">
+                    <col>
+                    <col style="width: 140px;">
+                    <col style="width: 280px;">
+                    <col style="width: 101px">
+                    <col style="width: 101px">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col"><input type="checkbox" id="checkAll"></th>
+                    <th scope="col">번호</th>
+                    <th scope="col">아이디</th>
+                    <th scope="col">성명</th>
+                    <th scope="col">소속기관</th>
+                    <th scope="col">휴대폰</th>
+                    <th scope="col">이메일</th>
+                    <th scope="col">가입일</th>
+                    <th scope="col">최종로그인일</th>
+                </tr>
+                </thead>
+                <tbody id="admin102UserListContainer"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    const admin102 = {
+        /**
+         * 상태
+         */
+        state: {
+            all: [],
+            totalCount: 0,
+            pageIndex: 1,
+            pageSize: 10,
+            filter:{
+                sortBy: "user_oid ASC"
+            }
+        },
+        infoSelectors : {
+            userNmKorn : "admin102UserNmKr",
+            instNm : "admin102OrgNm",
+            emlLcal : "admin102EmlLocal",
+            emlDmn : "admin102EmlDmn",
+            mpno : "admin102Mpno",
+            lastLoginDt : "admin102LastLoginDt"
+        },
+        eventSelectors : {
+            admin102EmlInpTyp : "admin102EmlInpTyp",
+            admin102SearchBtn : "admin102SearchBtn"
+        },
+
+        fetchList: async function(data = {}) {
+            SearchState.saveForm('admin102', '.search_wrap', { pageIndex: this.state.pageIndex });
+            const _this = this;
+
+            // 페이지네이션 파라미터 추가
+            data.page = _this.state.pageIndex; // 현재 페이지 번호
+            data.size = _this.state.pageSize; // 페이지 크기
+            data.sortBy = _this.state.filter.sortBy;
+
+            try {
+                const apiResponse = await API.post("/api/admin/admin102/expired-user/list/filter", data);
+
+                _this.state.all = apiResponse.list;
+                _this.state.totalCount = apiResponse.total;
+                _this.state.pageIndex = apiResponse.pageNum;
+                _this.state.pageSize = apiResponse.pageSize;
+
+            } catch (error) {
+                console.error("Error fetching list:", error);
+            }
+        },
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+            _this.initEvent();
+            const saved = SearchState.restoreForm('admin102', '.search_wrap');
+            if (saved) {
+                this.state.pageIndex = saved._extra.pageIndex || 1;
+            }
+            await _this.searchEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+            const searchBtn = document.getElementById(_this.eventSelectors.admin102SearchBtn);
+            const emailCombo = document.getElementById(_this.eventSelectors.admin102EmlInpTyp);
+            const releaseBtn = document.getElementById("btn_inactive_release");
+            const checkAllBtn = document.getElementById("checkAll");
+
+            // 검색 버튼 클릭
+            searchBtn.addEventListener("click", async function(e){
+                _this.state.pageIndex = 1;
+                await _this.searchEvent();
+            });
+
+            // 이메일 도메인 콤보
+            emailCombo.addEventListener("change", function(e){
+                _this.emailComboEvent();
+            });
+
+            // 날짜 셋팅
+            document.getElementById(_this.infoSelectors.lastLoginDt).value = common.formatDateOffset();
+
+            // 전체 선택 체크박스
+            checkAllBtn.addEventListener("change", function(e){
+                const checkboxes = document.querySelectorAll(".row_check");
+                checkboxes.forEach(function(checkbox) {
+                    checkbox.checked = e.target.checked;
+                });
+            });
+
+            // 휴면해제 버튼 클릭
+            releaseBtn.addEventListener("click", async function(e){
+                e.preventDefault();
+                await _this.releaseInactiveAccounts();
+            });
+        },
+
+        emailComboEvent: function() {
+            const _this = this;
+            const value = document.getElementById(_this.eventSelectors.admin102EmlInpTyp).value;
+
+            if("직접입력" === value) {
+                document.getElementById(_this.infoSelectors.emlDmn).value = "";
+                document.getElementById(_this.infoSelectors.emlDmn).readOnly = false;
+                document.getElementById(_this.infoSelectors.emlDmn).removeAttribute("disabled");
+            } else {
+                document.getElementById(_this.infoSelectors.emlDmn).value = value;
+                document.getElementById(_this.infoSelectors.emlDmn).readOnly = true;
+                document.getElementById(_this.infoSelectors.emlDmn).setAttribute("disabled", "disabled");
+            }
+        },
+
+        searchEvent: async function(pageIndex, pageSize) {
+            const _this = this;
+            // 입력값 수집
+            const nameVal = document.getElementById(_this.infoSelectors.userNmKorn).value.trim(); // 성명
+            const orgVal  = document.getElementById(_this.infoSelectors.instNm).value.trim(); // 소속기관
+            const emailLocalVal = document.getElementById(_this.infoSelectors.emlLcal).value.trim(); // 이메일 로컬
+            const emailDmnVal = document.getElementById(_this.infoSelectors.emlDmn).value.trim(); // 이메일 도메인
+            const mpnoVal = document.getElementById(_this.infoSelectors.mpno).value.trim(); // 휴대폰
+            const lastLoginDtVal = document.getElementById(_this.infoSelectors.lastLoginDt).value.trim(); // 최종로그인일
+
+            const data = {
+                userNmKorn: nameVal,
+                instNm: orgVal,
+                emlLcal: emailLocalVal,
+                emlDmn: emailDmnVal,
+                mpno: mpnoVal,
+                lastLoginDt: lastLoginDtVal,
+                page: pageIndex,
+                size: pageSize,
+                sortBy: _this.state.filter.sortBy
+            }
+            try {
+                await _this.fetchList(data);
+                _this.renderTable();
+                _this.renderPagination();
+            } catch (error) {
+                console.error("Error fetching list:", error);
+            }
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function() {
+            const _this = this;
+            const totalCount = _this.state.totalCount; // Use totalCount from PageInfo
+            const totalPages = Math.ceil(totalCount / _this.state.pageSize);
+            const firstPage = 1;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: _this.state.pageIndex,
+                totalPages: totalPages,
+                onPageChange: function(page) {
+                    _this.state.pageIndex = page;
+                    _this.searchEvent(page, _this.state.pageSize);
+                }
+            });
+            // Update total count display
+            document.getElementById("total_count").textContent = totalCount;
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function() {
+            const _this = this;
+            const tbody = document.getElementById("admin102UserListContainer");
+            tbody.innerHTML = "";
+
+            const list = (this.state.all.length > 0)
+                ? this.state.all
+                : [];
+
+            const pageItems = list; // Use the list directly
+
+
+            if (pageItems.length === 0) {
+                const row = document.createElement("tr");
+                const col = document.createElement("td")
+                col.setAttribute("colspan", "9")
+                col.setAttribute("class", "tac")
+                col.textContent = "조회된 결과가 없습니다.";
+                row.appendChild(col);
+                tbody.appendChild(row);
+
+                return;
+            }
+
+            const colNames = ["checkbox", "userOid", "userId", "userNmKorn", "instNm", "mpno", "email", "regDt", "lastLoginDt"];
+            for(let pageItemIdx = 0; pageItemIdx < pageItems.length; pageItemIdx++) {
+                const pageItem = pageItems[pageItemIdx];
+                const row = document.createElement("tr");
+                for(let colNameIdx = 0; colNameIdx < colNames.length; colNameIdx++) {
+                    const colName = colNames[colNameIdx];
+                    const col = document.createElement("td")
+                    col.classList.add("tac")
+
+                    if('checkbox' === colName) {
+                        const checkbox = document.createElement("input");
+                        checkbox.setAttribute("type", "checkbox");
+                        checkbox.classList.add("row_check");
+                        checkbox.setAttribute("value", pageItem.userOid);
+                        checkbox.setAttribute("data-userId", pageItem.userId);
+                        col.appendChild(checkbox);
+                    } else if('userOid' === colName) {
+                        const rowNumber = (_this.state.pageIndex - 1) * _this.state.pageSize + pageItemIdx + 1;
+                        col.textContent = rowNumber;
+                    } else if('userNmKorn' === colName || 'userId' === colName) {
+                        const anchor = document.createElement("a")
+                        anchor.textContent = pageItem[colName];
+                        anchor.setAttribute("href", "#");
+                        anchor.classList.add("a_link");
+                        anchor.classList.add("user_link");
+                        anchor.setAttribute("data-userId", pageItem.userId);
+                        anchor.setAttribute("data-userOid", pageItem.userOid);
+                        anchor.addEventListener("click", function(e){
+                            e.preventDefault();
+                            _this.fnGoToDetail(anchor.getAttribute("data-userOid"), anchor.getAttribute("data-userId"));
+                        });
+                        col.appendChild(anchor);
+                    } else {
+                        col.textContent = pageItem[colName] || '-';
+                    }
+                    row.appendChild(col);
+                }
+                tbody.appendChild(row);
+            }
+        },
+
+        /**
+         * 휴면해제
+         */
+        releaseInactiveAccounts: async function() {
+            const _this = this;
+            const checkedBoxes = document.querySelectorAll(".row_check:checked");
+
+            if (checkedBoxes.length === 0) {
+                uiCommon.fnShowAlertModal("휴면해제할 계정을 선택해주세요.");
+                return;
+            }
+
+            const userOids = Array.from(checkedBoxes).map(cb => Number(cb.value));
+
+            uiCommon.fnShowConfirmModal(`선택한 ${userOids.length}개의 계정을 휴면해제 하시겠습니까?`, async function() {
+                uiCommon.fnHideConfirmModal();
+                try {
+                    const response = await API.post("/api/admin/admin102/expired-user/update", userOids);
+
+                    if (response) {
+                        uiCommon.fnShowAlertModal("휴면해제가 완료되었습니다.");
+                        // 체크박스 전체 선택 해제
+                        document.getElementById("checkAll").checked = false;
+                        // 목록 재조회
+                        await _this.searchEvent();
+                    } else {
+                        uiCommon.fnShowAlertModal("휴면해제 중 오류가 발생했습니다.");
+                    }
+                } catch (error) {
+                    console.error("Error releasing inactive accounts:", error);
+                    uiCommon.fnShowAlertModal("휴면해제 중 오류가 발생했습니다.");
+                }
+            });
+        },
+
+        /**
+         * 페이지 이동 - 회원 상세 정보
+         */
+        fnGoToDetail: function (userOid, userId) {
+            const target = this.state.all.find(u => {
+                return (u.userOid === Number(userOid) && u.userId === userId);
+            });
+            if (!target) {
+                uiCommon.fnShowAlertModal("상세 정보를 찾을 수 없습니다.");
+                return;
+            }
+
+            // sessionStorage에 userId 저장
+            sessionStorage.setItem('admin101_userId', userId);
+            sessionStorage.setItem('admin101_userOid', userOid);
+
+            // 상세 페이지로 이동 (회원목록과 동일한 상세 페이지 사용)
+            window.location.href = contextPath + '/admin/page/admin102-1';
+        },
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+       admin102.init();
+    });
+</script>
+</body>
+</html>

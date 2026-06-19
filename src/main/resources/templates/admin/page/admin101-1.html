@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>회원관리 > 회원목록 > 회원상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">회원상세정보</h3>
+        <div class="table_layout02">
+            <table>
+                <caption>회원상세정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th scope="row" class="point"><label for="admin101_1UserNmKr">성명(한글)</label></th>
+                        <td><input type="text" name="" id="admin101_1UserNmKr" value="" class="w100" minlength="1" maxlength="50" disabled></td>
+                        <th scope="row" class="point bl"><label for="admin101_1UserNmEn">성명(영문)</label></th>
+                        <td><input type="text" name="" id="admin101_1UserNmEn" value="" class="w100" minlength="1" maxlength="50"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="point"><label for="admin101_1Brdt">생년월일</label></th>
+                        <td colspan="3">
+                            <div class="flex_col "><input type="text" name="" id="admin101_1Brdt" value="" minlength="8" maxlength="8" pattern="^\d{8}$" disabled> <p class="c_red">※ '-' 는 포함하지 않습니다.</p><p>예시)1981년 01월 01일 → 19810101</p></div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="point"><label for="admin101_1UserId">아이디</label></th>
+                        <td colspan="3">
+                            <div class="flex_col"><input type="text" name="" id="admin101_1UserId" value="" disabled="" minlength="6" maxlength="10" pattern="^[a-zA-Z0-9]{6,10}$"> <p class="c_red">※ 6자 이상 10자 이하의 영문 또는 영문/숫자 조합</p></div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="point"><label for="admin101_1EmlLocal">이메일</label></th>
+                        <td colspan="3">
+                            <div class="flex_col"><input type="text" name="" id="admin101_1EmlLocal" value=""> @ <input type="text" name="" id="admin101_1EmlDmn" value="">
+                                <select id="admin101_1EmlInpTyp" title="">
+                                    <option value="직접입력" selected>직접입력</option>
+                                    <option value="gmail.com">gmail.com</option>
+                                    <option value="naver.com">naver.com</option>
+                                    <option value="hanmail.net">hanmail.net</option>
+                                    <option value="daum.net">daum.net</option>
+                                </select>
+                                <a href="javascript:;" id="admin101_1EmlDuplicationCheck" class="s_btn_basic bg_type02">중복확인</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="point"><label for="admin101_1MpnoPfx">휴대폰</label></th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <input type="text" name="" id="admin101_1MpnoPfx" value="" minlength="3" maxlength="3" pattern="^[0-9]{3}$"> -
+                                <input type="text" name="" id="admin101_1MpnoMid" value="" minlength="4" maxlength="4" pattern="^[0-9]{4}$"> -
+                                <input type="text" name="" id="admin101_1MpnoSfx" value="" minlength="4" maxlength="4" pattern="^[0-9]{4}$">
+                                <a href="javascript:;" id="admin101_1MpnoDuplicationCheck" class="s_btn_basic bg_type02">중복확인</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" hidden="true"><label for="admin101_1InstOid">소속기관번호</label></th>
+                        <td hidden="true">
+                            <input type="text" name="" id="admin101_1InstOid" value="" class="w100" disabled>
+                        </td>
+                        <th scope="row" class="point"><label for="admin101_1InstNm">소속기관</label></th>
+                        <td colspan="3">
+                            <div class="flex_col ">
+                                <input type="text" name="" id="admin101_1InstNm" value="" class="w100">
+                                <a href="javascript:;" id="admin101_1SearchOrg" class="s_btn_basic bg_type02">검색</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="point"><label for="admin101_1DeptNm">부서</label></th>
+                        <td><input type="text" name="" id="admin101_1DeptNm" value="" class="w100"></td>
+                        <th scope="row" class="point bl"><label for="admin101_1PstnNm">직위</label></th>
+                        <td><input type="text" name="" id="admin101_1PstnNm" value="" class="w100"></td>
+                    </tr>
+                    <!-- <tr>
+                        <th scope="row" class="point"><label>이메일 정보수신</label></th>
+                        <td colspan="3">
+                            <span class="radio-box"><input type="radio" id="admin101_1SendEmailY" name="admin101_1SendEmailYn" value="Y"><label for="admin101_1SendEmailY">수신허용</label></span>
+                            <span class="radio-box"><input type="radio" id="admin101_1SendEmailN" name="admin101_1SendEmailYn" value="N" checked><label for="admin101_1SendEmailN">수신거부</label></span>
+                        </td>
+                    </tr> -->
+                    <tr style="display:none">
+                        <th scope="row" class="point"><label>사용 여부</label></th>
+                        <td colspan="3">
+                            <span class="radio-box"><input type="radio" id="admin101_1UseY" name="admin101_1UseYn" value="Y"><label for="admin101_1UseY">예</label></span>
+                            <span class="radio-box"><input type="radio" id="admin101_1UseN" name="admin101_1UseYn" value="N" checked><label for="admin101_1UseN">아니오</label></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a href="javascript:;" id="admin101_1UpdateBtn" class="btn_basic bg_type01">수정</a>
+            <a href="javascript:;" id="admin101_1CancelBtn" class="btn_basic line_type02">취소</a>
+            <a th:href="@{/admin/page/admin101}" id="admin101_1ListBtn" class="btn_basic bg_type02">목록</a>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="admin_modal">
+    <th:block th:replace="~{admin/modal/search_organization :: search_organization}"></th:block>
+</th:block>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    const admin101_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            userInfo: {},        // 사용자 정보
+            isEmailChecked: false, // 이메일 중복확인 통과여부
+            isPhoneChecked: false, // 휴대폰 중복확인 통과여부
+        },
+        
+        infoSelectors : {
+            userNmKorn : "admin101_1UserNmKr",
+            userNmEng : "admin101_1UserNmEn",
+            brdt : "admin101_1Brdt",
+            userId : "admin101_1UserId",
+            emlLcal : "admin101_1EmlLocal",
+            emlDmn : "admin101_1EmlDmn",
+            mpnoPfx : "admin101_1MpnoPfx",
+            mpnoMid : "admin101_1MpnoMid",
+            mpnoSfx : "admin101_1MpnoSfx",
+            instNm : "admin101_1InstNm",
+            InstOid : "admin101_1InstOid",
+            deptNm : "admin101_1DeptNm",
+            jbpsNm : "admin101_1PstnNm",
+            sendEmailY : "admin101_1SendEmailY",
+            sendEmailN : "admin101_1SendEmailN",
+            emlInpTyp : "admin101_1EmlInpTyp",
+            useY : "admin101_1UseY",
+            useN : "admin101_1UseN",
+            // emlRcptnAgreYn : "admin101_1SendEmailYn",
+            useYn : "admin101_1UseYn"
+        },
+        eventSelectors : {
+            admin101_1UpdateBtn : "admin101_1UpdateBtn",
+            admin101_1CancelBtn : "admin101_1CancelBtn",
+            admin101_1ListBtn : "admin101_1ListBtn",
+            admin101_1BtnInitPwd : "admin101_1BtnInitPwd",
+            admin101_1EmlDuplicationCheck : "admin101_1EmlDuplicationCheck",
+            admin101_1MpnoDuplicationCheck : "admin101_1MpnoDuplicationCheck",
+            admin101_1EmlInpTyp : "admin101_1EmlInpTyp",
+            admin101_1SearchOrg : "admin101_1SearchOrg"
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+            const userId = sessionStorage.getItem('admin101_userId');
+            const userOid = sessionStorage.getItem('admin101_userOid');
+
+            if (!userId || !userOid) {
+                uiCommon.fnShowAlertModal("사용자 정보를 찾을 수 없습니다.");
+                window.location.href = contextPath + '/admin/page/admin101';
+                return;
+            }
+
+            try {
+                await _this.fetchDetail();
+            } catch (error) {
+                console.error("admin101_1 init error", error);
+            }
+
+            // 이벤트 바인딩
+            _this.initEvent();
+        },
+
+        /**
+         * 상세 정보 조회
+         */
+        fetchDetail: async function() {
+            const _this = this;
+            const data = {
+                userOid: sessionStorage.getItem('admin101_userOid'),
+                userId: sessionStorage.getItem('admin101_userId')
+            }
+
+            try {
+                const userData = await API.post('/api/admin/admin101/user/detail', data);
+                _this.setInformations(userData);
+            } catch (error) {
+                uiCommon.fnShowAlertModal("사용자 정보 조회 중 오류가 발생했습니다.");
+            }
+        },
+        fetchUpdate: async function() {
+            const _this = this;
+            if (_this.state.isUploading) {
+                uiCommon.fnShowAlertModal('파일 업로드가 완료될 때까지 기다려주세요.');
+                return;
+            }
+
+            if(!_this.state.isEmailChecked) {
+                uiCommon.fnShowAlertModal('이메일 중복확인후 수정해주세요.');
+                return;
+            }
+
+            if(!_this.state.isPhoneChecked) {
+                uiCommon.fnShowAlertModal('휴대폰 번호 중복확인후 수정해주세요.');
+                return;
+            }
+            
+            // const emlRcptnAgreYn = document.querySelector('input[name="admin101_1SendEmailYn"]:checked').value;
+            const useYn = document.querySelector('input[name="admin101_1UseYn"]:checked').value;
+            const data = {
+                userId: _this.state.userInfo.userId,
+                userOid: _this.state.userInfo.userOid,
+                userNmKorn : document.getElementById(_this.infoSelectors.userNmKorn).value,
+                userNmEng : document.getElementById(_this.infoSelectors.userNmEng).value,
+                brdt : document.getElementById(_this.infoSelectors.brdt).value,
+                emlLcal : document.getElementById(_this.infoSelectors.emlLcal).value,
+                emlDmn : document.getElementById(_this.infoSelectors.emlDmn).value,
+                emlInpTyp : '직접입력' === document.getElementById(_this.infoSelectors.emlInpTyp).value ? '직접입력' : '선택',
+                mpnoPfx : document.getElementById(_this.infoSelectors.mpnoPfx).value,
+                mpnoMid : document.getElementById(_this.infoSelectors.mpnoMid).value,
+                mpnoSfx : document.getElementById(_this.infoSelectors.mpnoSfx).value,
+                InstOid : document.getElementById(_this.infoSelectors.InstOid).value,
+                instNm : document.getElementById(_this.infoSelectors.instNm).value,
+                deptNm : document.getElementById(_this.infoSelectors.deptNm).value,
+                jbpsNm : document.getElementById(_this.infoSelectors.jbpsNm).value,
+                // emlRcptnAgreYn : emlRcptnAgreYn,
+                useYn : useYn
+            };
+            if(!_this.validateUpdateData(data)) {
+                return;
+            }
+            const confirm = await uiCommon.fnShowConfirmModal("수정하시겠습니까?", async () => {
+                uiCommon.fnHideConfirmModal();
+                try {
+                    // data를 JSON Blob으로 감싸 multipart/form-data로 전송
+                    const formData = new FormData();
+                    formData.append('data', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+
+                    const result = await API.upload("/api/admin/admin101/user/update", formData, { method: 'POST' });
+                    _this.setInformations(result);
+                    uiCommon.fnShowAlertModal("수정이 완료되었습니다.", function(){
+                        _this.state.isEmailChecked = false;
+                        _this.state.isPhoneChecked = false;
+                    });
+                } catch(e) {
+                    console.error("admin101_1 fetchUpdate error", e);
+                }
+            });
+        },
+
+        setInformations: function(data) {
+            const _this = this;
+
+            _this.state.isEmailChecked = false;
+            _this.state.isPhoneChecked = false;
+
+            this.state.userInfo = data; // 리스트 저장
+            const infoSelectors = _this.infoSelectors;
+            document.getElementById(infoSelectors.userNmKorn).value = data.userNmKorn;
+            document.getElementById(infoSelectors.userNmEng).value = data.userNmEng;
+            document.getElementById(infoSelectors.brdt).value = data.brdt;
+            document.getElementById(infoSelectors.userId).value = data.userId;
+            document.getElementById(infoSelectors.emlLcal).value = data.emlLcal;
+            document.getElementById(infoSelectors.emlDmn).value = data.emlDmn;
+            if("직접입력" === data.emlInpTyp) {
+                document.getElementById(infoSelectors.emlInpTyp).value = "직접입력";
+            } else {
+                document.getElementById(infoSelectors.emlInpTyp).value = data.emlDmn;
+            }
+            document.getElementById(infoSelectors.mpnoPfx).value = data.mpnoPfx;
+            document.getElementById(infoSelectors.mpnoMid).value = data.mpnoMid;
+            document.getElementById(infoSelectors.mpnoSfx).value = data.mpnoSfx;
+            document.getElementById(infoSelectors.InstOid).value = data.InstOid;
+            document.getElementById(infoSelectors.instNm).value = data.instNm;
+            document.getElementById(infoSelectors.deptNm).value = data.deptNm;
+            document.getElementById(infoSelectors.jbpsNm).value = data.jbpsNm;
+
+            // if("Y" === data.emlRcptnAgreYn) {
+            //     document.getElementById(infoSelectors.sendEmailY).checked = true;
+            // } else if("N" === data.emlRcptnAgreYn) {
+            //     document.getElementById(infoSelectors.sendEmailN).checked = true;
+            // }
+            if("Y" === data.useYn) {
+                document.getElementById(infoSelectors.useY).checked = true;
+            } else if("N" === data.useYn) {
+                document.getElementById(infoSelectors.useN).checked = true;
+            }
+
+        },
+        checkEmailEvent: async function() {
+            const _this = this;
+            const emlLcal = document.getElementById(_this.infoSelectors.emlLcal).value.trim();
+            const emlDmn = document.getElementById(_this.infoSelectors.emlDmn).value.trim();
+
+            if (!emlLcal) {
+                uiCommon.fnShowAlertModal("이메일을 입력하세요.");
+                document.getElementById(_this.infoSelectors.emlLcal).focus();
+                return;
+            }
+            if (!emlDmn) {
+                uiCommon.fnShowAlertModal("이메일을 입력하세요.");
+                document.getElementById(_this.infoSelectors.emlDmn).focus();
+                return;
+            }
+
+            const data = {
+                emlLcal : emlLcal,
+                emlDmn : emlDmn
+            };
+
+            if (_this.state.userInfo.userOid) {
+                data.userOid = _this.state.userInfo.userOid;
+            }
+
+            try {
+                const response = await API.post("/auth/admin/checkEmail", data);
+
+                const message = response ? "이미 사용 중인 이메일입니다."
+                                         : "사용 가능한 이메일입니다.";
+
+                const callback = async () => {
+                    _this.state.isEmailChecked = !response;
+                };
+
+                uiCommon.fnShowAlertModal(message, callback);
+            } catch (error) {
+                console.error('이메일 중복확인 중 오류 발생:', error);
+                // uiCommon.fnShowAlertModal("중복확인 중 오류가 발생했습니다.");
+            }
+        },
+        checkPhoneEvent: async function() {
+            const _this = this;
+            const mpnoPfx = document.getElementById(_this.infoSelectors.mpnoPfx).value.trim();
+            const mpnoMid = document.getElementById(_this.infoSelectors.mpnoMid).value.trim();
+            const mpnoSfx = document.getElementById(_this.infoSelectors.mpnoSfx).value.trim();
+            if (!mpnoPfx || !mpnoMid || !mpnoSfx) {
+                uiCommon.fnShowAlertModal("휴대폰 번호를 입력하세요.");
+                document.getElementById(_this.infoSelectors.mpnoPfx).focus();
+                return;
+            }
+            const data = {
+                mpnoPfx : mpnoPfx,
+                mpnoMid : mpnoMid,
+                mpnoSfx : mpnoSfx,
+                userOid : _this.state.userInfo.userOid
+            };
+
+            const result = await API.post("/auth/admin/checkPhone", data);
+            uiCommon.fnShowAlertModal(result ? "이미 사용 중인 휴대폰 번호입니다." : "사용 가능한 휴대폰 번호입니다.", async function(){
+                _this.state.isPhoneChecked = !result;
+            });
+        },
+        emailComboEvent: function() {
+            const _this = this;
+            const value = document.getElementById(_this.eventSelectors.admin101_1EmlInpTyp).value;
+
+            if("직접입력" === value) {
+                document.getElementById(_this.infoSelectors.emlDmn).value = "";
+                document.getElementById(_this.infoSelectors.emlDmn).readOnly = false;
+                document.getElementById(_this.infoSelectors.emlDmn).removeAttribute("disabled");
+            } else {
+                document.getElementById(_this.infoSelectors.emlDmn).value = value;
+                document.getElementById(_this.infoSelectors.emlDmn).readOnly = true;
+                document.getElementById(_this.infoSelectors.emlDmn).setAttribute("disabled", "disabled");
+            }
+        },
+        validateUpdateData: function(data) {
+            // 필수값 체크
+            const requiredFields = {
+                "userNmKorn" : "이름(한글)",
+                "userNmEng" : "이름(영어)",
+                "brdt" : "생년월일",
+                "userId" : "아이디",
+                "emlLcal" : "이메일(이메일)",
+                "emlDmn" : "이메일(도메인)",
+                "emlInpTyp" : "이메일(입력타입)",
+                "mpnoPfx" : "휴대폰(앞자리)",
+                "mpnoMid" : "휴대폰(중간자리)",
+                "mpnoSfx" : "휴대폰(마지막자리)"
+            };
+
+            for (const [key, value] of Object.entries(requiredFields)) {
+                if (!data[key]) {
+                    uiCommon.fnShowAlertModal(`${value}은(는) 필수 입력값입니다.`);
+                    return false;
+                }
+            }
+
+            if(!common.checkMinString(data.userNmKorn, 2) && !common.checkMaxString(data.userNmKorn, 50)) {
+                uiCommon.fnShowAlertModal("이름은 2자리 이상 50자리 이하로 입력해주세요.");
+                return false;
+            }
+            if(!common.checkMinString(data.userNmEng, 2) && !common.checkMaxString(data.userNmEng, 50)) {
+                uiCommon.fnShowAlertModal("이름은 2자리 이상 50자리 이하로 입력해주세요.");
+                return false;
+            }
+
+            if(!common.regBirth(data.brdt)) {
+                uiCommon.fnShowAlertModal("생년월일은 YYYYMMDD 형식으로 입력해주세요.");
+                return false;
+            }
+
+            if(!common.regEmail(data.emlLcal + "@" + data.emlDmn)) {
+                uiCommon.fnShowAlertModal("올바르지 않는 이메일 입니다.");
+                return false;
+            }
+
+            if(!common.regMobileNumber(data.mpnoPfx, data.mpnoMid, data.mpnoSfx)) {
+                uiCommon.fnShowAlertModal("올바르지 않는 휴대폰 번호 입니다.");
+                return false;
+            }
+
+            return true;
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+            const updateBtn = document.getElementById(_this.eventSelectors.admin101_1UpdateBtn);
+            const cancelBtn = document.getElementById(_this.eventSelectors.admin101_1CancelBtn);
+            const listBtn = document.getElementById(_this.eventSelectors.admin101_1ListBtn);
+            const emlDuplicationCheck = document.getElementById(_this.eventSelectors.admin101_1EmlDuplicationCheck);
+            const mpnoDuplicationCheck = document.getElementById(_this.eventSelectors.admin101_1MpnoDuplicationCheck);
+            const emailCombo = document.getElementById(_this.eventSelectors.admin101_1EmlInpTyp);
+            const searchOrgBtn = document.getElementById(_this.eventSelectors.admin101_1SearchOrg);
+
+            // 수정 버튼 클릭
+            updateBtn.addEventListener("click", async function (e) {
+                await _this.fetchUpdate();
+            });
+
+            // 취소 버튼 클릭
+            cancelBtn.addEventListener("click", async function (e) {
+                const confirm = await uiCommon.fnShowConfirmModal("초기화 하시겠습니까?", async () => {
+                    uiCommon.fnHideConfirmModal();
+                    try {
+                        _this.setInformations(_this.state.userInfo);
+                    } catch(e) {
+                        console.error("admin101_1 fetchUpdate error", e);
+                    }
+                });
+            });
+
+            // 목록 버튼 클릭
+            listBtn.addEventListener("click", function (e) {
+                sessionStorage.removeItem('admin101_userOid');
+                sessionStorage.removeItem('admin101_userId');
+                window.location.href = contextPath + '/admin/page/admin101';
+            });
+
+            // 이메일 중복 확인 버튼 클릭
+            emlDuplicationCheck.addEventListener("click", async function (e) {
+                await _this.checkEmailEvent();
+            });
+
+            // 휴대폰 중복 확인 버튼 클릭
+            mpnoDuplicationCheck.addEventListener("click", async function (e) {
+                await _this.checkPhoneEvent();
+            });
+
+            // 이메일 도메인 콤보
+            emailCombo.addEventListener("change", function(e){
+                _this.emailComboEvent();
+            });
+
+            // 소속기관 검색 버튼 클릭
+            searchOrgBtn.addEventListener("click", async function (e) {
+                searchOrganizationModal.initModal(function(selected) {
+                    // 선택된 기관 정보를 폼에 채우기
+                    if (selected && selected.length > 0) {
+                        const org = selected[0];
+                        document.getElementById(_this.infoSelectors.InstOid).value = org.instOid || '';
+                        document.getElementById(_this.infoSelectors.instNm).value = org.instNm || '';
+                        // 기관 정보 state에 저장
+                        _this.state.userInfo.InstOid = org.instOid;
+                        _this.state.userInfo.instNm = org.instNm;
+                    }
+                });
+            });
+        },
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        admin101_1.init();
+    });
+</script>
+</body>
+</html>
+

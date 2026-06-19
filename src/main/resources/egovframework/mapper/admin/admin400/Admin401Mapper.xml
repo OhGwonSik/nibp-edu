@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin400.mapper.Admin401Mapper">
+    <!-- 총 건수 -->
+    <select id="countAdmin401List"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="int">
+        SELECT COUNT(1)
+        FROM ${schema}.user U
+        <where>
+            <if test="name != null and name != ''">
+                AND U.user_nm_korn LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="userId != null and userId != ''">
+                AND U.user_id LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <if test="(startDate != null and startDate != '') or (endDate != null and endDate != '')">
+                AND EXISTS (
+                SELECT 1
+                FROM ${schema}.crclm_aply A
+                WHERE A.user_oid = U.user_oid
+                AND A.fnsh_yn = 'Y'
+                <if test="startDate != null and startDate != ''">
+                    AND A.fnsh_dt &gt;= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+                </if>
+                <if test="endDate != null and endDate != ''">
+                    AND A.fnsh_dt &lt; DATE_ADD(STR_TO_DATE(#{endDate}, '%Y-%m-%d'), INTERVAL 1 DAY)
+                </if>
+                )
+            </if>
+        </where>
+    </select>
+
+    <!-- 목록 조회 -->
+    <select id="selectAdmin401List"  resultType="egovframework.admin.admin400.domain.Admin401DTO">
+        SELECT
+        U.user_oid                                     AS userOid,
+        U.user_id                                     AS userId,
+        U.user_nm_korn                                  AS userNm,
+        COALESCE(U.inst_nm, '')                       AS instNm,
+        CONCAT(U.mpno_pfx, '-', ${schema}.fn_decrypt_aes(U.mpno_mid, #{secretKey}), '-', U.mpno_sfx) AS mpno,
+        CONCAT(${schema}.fn_decrypt_aes(U.eml_lcal, #{secretKey}), '@', U.eml_dmn)           AS email,
+        COALESCE(X.offline_cnt, 0)                    AS offlineCnt,
+        COALESCE(X.online_cnt, 0)                     AS onlineCnt,
+        DATE_FORMAT(U.brdt, '%Y-%m-%d')               AS birth,
+        COALESCE(U.dept_nm, '')                       AS dept,
+        COALESCE(U.jbps_nm, '')                       AS position
+        FROM ${schema}.user U
+        LEFT JOIN (
+        SELECT
+        A.user_oid,
+        SUM(CASE WHEN A.fnsh_yn = 'Y' THEN 1 ELSE 0 END) AS offline_cnt,
+        0 AS online_cnt
+        FROM ${schema}.crclm_aply A
+        JOIN ${schema}.crclm C ON C.crclm_oid = A.crclm_oid
+        <where>
+            <if test="egovMap.startDate != null and egovMap.startDate != ''">
+                AND A.fnsh_dt &gt;= STR_TO_DATE(#{egovMap.startDate}, '%Y-%m-%d')
+            </if>
+            <if test="egovMap.endDate != null and egovMap.endDate != ''">
+                AND A.fnsh_dt &lt; DATE_ADD(STR_TO_DATE(#{egovMap.endDate}, '%Y-%m-%d'), INTERVAL 1 DAY)
+            </if>
+        </where>
+        GROUP BY A.user_oid
+        ) X ON X.user_oid = U.user_oid
+        <where>
+        	U.user_authrt = 'USER'
+            <if test="egovMap.name != null and egovMap.name != ''">
+                AND U.user_nm_korn LIKE CONCAT('%', #{egovMap.name}, '%')
+            </if>
+            <if test="egovMap.userId != null and egovMap.userId != ''">
+                AND U.user_id LIKE CONCAT('%', #{egovMap.userId}, '%')
+            </if>
+            <if test="(egovMap.startDate != null and egovMap.startDate != '') or (egovMap.endDate != null and egovMap.endDate != '')">
+                AND EXISTS (
+                SELECT 1
+                FROM ${schema}.crclm_aply A
+                WHERE A.user_oid = U.user_oid
+                AND A.fnsh_yn = 'Y'
+                <if test="egovMap.startDate != null and egovMap.startDate != ''">
+                    AND A.fnsh_dt &gt;= STR_TO_DATE(#{egovMap.startDate}, '%Y-%m-%d')
+                </if>
+                <if test="egovMap.endDate != null and egovMap.endDate != ''">
+                    AND A.fnsh_dt &lt; DATE_ADD(STR_TO_DATE(#{egovMap.endDate}, '%Y-%m-%d'), INTERVAL 1 DAY)
+                </if>
+                )
+            </if>
+        </where>
+        ORDER BY U.user_nm_korn ASC
+    </select>
+
+    <select id="selectAdmin401Profile" resultType="egovframework.admin.admin400.domain.Admin401DTO">
+        SELECT
+            U.user_oid                           AS userOid,
+            U.user_id                           AS userId,
+            U.user_nm_korn                        AS userNm,
+            COALESCE(U.inst_nm,'')               AS instNm,
+            CONCAT(U.mpno_pfx,'-', ${schema}.fn_decrypt_aes(U.mpno_mid, #{secretKey}), '-',U.mpno_sfx) AS mpno,
+            CONCAT(${schema}.fn_decrypt_aes(U.eml_lcal, #{secretKey}), '@',U.eml_dmn)   AS email,
+            DATE_FORMAT(U.brdt,'%Y-%m-%d')      AS birth,
+            COALESCE(U.dept_nm,'')              AS dept,
+            COALESCE(U.jbps_nm,'')              AS position,
+            COALESCE(U.user_type,'')            AS userType,
+            COALESCE(O.addr,'')                 AS addr
+        FROM ${schema}.user U
+        LEFT JOIN ${schema}.inst O
+                ON O.inst_oid = U.inst_oid
+               AND O.use_yn = 'Y'
+        WHERE U.user_oid = #{userOid}
+    </select>
+
+    <select id="countAdmin401DetailList"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="int">
+        SELECT COUNT(1)
+        FROM ${schema}.crclm_aply A
+        JOIN ${schema}.crclm C ON C.crclm_oid = A.crclm_oid
+        WHERE A.user_oid = #{userOid}
+        <if test="startDate != null and startDate != ''">
+            AND A.fnsh_dt &gt;= CONCAT(#{startDate}, ' 00:00:00')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND A.fnsh_dt &lt;= CONCAT(#{endDate}, ' 23:59:59')
+        </if>
+    </select>
+
+    <select id="selectAdmin401DetailList"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="egovframework.admin.admin400.domain.Admin401DetailDTO">
+        SELECT
+        A.crclm_aply_oid,
+        C.edu_mthd_cd,
+        C.crclm_oid,
+        C.crclm_nm,
+        COALESCE(C.hst_inst_nm,''),
+        A.fnsh_yn,
+        DATE_FORMAT(A.fnsh_dt,'%Y-%m-%d')        AS completeDt,
+        cd1.cd_nm                                 AS eduMthdNm,
+        cd2.cd_nm                                 AS completeYnNm
+        FROM ${schema}.crclm_aply A
+        JOIN ${schema}.crclm C ON C.crclm_oid = A.crclm_oid
+        INNER JOIN ${schema}.grp_cd gc1
+               ON gc1.grp_cd = 'EDU_METHOD_TYPE'
+              AND gc1.use_yn = 'Y'
+        INNER JOIN ${schema}.cd cd1
+               ON cd1.grp_cd_oid = gc1.grp_cd_oid
+              AND cd1.use_yn = 'Y'
+              AND cd1.cd_val = C.edu_mthd_cd
+        INNER JOIN ${schema}.grp_cd gc2
+               ON gc2.grp_cd = 'COMPLETION_YN'
+              AND gc2.use_yn = 'Y'
+        INNER JOIN ${schema}.cd cd2
+               ON cd2.grp_cd_oid = gc2.grp_cd_oid
+              AND cd2.use_yn = 'Y'
+              AND cd2.cd_val = A.fnsh_yn
+        <where>
+            <if test="startDate != null and startDate != ''">
+                AND A.fnsh_dt &gt;= CONCAT(#{startDate}, ' 00:00:00')
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND A.fnsh_dt &lt;= CONCAT(#{endDate}, ' 23:59:59')
+            </if>
+            <if test="userOid != null and userOid != ''">
+                AND A.user_oid = #{userOid}
+            </if>
+        </where>
+        ORDER BY A.fnsh_dt DESC, A.crclm_aply_oid DESC
+    </select>
+</mapper>

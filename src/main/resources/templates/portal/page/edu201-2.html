@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육안내 > 교육일정 안내 > 교육신청</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">교육신청</h3>
+
+    <!-- 교육명은 JS에서 주입 -->
+    <h3 class="sstit pb10">
+        ‘<span id="edu102_apply_course_title"></span>’을 신청하시겠습니까?
+    </h3>
+    <p class="mb20" id="edu_apply_desc">
+        아래 사항을 선택한 후 ‘확인‘ 버튼을 클릭해 주세요.
+    </p>
+
+    <div class="table_layout t_tal">
+        <table>
+            <caption>교육신청 테이블</caption>
+            <colgroup>
+                <col style="min-width: 150px;">
+                <col style="width: auto;">
+            </colgroup>
+            <tbody>
+            <!-- 종사자 구분 -->
+            <tr id="row_worker_type">
+                <th scope="row">종사자 구분<i class="hidden">필수 입력</i></th>
+                <td>
+                    <div class="radio-box" id="worker_type_container">
+                        <!-- JS에서 종사자 라디오 동적 생성 -->
+                    </div>
+
+                    <!-- 기타 선택 시 사용할 텍스트 입력(공통 사용) -->
+                    <input type="text"
+                    	   title="종사자 구분 입력"
+                           id="worker_type_etc_text"
+                           class="wp300 ml10"
+                           placeholder="직접입력"
+                           style="display:none;"
+                           aria-describedby="worker_type_etc_required">
+
+                    <!-- 조건부 필수(기타 선택 시) -->
+                    <i id="worker_type_etc_required" class="hidden" style="display:none;">필수 입력</i>
+                </td>
+            </tr>
+
+            <!-- 겸직 여부 -->
+            <tr id="row_dual_yn">
+                <th scope="row">겸직 여부<i class="hidden">필수 입력</i></th>
+                <td>
+                    <div class="radio-box mb5">
+                        <span>
+                            <input type="radio" id="dual_yn_y" name="ccpsYn" value="Y">
+                            <label for="dual_yn_y">겸직 있음</label>
+
+                            <input type="text"
+                                   id="dual_job_desc"
+                                   class="wp300 ml10"
+                                   title="겸직 업무 입력"
+                                   placeholder="겸직 업무"
+                                   style="display:none;"
+                                   aria-describedby="dual_job_desc_required">
+
+                            <!-- 조건부 필수(겸직 있음 선택 시) -->
+                            <i id="dual_job_desc_required" class="hidden" style="display:none;">필수 입력</i>
+                        </span>
+                    </div>
+
+                    <div class="radio-box">
+                        <span>
+                            <input type="radio" id="dual_yn_n" name="ccpsYn" value="N">
+                            <label for="dual_yn_n">겸직 없음</label>
+                        </span>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- 제출 서류 -->
+            <tr id="row_prev_cert_file">
+                <th scope="row"><label for="prev_cert_file">제출 서류</label><i class="hidden">필수 입력</i></th>
+                <td>
+                    <div class="file_upload">
+                        <label for="prev_cert_file"><span>파일찾기</span></label>
+                        <input type="file" id="prev_cert_file" title="파일첨부"
+							accept=".pdf,.jpg,.jpeg,.png,.hwp" 
+							data-allowed-ext="pdf,jpg,jpeg,png,hwp"                        
+                        >
+                        <span class="file_txt">
+                            * 공고문을 참고하시어 제출 대상 서류가 있을 경우 제출하여 주시기 바랍니다.
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <span class="scroll_img">스크롤</span>
+    </div>
+
+    <div class="btn_wrap mt20">
+        <a href="javascript:;" id="btn_apply_confirm" class="btn_basic bg_green02 wp100">확인</a>
+        <a href="javascript:;" id="btn_apply_cancel" class="btn_basic bg_gray wp100">취소</a>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const edu201_2 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            crclmOid: null,
+            courseData: null,
+            uploading: false,
+            selectedGcode: 'WORKER_TYPE',
+            prctrType: [],
+            showWorkerType: true, // 종사자 구분 노출 여부
+            showDualYn: true,      // 겸직 여부 노출 여부
+            hasCertificate: false,  // 수료증 보유 여부
+            certificateUploading: false,
+            maxFileSize: /*[[${maxFileSize}]]*/ '',
+        },
+
+        /**
+         * 유틸: 조건부 필수 토글
+         */
+        setConditionalRequired: function (inputEl, requiredEl, enabled) {
+            if (!inputEl || !requiredEl) return;
+
+            if (enabled) {
+                inputEl.required = true;
+                inputEl.setAttribute('aria-required', 'true');
+                requiredEl.style.display = '';
+            } else {
+                inputEl.required = false;
+                inputEl.removeAttribute('aria-required');
+                requiredEl.style.display = 'none';
+                inputEl.value = '';
+            }
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const params = new URLSearchParams(window.location.search);
+            this.state.crclmOid = params.get("crclmOid");
+
+            if (!this.state.crclmOid) {
+                uiCommon.fnShowAlertModal('교육 정보를 찾을 수 없습니다.');
+                return;
+            }
+
+            try {
+                // 0. 제출서류 영역 숨김/노출 결정
+                await this.checkUserCertificate();
+
+                // 1. 교육 정보 조회
+                await this.fetchCourseInfo();
+
+                // 2. 종사자 코드 조회 & 렌더링
+                await this.getCodeData();
+                this.renderWorkerTypeRadios();
+
+                this.updateApplyDescriptionVisibility();
+
+                // 3. 이벤트 바인딩
+                this.initEvent();
+            } catch (e) {
+                console.error('초기화 중 오류:', e);
+                uiCommon.fnShowAlertModal('초기화 중 오류가 발생했습니다.');
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 확인 버튼
+            const btnApply = document.getElementById("btn_apply_confirm");
+            if (btnApply) {
+                btnApply.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    _this.onClickApply();
+                });
+            }
+
+            // 취소 버튼
+            const btnCancel = document.getElementById("btn_apply_cancel");
+            if (btnCancel) {
+                btnCancel.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    history.back();
+                    // 또는 location.href = '/page/edu201';
+                });
+            }
+
+            // --- 종사자 구분 기타: 입력/필수 토글 ---
+            const workerContainer = document.getElementById("worker_type_container");
+            const workerEtcText  = document.getElementById("worker_type_etc_text");
+            const workerEtcReq   = document.getElementById("worker_type_etc_required");
+
+            const updateWorkerEtcVisibility = function () {
+                if (!workerEtcText || !_this.state.showWorkerType) return;
+
+                const checked = document.querySelector('input[name="prctrType"]:checked');
+                const isEtc = checked && checked.id === "worker_type_etc";
+
+                if (isEtc) {
+                    workerEtcText.style.display = "inline-block";
+                    _this.setConditionalRequired(workerEtcText, workerEtcReq, true);
+                    workerEtcText.focus();
+                } else {
+                    workerEtcText.style.display = "none";
+                    _this.setConditionalRequired(workerEtcText, workerEtcReq, false);
+                }
+            };
+
+            if (workerContainer) {
+                workerContainer.addEventListener("change", function (e) {
+                    const target = e.target;
+                    if (!target || target.name !== "prctrType") return;
+                    updateWorkerEtcVisibility();
+                });
+            }
+
+            // --- 겸직 여부: 입력/필수 토글 ---
+            const dualYnY = document.getElementById("dual_yn_y");
+            const dualYnN = document.getElementById("dual_yn_n");
+            const ccpsTaskExpln = document.getElementById("dual_job_desc");
+            const dualJobReq  = document.getElementById("dual_job_desc_required");
+
+            const updateDualInputVisibility = function () {
+                if (!ccpsTaskExpln) return;
+
+                // 겸직 행 자체가 숨김이면 조건부 입력/필수도 초기화
+                if (!_this.state.showDualYn) {
+                    ccpsTaskExpln.style.display = "none";
+                    _this.setConditionalRequired(ccpsTaskExpln, dualJobReq, false);
+                    if (dualYnY) dualYnY.checked = false;
+                    if (dualYnN) dualYnN.checked = false;
+                    return;
+                }
+
+                if (dualYnY && dualYnY.checked) {
+                    ccpsTaskExpln.style.display = "inline-block";
+                    _this.setConditionalRequired(ccpsTaskExpln, dualJobReq, true);
+                    ccpsTaskExpln.focus();
+                } else {
+                    ccpsTaskExpln.style.display = "none";
+                    _this.setConditionalRequired(ccpsTaskExpln, dualJobReq, false);
+                }
+            };
+
+            if (dualYnY) dualYnY.addEventListener("change", updateDualInputVisibility);
+            if (dualYnN) dualYnN.addEventListener("change", updateDualInputVisibility);
+            updateDualInputVisibility(); // 초기 상태 정리
+
+            // 제출 서류 파일 선택 시 파일명 표시
+			const prevCertFile = document.getElementById("prev_cert_file");
+			if (prevCertFile) {
+			    prevCertFile.addEventListener("change", function () {
+			        const file = prevCertFile.files[0];
+			        if (file) {
+			            // 파일 유효성 검사 실행
+			            if (!_this.validateFile(file)) {
+			                _this.resetFileUI();
+			                return;
+			            }
+			            
+			            // 통과 시 파일명 표시
+			            const wrap = prevCertFile.closest(".file_upload");
+			            const txt = wrap ? wrap.querySelector(".file_txt") : null;
+			            if (txt) {
+			                txt.textContent = file.name + " (선택됨)";
+			            }
+			        } else {
+			            _this.resetFileUI();
+			        }
+			    });
+			}
+
+            // 렌더링 직후 초기 상태 반영(종사자 기타가 이미 선택된 채로 올 수도 있음)
+            updateWorkerEtcVisibility();
+        },
+
+        /**
+         * 교육 정보 조회 (제목 표시용)
+         */
+        fetchCourseInfo: async function () {
+            try {
+                const resp = await API.get('/api/common/lecture/detail?crclmOid=' + this.state.crclmOid);
+                this.state.courseData = resp;
+
+                const titleSpan = document.getElementById("edu102_apply_course_title");
+                if (titleSpan) {
+                    titleSpan.textContent = resp && resp.crclmNm ? resp.crclmNm : '';
+                }
+
+                const eduTrgtCd = resp && resp.eduTrgtCd ? resp.eduTrgtCd : null;
+
+                // 1) 종사자 구분은 "기타(ETC)"일 때 숨김
+                this.state.showWorkerType = (eduTrgtCd !== 'ETC');
+
+                // 2) 겸직 여부는 "배아(EMB), 인체(BIO), 기타(ETC)"에서 숨김
+                const hideDualTargets = ['EMB', 'BIO', 'ETC'];
+                this.state.showDualYn = !hideDualTargets.includes(eduTrgtCd);
+
+                // 3) 실제 DOM 반영
+                const rowWorker = document.getElementById("row_worker_type");
+                if (rowWorker) rowWorker.style.display = this.state.showWorkerType ? "" : "none";
+
+                const rowDual = document.getElementById("row_dual_yn");
+                if (rowDual) rowDual.style.display = this.state.showDualYn ? "" : "none";
+
+                // 4) 숨김 처리 시 내부 값/조건부 필수 초기화(보수적)
+                if (!this.state.showWorkerType) {
+                    const etcInput = document.getElementById("worker_type_etc_text");
+                    const etcReq   = document.getElementById("worker_type_etc_required");
+                    if (etcInput && etcReq) {
+                        etcInput.style.display = "none";
+                        this.setConditionalRequired(etcInput, etcReq, false);
+                    }
+                    // 라디오 선택도 초기화
+                    document.querySelectorAll('input[name="prctrType"]').forEach(r => r.checked = false);
+                }
+
+                if (!this.state.showDualYn) {
+                    const dualY = document.getElementById("dual_yn_y");
+                    const dualN = document.getElementById("dual_yn_n");
+                    const dualDesc = document.getElementById("dual_job_desc");
+                    const dualReq  = document.getElementById("dual_job_desc_required");
+                    if (dualY) dualY.checked = false;
+                    if (dualN) dualN.checked = false;
+                    if (dualDesc && dualReq) {
+                        dualDesc.style.display = "none";
+                        this.setConditionalRequired(dualDesc, dualReq, false);
+                    }
+                }
+
+                this.updateApplyDescriptionVisibility();
+            } catch (e) {
+                console.error('교육 정보 조회 실패:', e);
+            }
+        },
+
+        /**
+         * 제출한 수료증 유무 조회
+         */
+        checkUserCertificate: async function () {
+            try {
+                const resp = await API.get('/api/user/lecture/certificate/check');
+                const exists = resp === true;
+                this.state.hasCertificate = exists;
+
+                const tr = document.getElementById("row_prev_cert_file");
+                if (tr) tr.style.display = exists ? "none" : "";
+
+                this.updateApplyDescriptionVisibility();
+            } catch (e) {
+                console.error('수료증 여부 확인 실패:', e);
+
+                const tr = document.getElementById("row_prev_cert_file");
+                if (tr) tr.style.display = "";
+
+                this.state.hasCertificate = false;
+            }
+        },
+
+        /**
+         * 안내 문구 노출 여부 결정
+         */
+        updateApplyDescriptionVisibility: function () {
+            const desc = document.getElementById("edu_apply_desc");
+            if (!desc) return;
+
+            const needWorkerType = this.state.showWorkerType;
+            const needDualYn     = this.state.showDualYn;
+            const needCertUpload = !this.state.hasCertificate;
+
+            desc.style.display = (needWorkerType || needDualYn || needCertUpload) ? "" : "none";
+        },
+
+        /**
+         * 종사자 공통코드 조회
+         */
+        getCodeData: async function () {
+            const param = { grpCd: this.state.selectedGcode };
+            try {
+                const list = await API.get('/api/common/code/grpCd/list', param);
+                this.state.prctrType = Array.isArray(list) ? list : [];
+                return this.state.prctrType;
+            } catch (e) {
+                console.error('종사자 코드 조회 실패:', e);
+                this.state.prctrType = [];
+                throw e;
+            }
+        },
+
+        /**
+         * 종사자 라디오 동적 렌더링
+         */
+        renderWorkerTypeRadios: function () {
+            const course = this.state.courseData;
+            if (!course) return;
+
+            const eduTrgtCd = course.eduTrgtCd;
+            const allCodes = this.state.prctrType || [];
+
+            const filtered = eduTrgtCd
+                ? allCodes.filter(function (item) {
+                    return item.cdVal && item.cdVal.startsWith(eduTrgtCd);
+                })
+                : allCodes;
+
+            const container = document.getElementById("worker_type_container");
+            if (!container) return;
+
+            container.innerHTML = "";
+
+            const etcInput = document.getElementById("worker_type_etc_text");
+            const etcReq   = document.getElementById("worker_type_etc_required");
+            if (etcInput && etcReq) {
+                etcInput.style.display = "none";
+                this.setConditionalRequired(etcInput, etcReq, false);
+            }
+
+            filtered.forEach(function (item, idx) {
+                const code = item.cdVal;
+                const name = item.cdNm;
+                if (!code || !name) return;
+
+                const isEtc = code.endsWith("100") || name.indexOf("기타") !== -1;
+
+                const span = document.createElement("span");
+
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "prctrType";
+                input.id = isEtc ? "worker_type_etc" : ("worker_type_" + (idx + 1));
+                input.value = code;
+
+                const label = document.createElement("label");
+                label.htmlFor = input.id;
+                label.textContent = name;
+
+                span.appendChild(input);
+                span.appendChild(label);
+                container.appendChild(span);
+            });
+        },
+
+        /**
+         * 신청 버튼 클릭
+         */
+        onClickApply: function () {
+            const _this = this;
+
+            if (_this.state.uploading) return;
+
+            if (!_this.state.crclmOid) {
+                uiCommon.fnShowAlertModal('교육 정보를 찾을 수 없습니다.');
+                return;
+            }
+
+            const course = _this.state.courseData || {};
+            const eduTrgtCd = course.eduTrgtCd || null;
+
+            const needWorkerType = !(eduTrgtCd === 'ETC');
+            const hideDualTargets = ['EMB', 'BIO', 'ETC'];
+            const needDualYn = !hideDualTargets.includes(eduTrgtCd);
+
+            let prctrType = null;
+            let dualInfo = { ccpsYn: null, ccpsTaskExpln: '' };
+
+            // 1) 종사자 구분 필요할 때 체크
+            if (needWorkerType) {
+                prctrType = _this.getPrctrType();
+                if (!prctrType) {
+                    uiCommon.fnShowAlertModal('종사자 구분을 선택해 주세요.');
+                    // 첫 라디오로 포커스(가능하면)
+                    document.querySelector('#worker_type_container input[name="prctrType"]')?.focus();
+                    return;
+                }
+
+                // 기타면 내용 필수
+                if (prctrType && prctrType.etcTextRequired && !prctrType.etcText) {
+                    uiCommon.fnShowAlertModal('종사자 구분의 기타 내용을 입력해 주세요.');
+                    document.getElementById('worker_type_etc_text')?.focus();
+                    return;
+                }
+            }
+
+            // 2) 겸직 여부 필요할 때 체크
+            if (needDualYn) {
+                dualInfo = _this.getDualInfo();
+
+                if (!dualInfo.ccpsYn) {
+                    uiCommon.fnShowAlertModal('겸직 여부를 선택해 주세요.');
+                    document.getElementById('dual_yn_y')?.focus();
+                    return;
+                }
+
+                if (dualInfo.ccpsYn === 'Y' && !dualInfo.ccpsTaskExpln) {
+                    uiCommon.fnShowAlertModal('겸직 업무를 입력해 주세요.');
+                    document.getElementById('dual_job_desc')?.focus();
+                    return;
+                }
+            }
+
+            uiCommon.fnShowConfirmModal('해당 교육을 신청하시겠습니까?', async function () {
+                try {
+                    uiCommon.fnHideConfirmModal();
+                    await _this.doApply(needWorkerType, prctrType, needDualYn, dualInfo);
+                } catch (e) {
+                    console.error('수강신청 처리 중 오류:', e);
+                }
+            });
+        },
+
+        /**
+         * 실제 수강신청 처리
+         */
+        doApply: async function (needWorkerType, prctrType, needDualYn, dualInfo) {
+            if (this.state.uploading) return;
+
+            try {
+                this.state.uploading = true;
+                
+                // 수강 신청 전 신청여부 확인
+                await API.post('/api/user/lecture/my-lecture/check', {
+                	crclmOid: this.state.crclmOid
+                });
+
+                const formData = new FormData();
+
+                const applyData = {
+                    crclmOid: this.state.crclmOid,
+                    prctrType: needWorkerType && prctrType ? prctrType.value : null,
+                    workerTypeEtc: needWorkerType && prctrType ? prctrType.etcText : '',
+                    ccpsYn: needDualYn ? dualInfo.ccpsYn : null,
+                    ccpsTaskExpln: needDualYn ? dualInfo.ccpsTaskExpln : ''
+                };
+
+                formData.append("dto", new Blob([JSON.stringify(applyData)], {
+                    type: "application/json"
+                }));
+
+                const fileInput = document.getElementById("prev_cert_file");
+                const file = (fileInput && fileInput.files) ? fileInput.files[0] : null;
+                
+                if (file) {
+                    formData.append("certificateFile", file);
+                }
+                
+                await API.upload('/api/user/lecture/apply', formData);
+                
+                uiCommon.fnShowAlertModal('수강신청이 완료되었습니다.', function () {
+                    window.location.href = contextPath + '/page/edu401';
+                });
+            } catch (e) {
+                console.error('수강신청 실패:', e);
+
+                let fileExpln = '수강신청 중 오류가 발생했습니다.';
+                try {
+                    const res = (e && e.response && e.response.data)
+                        ? e.response.data
+                        : (e && e.response)
+                            ? e.response
+                            : (e && e.data)
+                                ? e.data
+                                : null;
+
+                    if (res && res.details) fileExpln = res.details;
+                } catch (ignore) {}
+
+                uiCommon.fnShowAlertModal(fileExpln);
+            } finally {
+                this.state.uploading = false;
+            }
+        },
+
+        /**
+         * 종사자 구분 값 읽기
+         */
+        getPrctrType: function () {
+            const checked = document.querySelector('input[name="prctrType"]:checked');
+            if (!checked) return null;
+
+            const code = checked.value;
+            const isEtc = checked.id === 'worker_type_etc';
+
+            if (isEtc) {
+                const etcInput = document.getElementById("worker_type_etc_text");
+                const etcText = etcInput ? etcInput.value.trim() : '';
+                return {
+                    value: code,
+                    etcText: etcText,
+                    etcTextRequired: true
+                };
+            }
+
+            return {
+                value: code,
+                etcText: '',
+                etcTextRequired: false
+            };
+        },
+
+        /**
+         * 겸직 정보 읽기
+         */
+        getDualInfo: function () {
+            const checked = document.querySelector('input[name="ccpsYn"]:checked');
+            const ccpsYn = checked ? checked.value : null;
+
+            const dualJobDescEl = document.getElementById("dual_job_desc");
+            const ccpsTaskExpln = dualJobDescEl ? dualJobDescEl.value.trim() : '';
+
+            return { ccpsYn, ccpsTaskExpln };
+        },
+        
+        validateFile: function (file) {
+        	const el = document.getElementById("prev_cert_file");
+        	if (!el) return false;
+            
+            // 확장자 검사
+            const strgFileNm = file.name;
+            const fileTypeNm = strgFileNm.split('.').pop().toLowerCase();
+            
+            const pageAllowedStr = el.dataset.allowedExt || "";
+            const pageAllowedList = pageAllowedStr.split(',').map(s => s.trim().toLowerCase());
+            
+            const systemAllowedStr = /*[[${allowedExtensions}]]*/ '';
+            const systemAllowedList = systemAllowedStr.split(',').map(s => s.trim().toLowerCase());
+
+            if (pageAllowedStr && !pageAllowedList.includes(fileTypeNm)) {
+                uiCommon.fnShowAlertModal(`허용되지 않는 형식입니다.`);
+                return false;
+            }
+            if (!systemAllowedList.includes(fileTypeNm)) {
+                uiCommon.fnShowAlertModal("시스템에서 금지된 파일 형식입니다.");
+                return false;
+            }
+
+            // 용량 검사 (this.state.maxFileSize 활용)
+            const maxMb = parseInt(this.state.maxFileSize) || 10;
+            const maxSizeInBytes = maxMb * 1024 * 1024;
+
+            if (file.size > maxSizeInBytes) {
+                uiCommon.fnShowAlertModal(`최대 ${maxMb}MB까지만 업로드 가능합니다.`);
+                return false;
+            }
+            return true;
+        },
+        
+        /**
+         * 파일 입력창 및 메시지 초기화
+         */
+        resetFileUI: function() {
+            const prevCertFile = document.getElementById("prev_cert_file"); // 파일 input
+            const wrap = prevCertFile ? prevCertFile.closest(".file_upload") : null;
+            const txt = wrap ? wrap.querySelector(".file_txt") : null; // 메시지 출력 영역
+
+            if (prevCertFile) {
+                prevCertFile.value = "";
+            }
+            
+            if (txt) {
+                txt.textContent = "* 국가생명윤리정책원 교육 이수증/수료증이 있는 경우 업로드해 주세요.";
+            }
+        },        
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        edu201_2.init();
+    });
+</script>
+</body>
+</html>

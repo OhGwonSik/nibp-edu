@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html
+        lang="ko"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout/main_layout}"
+>
+<head>
+    <title>생명윤리 교육시스템</title>
+    <style layout:fragment="main_style">
+        /* .sub_nav {display: none} */
+        .toastui-calendar-weekday-grid-date {cursor: pointer; background: none; border: none; padding: 0; width: 100%; font-family: inherit;}
+        .toastui-calendar-weekday-grid-date.other-month {opacity: 0.4; color: #999;}
+        .toastui-calendar-weekday-grid-date:focus {outline: 2px solid #515ce6; outline-offset: 2px;}
+        .toastui-calendar-grid-cell-header {text-align: center;}
+        .toastui-calendar-accumulated-grid-selection .toastui-calendar-grid-selection {display: none;}
+        .toastui-calendar-weekday-grid-date-decorator {color: #fff;}
+        .empty {display: flex;justify-content: center;align-items: center;flex-direction: column;color: #fff;}
+    </style>
+</head>
+<body>
+<div layout:fragment="main_content">
+    <!--메인 슬라이드 S-->
+    <section class="main_visual_wrap">
+        <div class="main_visual">
+            <div class="g_box">
+                <a href="javascript:;">
+                    <img th:src="@{/portal/images/img_visual02.png}" class="pc" alt="메인페이지 이미지1" width="100%">
+                    <img th:src="@{/portal/images/img_visual02_m.png}" class="mobile" alt="메인페이지 모바일 이미지1" width="100%">
+                    <div class="typo_text">
+                        <div class="typo_text_inner">
+                            <strong class="text_type01"><span>국가생명윤리정책원</span><br>생명윤리 교육시스템</strong>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="g_box">
+                <a href="javascript:;">
+                    <img th:src="@{/portal/images/img_visual02.png}" class="pc" alt="메인페이지 이미지2">
+                    <img th:src="@{/portal/images/img_visual02_m.png}" class="mobile" alt="메인페이지 모바일 이미지2">
+                    <div class="typo_text">
+                        <div class="typo_text_inner">
+                            <div class="text_type02">
+                                <strong class="text_type01"><span>본 시스템은 생명윤리 및 안전에 관한 법률</span>관련 기관 종사자를 대상으로,</strong>
+                                <p>제도의 적정한 운영과 윤리적 환경 조성에<br>기여할 수 있도록 종사자별 맞춤 교육을 제공하고 있습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="controller">
+            <div class="controller_inner">
+                <div class="pagingInfo"></div>
+                <button class="Pause">일시정지</button>
+            </div>
+        </div>
+    </section>
+    <!--메인 슬라이드 E-->
+
+    <section>
+        <!--오프라인 교육과정 / 나의 수강현황 S-->
+        <div class="enrollment_wrap">
+            <div class="banner_inner">
+                <div class="box_wrap_big">
+                    <ul>
+                        <li>
+                            <div class="box_layer">
+                                <h2><span>오프라인 교육과정</span></h2>
+                                <div id="course_list_container" class="box log_box">
+                                    <div class="skeleton-course-item">
+                                        <div class="skeleton-badge"></div>
+                                        <div class="skeleton-course-text"><div class="skeleton-bone"></div><div class="skeleton-bone"></div><div class="skeleton-bone"></div></div>
+                                    </div>
+                                    <div class="skeleton-course-item">
+                                        <div class="skeleton-badge"></div>
+                                        <div class="skeleton-course-text"><div class="skeleton-bone"></div><div class="skeleton-bone"></div><div class="skeleton-bone"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <a th:href="@{/page/edu102}" class="btn_more">더보기</a>
+                        </li>
+                        <li>
+                            <div class="box_layer">
+                                <h2><span>나의 수강현황</span></h2>
+                                
+                                <div id="login_container" class="login_form_inner main">
+                                    <fieldset>
+                                        <legend>로그인</legend>
+                                        <div>
+                                            <ul>
+                                                <li><span id="error_message" class="none"></span></li>
+                                                <li><input type="text" id="portal_user_id" title="아이디 입력" placeholder="아이디 입력"></li>
+                                                <li><input type="password" id="portal_user_pw" title="비밀번호 입력" placeholder="비밀번호 입력"></li>
+                                            </ul>
+                                            <div class="checkbox_id">
+                                                <input type="checkbox" id="portal_save_id">
+                                                <label for="portal_save_id">아이디 저장</label>
+                                            </div>
+                                        </div>
+                                        <div class="btn_wrap mt20">
+                                            <button id="btn_portal_login" class="btn_login">로그인</button>
+                                            <button id="btn_portal_join" class="btn_login">회원가입</button>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                                
+                                <!--로그인 후-->
+                                <div id="user_list_container" class="box log_box">
+                                	
+                                </div>
+                            </div>
+                            <a th:href="@{/page/edu401}" class="btn_more">더보기</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--오프라인 교육과정 / 나의 수강현황 E--> 
+
+        <!--공지사항 / 교육일정 안내 S-->
+        <div class="notice_schedule_wrap">
+            <div class="notice_schedule_inner">
+                <div class="notice_wrap">
+                    <h3 class="m_tit">공지사항</h3>
+                    <div id="notice_list_container" class="notice_inner bg_layout">
+                        <div class="skeleton-headline">
+                            <div class="skeleton-thumb skeleton-bone"></div>
+                            <div class="skeleton-headline-text">
+                                <div class="skeleton-bone"></div>
+                                <div class="skeleton-bone"></div>
+                                <div class="skeleton-bone"></div>
+                            </div>
+                        </div>
+                        <div class="skeleton-notice-list">
+                            <li><div class="skeleton-bone"></div><div class="skeleton-bone"></div></li>
+                            <li><div class="skeleton-bone"></div><div class="skeleton-bone"></div></li>
+                            <li><div class="skeleton-bone"></div><div class="skeleton-bone"></div></li>
+                        </div>
+                    </div>
+                    <a th:href="@{/board/notice}" class="main_btn_more">더보기</a>
+                </div>
+                <div class="schedule_wrap">
+                    <h3 class="m_tit">교육일정안내</h3>
+                    <div class="schedule_inner bg_layout">
+                        <div class="calendar_wrap">
+                            <div class="year_month">
+                                <button id="calendar-prev-btn" class="prev">이전으로</button>
+                                <strong id="calendar-month"></strong>
+                                <button id="calendar-next-btn" class="next">다음으로</button>
+                            </div>
+                            <div id="calendar" style="height: 261px;"></div>
+                        </div>
+                        <div class="plan_wrap">
+                            <ul id="schedule_list_container"></ul>
+                        </div>
+                    </div>
+                    <a th:href="@{/page/edu102}" class="main_btn_more">더보기</a>
+                </div>
+            </div>
+        </div>
+        <!--공지사항 / 교육일정 안내 E-->
+
+        <!--카드뉴스 / 동영상 / 자료실 S-->
+        <div class="card_vod_wrap">
+            <div class="card_vod_inner">
+                <div class="pzone_wrap">
+                    <h3 class="m_tit">카드뉴스</h3>
+                    <div id="cn_list_container" class="popup_zone">
+                        <div class="skeleton-cardnews">
+                            <div class="skeleton-cardnews-img skeleton-bone"></div>
+                        </div>
+                    </div>
+                    <div class="pzone_controller">
+                        <div class="controller_inner">
+                            <div class="pzonePagingInfo"></div>
+                            <button class="pzonePause">일시정지</button>
+                        </div>
+                    </div>
+                    <a th:href="@{/board/media(tab=cardnews)}" class="main_btn_more">더보기</a>
+                </div>
+                <div class="media_wrap">
+                    <h3 class="m_tit">동영상</h3>
+                    <div id="video_list_container" class="media_inner">
+                        <div class="skeleton-video-wrap">
+                            <div class="skeleton-video-item"><div class="skeleton-video-thumb skeleton-bone"></div><div class="skeleton-video-title skeleton-bone"></div></div>
+                            <div class="skeleton-video-item"><div class="skeleton-video-thumb skeleton-bone"></div><div class="skeleton-video-title skeleton-bone"></div></div>
+                        </div>
+                    </div>
+                    <a th:href="@{/board/media(tab=video)}" class="main_btn_more">더보기</a>
+                </div>
+                <div class="archive_wrap">
+                    <h3 class="m_tit">자료실</h3>
+                    <div class="archive_inner">
+                        <div class="archive_list">
+                            <ul id="edu_list_container" class="skeleton-archive-list">
+                                <li><div class="skeleton-bone"></div><div class="skeleton-bone"></div></li>
+                                <li><div class="skeleton-bone"></div><div class="skeleton-bone"></div></li>
+                                <li><div class="skeleton-bone"></div><div class="skeleton-bone"></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <a th:href="@{/board/edudata}" class="main_btn_more">더보기</a>
+                </div>
+            </div>
+        </div>
+        <!--카드뉴스 / 동영상 / 자료실 E-->
+
+        <!--FAQ / Q&A S-->
+        <div class="banner_wrap fff">
+            <div class="banner_inner">
+                <div class="banner_box_big">
+                    <ul>
+                        <li>
+                            <a href="javascript:;" class="text_layout">
+                                <strong class="f_m">FAQ</strong>
+                                <p>생명윤리 교육시스템 관련 자주 묻는 질문을 정리하였습니다.</p>
+                            </a>
+                            <a th:href="@{/board/faq}" class="more">자세히 보기</a>
+                        </li>
+                        <li>
+                            <a href="javascript:;" class="text_layout">
+                                <strong class="f_m">Q&A</strong>
+                                <p>생명윤리 교육시스템 관련 질문과 답변을 정리하였습니다.</p>
+                            </a>
+                            <a th:href="@{/board/qna}" class="more">자세히 보기</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--FAQ / Q&A E-->
+    </section>
+</div>
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    let main = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: {
+                course: null,       // 오프라인 교육과정
+                user: null,         // 나의 수강현황
+                notice: null,       // 공지사항
+                schedule: null,     // 교육일정
+                card: null,         // 카드뉴스
+                video: null,        // 동영상
+                popup: null,        // 팝업
+            },
+            pageIndex: 1,
+            pageSize: 10,
+            calendar: {
+                el: null,
+                selected: [],
+                currentDate: null  // 현재 선택된 날짜 저장
+            },
+            isAuthenticated: /*[[${#authorization.expression('isAuthenticated()')}]]*/ false,
+            filePath: /*[[${basicFilePath}]]*/ '',
+            popupStack: []  // 열린 팝업 ID
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+            _this.initMainSlider();
+
+            if (_this.state.isAuthenticated) {
+                _this.showLoggedInUI();
+                await _this.fngetUserCourseData();
+            } else {
+                _this.showLoginForm();
+                portal_login.init();
+            }
+
+            // 데이터 조회 - Promise.allSettled 사용하여 비동기 함수들을 동시에 실행
+            await Promise.allSettled([
+                _this.fnGetPopupData(),
+                _this.fngetCourseData(),
+                _this.fngetNoticeBoardData(),
+                _this.fngetCardNewsData(),
+                _this.fngetVideoData(),
+                _this.fngetEduData()
+            ]);
+
+            // 이벤트 바인딩
+            _this.initEvent();
+
+            // 높이 동기화 - 각 그룹에서 가장 높은 것을 기준으로 맞춤
+            /*setTimeout(function() {
+                // 그룹 1: notice_list_container(공지사항)와 schedule_inner(교육일정)
+                const noticeContainer = document.getElementById('notice_list_container');
+                const scheduleInner = document.querySelector('.schedule_inner.bg_layout');
+
+                if (noticeContainer && scheduleInner) {
+                    const noticeHeight = noticeContainer.offsetHeight;
+                    const scheduleHeight = scheduleInner.offsetHeight;
+                    const maxHeight1 = Math.max(noticeHeight, scheduleHeight);
+
+                    noticeContainer.style.minHeight = maxHeight1 + 'px';
+                    scheduleInner.style.minHeight = maxHeight1 + 'px';
+                }
+
+                // 그룹 2: video_list_container(동영상), edu_list_container(자료실), cn_list_container(카드뉴스)
+                const videoContainer = document.getElementById('video_list_container');
+                const eduContainer = document.getElementById('edu_list_container');
+                const cnContainer = document.getElementById('cn_list_container');
+
+                if (videoContainer || eduContainer || cnContainer) {
+                    const videoHeight = videoContainer ? videoContainer.offsetHeight : 0;
+                    const eduHeight = eduContainer ? eduContainer.offsetHeight : 0;
+                    const cnHeight = cnContainer ? cnContainer.offsetHeight : 0;
+                    const maxHeight2 = Math.max(videoHeight, eduHeight, cnHeight);
+
+                    if (videoContainer) {
+                        videoContainer.style.minHeight = maxHeight2 + 'px';
+                    }
+                    if (eduContainer) {
+                        eduContainer.style.minHeight = maxHeight2 + 'px';
+                    }
+                    if (cnContainer) {
+                        cnContainer.style.minHeight = maxHeight2 + 'px';
+                    }
+                }
+            }, 100);*/
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 메인 슬라이드 초기화 위치변경함.
+            // _this.initMainSlider();
+
+            // 캘린더 초기화
+            _this.initTuiCalendar();
+
+            // 캘린더 날짜 클릭 이벤트
+            _this.state.calendar.el.on('selectDateTime', function (event) {
+
+                // 이전 선택 영역 클래스 제거
+                _this.state.calendar.selected.forEach(el => {
+                    el.classList.remove('toastui-calendar-grid-selection');
+                });
+
+                // 현재 선택 영역을 lastSelectedElements로 저장
+                _this.state.calendar.selected = event.gridSelectionElements.slice();
+
+                // 교육 일정 조회
+                _this.fngetScheduleData(event.start);
+            });
+
+            // 캘린더 이전 월 버튼
+            document.getElementById('calendar-prev-btn').addEventListener('click', function () {
+                _this.fnClearCalendarSelection();
+                _this.state.calendar.el.prev();
+                _this.updateCalendarMonth();
+                _this.fngetScheduleData();
+            });
+
+            // 캘린더 다음 월 버튼
+            document.getElementById('calendar-next-btn').addEventListener('click', function () {
+                _this.fnClearCalendarSelection();
+                _this.state.calendar.el.next();
+                _this.updateCalendarMonth();
+                _this.fngetScheduleData();
+            });
+
+            document.getElementById('calendar-month').addEventListener('click', function () {
+                _this.fnClearCalendarSelection();
+                _this.fngetScheduleData();
+            });
+
+            // 초기 월 표시
+            _this.updateCalendarMonth();
+
+            // 초기 로딩 시 현재 월의 모든 일정 표시
+            _this.fngetScheduleData();
+
+            // 캘린더 날짜 버튼 키보드 이벤트
+            document.getElementById('calendar').addEventListener('keydown', function(e) {
+                if (e.target.matches('.toastui-calendar-weekday-grid-date')) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        const dateStr = e.target.dataset.date;
+                        const date = new Date(dateStr);
+
+                        // 기존 클릭과 동일하게 처리
+                        _this.fngetScheduleData(date);
+                    }
+                    // Tab 키를 누르면 해당 날짜의 리스트로 이동
+                    else if (e.key === 'Tab' && !e.shiftKey) {
+                        const dateStr = e.target.dataset.date;
+                        const date = new Date(dateStr);
+
+                        // 해당 날짜의 일정이 있는지 확인
+                        const hasSchedule = _this.fnHasScheduleOnDate(dateStr);
+
+                        if (hasSchedule) {
+                            e.preventDefault();
+                            // 해당 날짜의 일정 데이터 로드
+                            _this.fngetScheduleData(date);
+                            // 약간의 지연 후 첫 번째 리스트 항목으로 포커스
+                            setTimeout(function() {
+                                _this.fnFocusFirstScheduleItem();
+                            }, 50);
+                        }
+                        // 일정이 없으면 기본 Tab 동작으로 다음 날짜로 이동
+                    }
+                }
+            });
+
+            // 캘린더 날짜 버튼 클릭 이벤트
+            document.getElementById('calendar').addEventListener('click', function(e) {
+                if (e.target.matches('.toastui-calendar-weekday-grid-date')) {
+                    const dateStr = e.target.dataset.date;
+                    const date = new Date(dateStr);
+                    _this.fngetScheduleData(date);
+                }
+            });
+        },
+
+        /**
+         * 캘린더 초기화
+         */
+        initTuiCalendar: function () {
+            const _this = this;
+
+            _this.state.calendar.el = new tui.Calendar('#calendar', {
+                defaultView: 'month',
+                useDetailPopup: false,
+                useFormPopup: false,
+                theme: {
+                    week: {
+                        today: {
+                            color: 'blue',
+                        },
+                    }
+                },
+                timezones: {
+                    timezoneOffset: 540,
+                    tooltip: 'Seoul'
+                },
+                month: {
+                    startDayOfWeek: 0,
+                    isAlways6Weeks: false,
+                    visibleWeeksCount: 0
+                },
+                template: {
+                    monthGridHeader: function (model) {
+                        const date = parseInt(model.date.split('-')[2], 10);
+                        const hasEvent = _this.checkEventOnDate(model.date);
+
+                        const todayStr = new Date().toISOString().slice(0, 10); // yyyy-MM-dd
+                        // 오늘이면 클래스 추가
+                        let todayClass = (model.date === todayStr) ? ' toastui-calendar-weekday-grid-date-decorator' : '';
+                        // 다른 달이면 클래스 추가
+                        let otherMonthClass = model.isOtherMonth ? ' other-month' : '';
+
+                        // aria-label로 날짜 정보 제공
+                        const ariaLabel = `${model.date} ${hasEvent ? '일정 있음' : ''}`;
+
+                        let html = `<button type="button" class="toastui-calendar-weekday-grid-date toastui-calendar-template-monthGridHeader${todayClass}${otherMonthClass}" data-date="${model.date}" aria-label="${ariaLabel}" tabindex="0">${date}</button>`;
+                        if (hasEvent) {
+                            html += '<span class="event-dot" aria-hidden="true" style="display: block; width: 6px; height: 6px; background-color: #515ce6; border-radius: 50%; margin: 2px auto 0;"></span>';
+                        }
+                        return html;
+                    }
+                }
+            });
+
+            // 요일을 한글로 설정
+            _this.state.calendar.el.setOptions({
+                month: {
+                    dayNames: ['일', '월', '화', '수', '목', '금', '토']
+                }
+            });
+
+            _this.state.calendar.el.setTheme({
+                common: {
+                    gridSelection: {
+                        backgroundColor: 'rgba(81, 230, 92, 0.05)',
+                        border: '1px solid #515ce6',
+                    },
+                },
+            });
+        },
+
+        /**
+         * 슬라이드 초기화 - 공통
+         */
+        initVisualSlider: function($slickElement, $pagingInfo, $pauseBtn, extraOptions) {
+            let autoplaySpeed = 4000;
+
+            $slickElement.on('init', function (event, slick) {
+                $pagingInfo.empty();
+
+                let $barsWrap = $('<div>', { class: 'pagingBars' });
+
+                for (let i = 0; i < slick.slideCount; i++) {
+                    let $item = $('<div>', { class: 'pagingItem', 'data-index': i });
+                    let $bar = $('<div>', { class: 'progressBar' }).append(
+                        $('<span>', { class: 'progressFill' })
+                    );
+                    $item.append($bar);
+                    $barsWrap.append($item);
+                }
+
+                let $counter = $('<span>', {
+                    class: 'slideNum',
+                    text: '1 / ' + slick.slideCount
+                });
+
+                $pagingInfo.append($barsWrap).append($counter);
+            });
+
+            function animateProgress(index) {
+                $pagingInfo.find('.progressFill').stop(true, true).css('width', '0');
+                $pagingInfo.find('.pagingItem').removeClass('active');
+
+                let $targetItem = $pagingInfo.find('.pagingItem[data-index="' + index + '"]');
+                $targetItem.addClass('active');
+                $targetItem.find('.progressFill').animate({ width: '100%' }, autoplaySpeed, 'linear');
+            }
+
+            function updateSlideNum(currentIndex, slick) {
+                $pagingInfo.find('.slideNum').text((currentIndex + 1) + ' / ' + slick.slideCount);
+            }
+
+            $slickElement.on('init reInit afterChange', function (event, slick, currentSlide) {
+                let i = typeof currentSlide === 'undefined' ? 0 : currentSlide;
+                animateProgress(i);
+                updateSlideNum(i, slick);
+            });
+
+            // 기본 slick 옵션
+            let defaultOptions = {
+                accessibility: false,
+                speed: 500,
+                autoplay: true,
+                infinite: false,
+                slidesToShow: 1,
+                slidesToScroll: 1,
+                autoplaySpeed: autoplaySpeed
+            };
+
+            // 기본 옵션 + 추가 옵션 병합
+            let finalOptions = $.extend({}, defaultOptions, extraOptions);
+
+            $slickElement.slick(finalOptions);
+
+            // 재생/일시정지
+            $pauseBtn.on('click', function(){
+                let isPaused = $(this).hasClass("Pause");
+                if (isPaused) {
+                    $slickElement.slick('slickPause');
+                    $(this).removeClass("Pause").addClass("play").text("시작");
+                    $pagingInfo.find('.progressFill').stop();
+                } else {
+                    $slickElement.slick('slickPlay');
+                    $(this).removeClass("play").addClass("Pause").text("일시정지");
+                    let currentSlide = $slickElement.slick('slickCurrentSlide');
+                    animateProgress(currentSlide);
+                }
+            });
+        },
+
+        /**
+         * 슬라이드 초기화 - 메인
+         */
+        initMainSlider: function() {
+            this.initVisualSlider(
+                    $('.main_visual'),
+                    $('.pagingInfo'),
+                    $('.Pause'),
+                    {}
+            );
+        },
+
+        /**
+         * 슬라이드 초기화 - 카드뉴스
+         */
+        initCardNewsSlider: function() {
+            // 기존 slick 파괴 (있다면)
+            if ($('.popup_zone').hasClass('slick-initialized')) {
+                $('.popup_zone').slick('unslick');
+            }
+
+            this.initVisualSlider(
+                    $('.popup_zone'),
+                    $('.pzonePagingInfo'),
+                    $('.pzonePause'),
+                    {
+                        responsive: [
+                            {
+                                breakpoint: 870,
+                                settings: {
+                                    slidesToShow: 2
+                                }
+                            },
+                            {
+                                breakpoint: 640,
+                                settings: {
+                                    slidesToShow: 1
+                                }
+                            }
+                        ]
+                    }
+            );
+        },
+
+        /**
+         * 데이터 조회 - 오프라인 교육과정
+         */
+        fngetCourseData: async function () {
+            try {
+                const response = await API.get('/api/common/main/course/course-list', {}, {showLoading: false});
+
+                // 페이지 데이터에 저장
+                this.state.all.course = response;
+                this.renderCourseTable();
+                // 캘린더 다시 렌더링하여 점 표시
+                if (this.state.calendar.el) {
+                    this.state.calendar.el.render();
+                }
+            } catch (error) {
+                console.error('목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 오프라인 교육과정
+         */
+        renderCourseTable: function () {
+            const container = document.getElementById("course_list_container");
+            container.innerHTML = '';
+
+            if (!this.state.all.course || this.state.all.course.length === 0) {
+                container.innerHTML = '<p class="empty">조회된 결과가 없습니다.</p>';
+                return;
+            }
+
+            const list = [...this.state.all.course.slice(0, 2)];
+
+            list.forEach(function (item) {
+                const courseLink = contextPath + '/page/edu201-1?crclmOid=' + item.crclmOid
+
+                const rowHtml = `
+                    <div class="box_wrap_big_inner">
+                        <strong class="${item.progressStatus === '교육종료' ? 'bg_gray02' : 'bg_blue03'}"">${item.progressStatus}</strong>
+                        <a href="${courseLink}">
+                            <em>${item.eduMthdNm}</em>
+                            <p>${item.crclmNm}</p>
+                            <span>${common.formatDate(item.ednstBgngDt)}~${common.formatDate(item.ednstEndDt)}</span>
+                        </a>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        },
+
+        /**
+         * 데이터 조회 - 나의 수강현황
+         */
+        fngetUserCourseData: async function () {
+            try {
+                const response = await API.get('/api/user/main/course/user-list', {}, {showLoading: false});
+
+                // 페이지 데이터에 저장
+                this.state.all.user = response;
+                this.renderUserCourseTable();
+            } catch (error) {
+                console.error('목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 나의 수강현황
+         */
+        renderUserCourseTable: function () {
+            const container = document.getElementById("user_list_container");
+            container.innerHTML = '';
+
+            if (!this.state.all.user || this.state.all.user.length === 0) {
+                container.innerHTML = '<p class="empty"><img src="/portal/images/main_login.png" alt="">조회된 결과가 없습니다.</p>';
+                return;
+            }
+
+            const list = this.state.all.user;
+
+            list.forEach(function (item) {
+                const userLink = contextPath + '/page/edu401-1?crclmOid=' + item.crclmOid
+
+                const rowHtml = `
+                    <div class="box_wrap_big_inner">
+                        <strong class="${item.completionYn === 'Y' ? 'bg_gray02' : 'bg_aqua02'}">${item.completionYn === 'Y' ? '교육중' : '교육종료'}</strong>
+                        <a href="${userLink}">
+                            <em>${item.eduMthdNm}</em>
+                            <p>${item.crclmNm}</p>
+                            <span>${common.formatDate(item.applyDt)}</span>
+                        </a>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        },
+
+        /**
+         * 데이터 조회 - 공지사항
+         */
+        fngetNoticeBoardData: async function () {
+            try {
+                const response = await API.get('/api/common/main/board/notice-list', {}, {showLoading: false});
+
+                // 페이지 데이터에 저장
+                this.state.all.notice = response;
+                this.renderNoticeBoardTable();
+            } catch (error) {
+                console.error('목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 공지사항
+         */
+        renderNoticeBoardTable: function () {
+            const _this = this;
+
+            const container = document.getElementById("notice_list_container");
+            container.innerHTML = '';
+
+            if (!this.state.all.notice || this.state.all.notice.length === 0) {
+                container.innerHTML = '<p class="empty">조회된 결과가 없습니다.</p>';
+                return;
+            }
+
+            const list = this.state.all.notice;
+
+            // 첫 번째 게시글
+            let featuredNoticeHtml = '';
+            if (list.length > 0) {
+                const firstItem = list[0];
+                const firstLink = contextPath + 'board/notice/post?ntcOid=' + firstItem.ntcOid
+
+                // attachments 배열에서 이미지 파일 찾기
+                let thumbnailUrl = '/portal/images/notice_img.png';
+                let altText = firstItem.firstFileAltText || firstItem.ntcNm;
+
+                if (firstItem.attachments && firstItem.attachments.length > 0) {
+                    const imageFile = firstItem.attachments.find(file =>
+                        common.isImageFile(file.strgFileNm)
+                    );
+                    if (imageFile) {
+                        const thumbnailFileName = common.changeToThumbnailPath(imageFile.strgFileNm) || contextPath + '/portal/images/notice_img.png'; // 기본 이미지;
+                        thumbnailUrl = _this.state.filePath + imageFile.strgFilePath + '/' + thumbnailFileName;
+                    }
+                }
+
+                featuredNoticeHtml = `
+                    <div class="headline_wrap">
+                        <a href="${firstLink}">
+                            <span><img src="${thumbnailUrl}" alt="${altText}"></span>
+                            <div class="headline_text">
+	                            <strong>${firstItem.ntcNm}</strong>
+	                            <p class="post-content">${common.stripHtmlTags(firstItem.ntcCn)}</p>
+	                        </div>
+                        </a>
+                    </div>
+                `;
+            }
+
+            // 나머지 게시글
+            let noticeListHtml = '<div class="notice_list">';
+            noticeListHtml += '<ul>';
+            for (let i = 1; i < list.length; i++) {
+                const item = list[i];
+                const noticeLink = contextPath + 'board/notice/post?ntcOid=' + list[i].ntcOid;
+                noticeListHtml += `
+                        <li>
+                            <em>${common.formatDate(item.regDt)}</em>
+                            <a href="${noticeLink}">${item.ntcNm}</a>
+                        </li>
+                    `;
+            }
+            noticeListHtml += '</ul>';
+            noticeListHtml += '</div>';
+
+            container.innerHTML = featuredNoticeHtml + noticeListHtml;
+        },
+
+        /**
+         * 데이터 조회 - 교육일정안내
+         */
+        fngetScheduleData: function (selectedDate) {
+            const _this = this;
+            try {
+                // course 데이터가 없으면 종료
+                if (!_this.state.all.course || _this.state.all.course.length === 0) {
+                    _this.state.all.schedule = [];
+                    _this.renderScheduleList();
+                    return;
+                }
+
+                // 선택된 날짜 저장 (없으면 초기화)
+                _this.state.calendar.currentDate = selectedDate || null;
+
+                // 선택된 날짜가 있으면 해당 날짜에 해당하는 과정만 필터링
+                if (selectedDate) {
+                    const selectedDateStr = common.formatDate(selectedDate);
+
+                    _this.state.all.schedule = _this.state.all.course.filter(function (course) {
+                        // ednstBgngDt와 ednstEndDt 사이에 있는지 확인
+                        if (course.ednstBgngDt && course.ednstEndDt) {
+                            const startDate = common.formatDate(course.ednstBgngDt);
+                            const endDate = common.formatDate(course.ednstEndDt);
+
+                            return selectedDateStr >= startDate && selectedDateStr <= endDate;
+                        }
+                        return false;
+                    });
+                } else {
+                    // 날짜 선택이 없으면 현재 캘린더에 표시된 월의 과정만 필터링
+                    const calendarDate = _this.state.calendar.el.getDate();
+                    const currentYear = calendarDate.getFullYear();
+                    const currentMonth = calendarDate.getMonth();
+
+                    _this.state.all.schedule = _this.state.all.course.filter(function (course) {
+                        if (course.ednstBgngDt && course.ednstEndDt) {
+                            const startDate = new Date(course.ednstBgngDt);
+                            const endDate = new Date(course.ednstEndDt);
+
+                            // 현재 월의 시작일과 종료일
+                            const monthStart = new Date(currentYear, currentMonth, 1);
+                            const monthEnd = new Date(currentYear, currentMonth + 1, 0);
+
+                            // 일정이 현재 월과 겹치는지 확인
+                            return startDate <= monthEnd && endDate >= monthStart;
+                        }
+                        return false;
+                    }).sort(function (a, b) {
+                        return new Date(a.ednstBgngDt) - new Date(b.ednstBgngDt);
+                    });
+                }
+
+                this.renderScheduleList();
+            } catch (error) {
+                console.error('일정 조회 실패:', error);
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 교육일정안내
+         */
+        renderScheduleList: function () {
+            const _this = this;
+            const container = document.getElementById("schedule_list_container");
+            container.innerHTML = '';
+
+            if (!this.state.all.schedule || this.state.all.schedule.length === 0) {
+                container.innerHTML = '<p class="empty">조회된 일정이 없습니다.</p>';
+                return;
+            }
+
+            const list = this.state.all.schedule;
+
+            list.forEach(function (item, index) {
+                const scheduleLink = contextPath + 'page/edu201-1?crclmOid=' + item.crclmOid
+                const rowHtml = `
+                        <li>
+                            <a href="${scheduleLink}" tabindex="0" data-schedule-index="${index}">
+                                <em>${main.state.calendar.currentDate ?
+                                    main.state.calendar.currentDate.getDate().toString().padStart(2, '0') :
+                                    new Date(item.ednstBgngDt).getDate().toString().padStart(2, '0')}</em>
+                                <strong>${item.crclmNm || ''}</strong>
+                            </a>
+                        </li>
+                    `;
+                container.insertAdjacentHTML('beforeend', rowHtml);
+            });
+
+            // 리스트 항목들에 키보드 이벤트 추가
+            const scheduleLinks = container.querySelectorAll('a[data-schedule-index]');
+            scheduleLinks.forEach(function(link, index) {
+                link.addEventListener('keydown', function(e) {
+                    // 마지막 항목에서 Tab 키를 누르면 다음 일정이 있는 날짜로 이동 (현재 월 내에서만)
+                    if (e.key === 'Tab' && !e.shiftKey && index === scheduleLinks.length - 1) {
+                        // 현재 월에 다음 일정이 있는 날짜가 있는지 확인
+                        if (_this.fnHasNextScheduleInCurrentMonth()) {
+                            e.preventDefault();
+                            _this.fnFocusNextDateInCurrentMonth();
+                        }
+                        // 없으면 기본 Tab 동작 (다음 요소로 이동)
+                    }
+                    // 첫 번째 항목에서 Shift+Tab을 누르면 현재 날짜 버튼으로 이동
+                    else if (e.key === 'Tab' && e.shiftKey && index === 0) {
+                        e.preventDefault();
+                        _this.fnFocusCurrentDateButton();
+                    }
+                });
+            });
+        },
+
+        /**
+         * 데이터 조회 - 카드뉴스
+         */
+        fngetCardNewsData: async function () {
+            try {
+                const response = await API.get('/api/common/main/board/cardnews-list', {}, {showLoading: false});
+
+                // 페이지 데이터에 저장
+                this.state.all.card = response;
+                this.renderCardNewsTable();
+            } catch (error) {
+                console.error('카드뉴스 목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('카드뉴스 목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 카드뉴스
+         */
+        renderCardNewsTable: function () {
+            const _this = this;
+            const container = document.getElementById("cn_list_container");
+            container.innerHTML = '';
+
+            if (!this.state.all.card || this.state.all.card.length === 0) {
+                container.innerHTML = '<p class="empty">조회된 결과가 없습니다.</p>';
+                return;
+            }
+
+            const list = this.state.all.card;
+
+            list.forEach(function (item) {
+                const cnLink = contextPath + 'board/cardnews/post?cardNewsOid=' + item.cardNewsOid;
+                const thumbnailUrl = item.thmbPath
+                        ? _this.state.filePath + common.changeToThumbnailPath(item.thmbPath)
+                        : contextPath + '/portal/images/card_img.png';
+                const altText = item.thumbnailImgSbstTxtCn || item.cardNewsNm || '카드뉴스';
+                const rowHtml = `
+                    <div class="pzone_wrap">
+                        <a href="${cnLink}">
+                            <img src="${thumbnailUrl}" alt="${altText}">
+                        </a>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', rowHtml);
+            });
+
+            // 데이터 렌더링 후 슬라이드 초기화
+            _this.initCardNewsSlider();
+        },
+
+        /**
+         * 데이터 조회 - 동영상
+         */
+        fngetVideoData: async function () {
+            try {
+                const response = await API.get('/api/common/main/board/video-list', {}, {showLoading: false});
+
+                // 페이지 데이터에 저장
+                this.state.all.video = response;
+                this.renderVideoTable();
+            } catch (error) {
+                console.error('동영상 목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('동영상 목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 동영상
+         */
+        renderVideoTable: function () {
+            const _this = this;
+
+            const container = document.getElementById("video_list_container");
+            container.innerHTML = '';
+
+            if (!this.state.all.video || this.state.all.video.length === 0) {
+                container.innerHTML = '<p class="empty">조회된 결과가 없습니다.</p>';
+                return;
+            }
+
+            const list = this.state.all.video;
+
+            // 동영상은 유튜브 자체 썸네일을 사용하여 불러옴
+            list.forEach(function (item) {
+                const videoUrl = item.vdoUrl ? item.vdoUrl : 'javascript:;'
+                const thumbnailUrl = item.thmbPath
+                    ? item.thmbPath
+                    : contextPath + '/portal/images/vod_03.png';
+                const altText = item.vdoExpln || '동영상';
+                const rowHtml = `
+                    <a href="${videoUrl}" target="_blank" title="새창열림">
+                        <span><img src="${thumbnailUrl}" alt="${altText}"></span>
+                        <strong>${item.vdoTtl || ''}</strong>
+                    </a>
+                `;
+                container.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        },
+
+        /**
+         * 데이터 조회 - 자료실
+         */
+        fngetEduData: async function () {
+            try {
+                // 페이지 데이터에 저장
+                this.state.all.edu = await API.get('/api/common/main/board/edu-list', {}, {showLoading: false});
+                this.renderEduTable();
+            } catch (error) {
+                console.error('자료실 목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('자료실 목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 테이블 렌더링 - 자료실
+         */
+        renderEduTable: function () {
+            const container = document.getElementById("edu_list_container");
+            container.classList.remove('skeleton-archive-list');
+            container.innerHTML = '';
+
+            if (!this.state.all.edu || this.state.all.edu.length === 0) {
+                container.innerHTML = '<p class="empty">조회된 결과가 없습니다.</p>';
+                return;
+            }
+
+            const list = this.state.all.edu;
+
+            list.forEach(function (item) {
+                const eduLink = contextPath + 'board/edudata/post?eduDataOid=' + item.eduDataOid;
+                const rowHtml = `
+                    <li>
+                        <a href="${eduLink}">${item.eduDataNm}</a>
+                        <span>${common.formatDate(item.regDt)}</span>
+                    </li>
+                `;
+                container.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        },
+
+        /**
+         * 캘린더 - 월 표시 업데이트
+         */
+        updateCalendarMonth: function () {
+            if (!this.state.calendar.el) {
+                return;
+            }
+
+            const date = this.state.calendar.el.getDate();
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+
+            document.getElementById('calendar-month').textContent = year + '.' + String(month).padStart(2, '0');
+
+            const container = document.getElementById("schedule_list_container"); // 리스트 초기화
+            container.innerHTML = '';
+        },
+
+        /**
+         * 특정 날짜에 교육 일정이 있는지 확인
+         */
+        checkEventOnDate: function (dateStr) {
+            if (!this.state.all.course || this.state.all.course.length === 0) {
+                return false;
+            }
+
+            const list = this.state.all.course;
+            return list.some(function (item) {
+                if (item.ednstBgngDt && item.ednstEndDt) {
+                    const startDate = item.ednstBgngDt.split(' ')[0];
+                    const endDate = item.ednstEndDt.split(' ')[0];
+                    return dateStr >= startDate && dateStr <= endDate;
+                }
+                return false;
+            });
+        },
+
+        /**
+         * 비 로그인 상태 UI
+         */
+        showLoginForm: function() {
+            document.getElementById('login_container').style.display = 'block';
+            document.getElementById('user_list_container').style.display = 'none';
+        },
+
+        /**
+         * 로그인 상태 UI
+         */
+        showLoggedInUI: function() {
+            document.getElementById('login_container').style.display = 'none';
+            document.getElementById('user_list_container').style.display = 'flex';
+        },
+
+        /**
+         * 팝업 데이터 조회
+         */
+        fnGetPopupData: async function () {
+            try {
+                const response = await API.get('/api/common/portal/popup/list', {}, {showLoading: false});
+
+                // 페이지 데이터에 저장
+                this.state.all.popup = response;
+                this.renderPopup();
+            } catch (error) {
+                console.error('팝업 목록 조회 실패:', error);
+                // uiCommon.fnShowAlertModal('팝업 목록 조회에 실패했습니다.');
+            }
+        },
+
+        /**
+         * 팝업 렌더링
+         */
+        renderPopup: function () {
+            const _this = this;
+
+            if (!this.state.all.popup || this.state.all.popup.length === 0) {
+                return;
+            }
+
+            const popupList = this.state.all.popup;
+
+            popupList.forEach(function (popup) {
+                // 오늘 하루 보지 않기 체크 확인
+                const cookieName = 'hidePopup_' + popup.popupOid;
+                if (_this.getCookie(cookieName) === 'true') {
+                    return; // 쿠키가 있으면 팝업 표시 안함
+                }
+
+                // 반응형 크기 계산
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+
+                // 모바일 기준: 768px 이하
+                const isMobile = viewportWidth <= 768;
+
+                // 팝업 크기 계산 (viewport 대비 최대 크기 제한)
+                let popupWidth = popup.sizeW || 400;
+                let popupHeight = popup.sizeH || 500;
+
+                if (isMobile) {
+                    // 모바일: viewport의 90% 크기로 제한
+                    popupWidth = Math.min(popupWidth, viewportWidth * 0.9);
+                    popupHeight = Math.min(popupHeight, viewportHeight * 0.8);
+                } else {
+                    // 데스크탑: viewport의 80% 크기로 제한
+                    popupWidth = Math.min(popupWidth, viewportWidth * 0.8);
+                    popupHeight = Math.min(popupHeight, viewportHeight * 0.85);
+                }
+
+                // 위치 계산 (화면 밖으로 나가지 않도록)
+                let positionX = popup.pstnX || 50;
+                let positionY = popup.pstnY || 50;
+
+                // 팝업이 화면 밖으로 나가는 경우 조정
+                if (positionX + popupWidth > viewportWidth) {
+                    positionX = Math.max(10, viewportWidth - popupWidth - 10);
+                }
+                if (positionY + popupHeight > viewportHeight) {
+                    positionY = Math.max(10, viewportHeight - popupHeight - 10);
+                }
+
+                // 모바일에서는 중앙 정렬
+                if (isMobile) {
+                    positionX = (viewportWidth - popupWidth) / 2;
+                    positionY = (viewportHeight - popupHeight) / 2;
+                }
+
+                // 팝업 div 생성
+                const popupDiv = document.createElement('div');
+                popupDiv.className = 'popup-layer';
+                popupDiv.id = 'popup_' + popup.popupOid;
+                popupDiv.style.cssText = `
+                    position: fixed;
+                    left: ${positionX}px;
+                    top: ${positionY}px;
+                    width: ${popupWidth}px;
+                    height: ${popupHeight}px;
+                    max-width: 100%;
+                    max-height: 100%;
+                    background: #fff;
+                    border: 1px solid #ccc;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                    z-index: 9999;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                `;
+
+                // 헤더 영역
+                const headerHtml = `
+                    <div class="popup-header" style="padding: 10px; background: #f9f9f9; border-bottom: 1px solid #ddd; cursor: move;">
+                        <span style="font-weight: bold;">${popup.popupTtl || ''}</span>
+                    </div>
+                `;
+
+                // 팝업 내용
+                let contentHtml = '';
+                contentHtml += `<a href="${popup.popupUrlAddr ? popup.popupUrlAddr : 'javascript:;'}" ${popup.popupUrlAddr ? 'target="_blank"' : ''} style="display: block; flex: 1; overflow: hidden;">`
+                if (popup.popupType === 'I') {
+                    // 이미지 타입 (반응형)
+                    if (popup.attachments && popup.attachments.length > 0) {
+                        popup.attachments.forEach(function (file) {
+                            const imageSrc = main.state.filePath + file.filePath + '/' + file.fileName || '';
+                            contentHtml += `<img src="${imageSrc}" alt="${popup.popupTtl}" style="width: 100%; height: 100%; object-fit: contain; display: block;">`;
+                        });
+                    }
+                } else if (popup.popupType === 'H') {
+                    // HTML 타입 (반응형)
+                    contentHtml += `<div style="height: 100%; overflow-y: auto; box-sizing: border-box;" class="has_editor">
+                        ${popup.popupCn || ''}
+                    </div>`;
+                }
+                contentHtml += '</a>'
+
+                // 하단 컨트롤 영역
+                const controlHtml = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f5f5f5; border-top: 1px solid #ddd;">
+                        <label style="font-size: 12px; cursor: pointer;">
+                            <input type="checkbox" class="popup-close-today" data-popup-oid="${popup.popupOid}" style="margin-right: 5px;">
+                            오늘 하루 보지 않기
+                        </label>
+                        <button class="popup-close-btn" data-popup-oid="${popup.popupOid}" style="padding: 5px 15px; background: #333; color: #fff; border: none; cursor: pointer; border-radius: 3px;">
+                            닫기
+                        </button>
+                    </div>
+                `;
+
+                popupDiv.innerHTML = headerHtml + contentHtml + controlHtml;
+                document.body.appendChild(popupDiv);
+
+                // 팝업 스택에 추가
+                popupDiv.dataset.popupOid = popup.popupOid;
+                _this.state.popupStack.push(popup.popupOid);
+
+                // jQuery draggable 적용 - header 영역만 드래그 가능 (모바일 제외)
+                if (!isMobile) {
+                    $(popupDiv).draggable({
+                        containment: 'window',
+                        scroll: false,
+                        handle: '.popup-header'
+                    });
+                }
+
+                // 닫기 버튼 이벤트
+                const closeBtn = popupDiv.querySelector('.popup-close-btn');
+                closeBtn.addEventListener('click', function () {
+                    const checkbox = popupDiv.querySelector('.popup-close-today');
+                    const popupOid = this.getAttribute('data-popup-oid');
+
+                    if (checkbox.checked) {
+                        // 오늘 하루 보지 않기 체크 시 쿠키 설정 (자정까지)
+                        _this.setCookieUntilMidnight('hidePopup_' + popupOid, 'true');
+                    }
+
+                    popupDiv.remove();
+
+                    // 팝업 스택에서 제거
+                    const index = _this.state.popupStack.indexOf(parseInt(popupOid));
+                    if (index > -1) {
+                        _this.state.popupStack.splice(index, 1);
+                    }
+
+                    // 다음 포커스 위치 결정
+                    if (_this.state.popupStack.length > 0) {
+                        // 아직 팝업이 남아있으면 다음 팝업으로 포커스
+                        _this.fnFocusTopPopup();
+                    } else {
+                        // 모든 팝업이 닫혔으면 메인 페이지로 포커스
+                        _this.fnFocusMainPage();
+                    }
+                });
+
+                // 팝업 데이터를 저장 (리사이즈 시 사용)
+                popupDiv.dataset.originalWidth = popup.width || 400;
+                popupDiv.dataset.originalHeight = popup.height || 500;
+                popupDiv.dataset.originalX = popup.pstnX || 50;
+                popupDiv.dataset.originalY = popup.pstnY || 50;
+            });
+
+            // 화면 크기 변경 시 팝업 재조정
+            if (!_this._resizeHandlerAttached) {
+                _this._resizeHandlerAttached = true;
+                let resizeTimer;
+                window.addEventListener('resize', function() {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function() {
+                        _this.adjustPopupOnResize();
+                    }, 200);
+                });
+            }
+
+            // 모든 팝업 렌더링 완료 후 가장 위 팝업으로 포커스
+            if (_this.state.popupStack.length > 0) {
+                setTimeout(function() {
+                    _this.fnFocusTopPopup();
+                }, 100);
+            }
+        },
+
+        /**
+         * 화면 크기 변경 시 팝업 재조정
+         */
+        adjustPopupOnResize: function() {
+            const popups = document.querySelectorAll('.popup-layer');
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const isMobile = viewportWidth <= 768;
+
+            popups.forEach(function(popupDiv) {
+                const originalWidth = parseInt(popupDiv.dataset.originalWidth);
+                const originalHeight = parseInt(popupDiv.dataset.originalHeight);
+                const originalX = parseInt(popupDiv.dataset.originalX);
+                const originalY = parseInt(popupDiv.dataset.originalY);
+
+                // 새로운 크기 계산
+                let newWidth = originalWidth;
+                let newHeight = originalHeight;
+
+                if (isMobile) {
+                    newWidth = Math.min(originalWidth, viewportWidth * 0.9);
+                    newHeight = Math.min(originalHeight, viewportHeight * 0.8);
+                } else {
+                    newWidth = Math.min(originalWidth, viewportWidth * 0.8);
+                    newHeight = Math.min(originalHeight, viewportHeight * 0.85);
+                }
+
+                // 새로운 위치 계산
+                let newX = originalX;
+                let newY = originalY;
+
+                if (newX + newWidth > viewportWidth) {
+                    newX = Math.max(10, viewportWidth - newWidth - 10);
+                }
+                if (newY + newHeight > viewportHeight) {
+                    newY = Math.max(10, viewportHeight - newHeight - 10);
+                }
+
+                // 모바일에서는 중앙 정렬
+                if (isMobile) {
+                    newX = (viewportWidth - newWidth) / 2;
+                    newY = (viewportHeight - newHeight) / 2;
+                }
+
+                // 스타일 적용
+                popupDiv.style.left = newX + 'px';
+                popupDiv.style.top = newY + 'px';
+                popupDiv.style.width = newWidth + 'px';
+                popupDiv.style.height = newHeight + 'px';
+            });
+        },
+
+        /**
+         * 팝업 쿠키 설정 (자정까지)
+         */
+        setCookieUntilMidnight: function (name, value) {
+            const now = new Date();
+            const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+            const expires = midnight.toUTCString();
+            document.cookie = name + '=' + value + '; expires=' + expires + '; path=/';
+        },
+
+        /**
+         * 팝업 쿠키 가져오기
+         */
+        getCookie: function (name) {
+            const value = '; ' + document.cookie;
+            const parts = value.split('; ' + name + '=');
+            if (parts.length === 2) {
+                return parts.pop().split(';').shift();
+            }
+            return null;
+        },
+
+        /**
+         * 가장 위에 있는 팝업으로 포커스
+         */
+        fnFocusTopPopup: function() {
+            if (this.state.popupStack.length === 0) return;
+
+            // 스택의 마지막 = 가장 위에 있는 팝업
+            const topPopupNo = this.state.popupStack[this.state.popupStack.length - 1];
+            const popupElement = document.getElementById('popup_' + topPopupNo);
+
+            if (popupElement) {
+                // 팝업 내부의 첫 번째 포커스 가능한 요소 찾기
+                const focusableSelectors =
+                        'button:not([disabled]), ' +
+                        'a[href], ' +
+                        'input:not([disabled]), ' +
+                        'select:not([disabled]), ' +
+                        'textarea:not([disabled]), ' +
+                        '[tabindex]:not([tabindex="-1"])';
+
+                const focusable = popupElement.querySelector(focusableSelectors);
+                if (focusable) {
+                    try {
+                        focusable.focus({ focusVisible: true });
+                    } catch (e) {
+                        focusable.focus();
+                    }
+                }
+            }
+        },
+
+        /**
+         * 캘린더 선택 상태 초기화
+         */
+        fnClearCalendarSelection: function () {
+            const _this = this;
+            _this.state.calendar.selected.forEach(function (el) {
+                el.classList.remove('toastui-calendar-grid-selection');
+            });
+            _this.state.calendar.selected = [];
+            if (_this.state.calendar.el) {
+                _this.state.calendar.el.clearGridSelections();
+            }
+        },
+
+        /**
+         * 특정 날짜에 일정이 있는지 확인
+         */
+        fnHasScheduleOnDate: function(dateStr) {
+            if (!this.state.all.course || this.state.all.course.length === 0) {
+                return false;
+            }
+
+            const selectedDateStr = common.formatDate(new Date(dateStr));
+            return this.state.all.course.some(function(course) {
+                if (course.ednstBgngDt && course.ednstEndDt) {
+                    const startDate = common.formatDate(course.ednstBgngDt);
+                    const endDate = common.formatDate(course.ednstEndDt);
+                    return selectedDateStr >= startDate && selectedDateStr <= endDate;
+                }
+                return false;
+            });
+        },
+
+        /**
+         * 첫 번째 일정 리스트 항목으로 포커스
+         */
+        fnFocusFirstScheduleItem: function() {
+            const container = document.getElementById('schedule_list_container');
+            if (!container) return;
+
+            const firstLink = container.querySelector('a[data-schedule-index="0"]');
+            if (firstLink) {
+                firstLink.focus();
+            }
+        },
+
+        /**
+         * 현재 선택된 날짜 버튼으로 포커스
+         */
+        fnFocusCurrentDateButton: function() {
+            const calendar = document.getElementById('calendar');
+            if (!calendar) return;
+
+            // 현재 선택된 날짜 찾기 (grid-selection 클래스가 있는 요소)
+            const selectedCell = calendar.querySelector('.toastui-calendar-grid-selection');
+            if (selectedCell) {
+                const dateButton = selectedCell.querySelector('.toastui-calendar-weekday-grid-date');
+                if (dateButton) {
+                    dateButton.focus();
+                    return;
+                }
+            }
+
+            // 선택된 날짜가 없으면 첫 번째 날짜 버튼으로 포커스
+            const firstDateButton = calendar.querySelector('.toastui-calendar-weekday-grid-date');
+            if (firstDateButton) {
+                firstDateButton.focus();
+            }
+        },
+
+        /**
+         * 현재 월에 다음 일정이 있는지 확인
+         */
+        fnHasNextScheduleInCurrentMonth: function() {
+            const _this = this;
+            const calendar = document.getElementById('calendar');
+            if (!calendar) return false;
+
+            // 현재 선택된 날짜 가져오기
+            if (!_this.state.calendar.currentDate) return false;
+
+            const currentDateStr = _this.state.calendar.currentDate.toISOString().slice(0, 10);
+
+            // 모든 날짜 버튼 가져오기
+            const allDateButtons = Array.from(calendar.querySelectorAll('.toastui-calendar-weekday-grid-date'));
+
+            // 현재 날짜의 인덱스 찾기
+            const currentIndex = allDateButtons.findIndex(btn => btn.dataset.date === currentDateStr);
+
+            if (currentIndex === -1) return false;
+
+            // 다음 날짜부터 일정이 있는 날짜가 있는지 확인
+            for (let i = currentIndex + 1; i < allDateButtons.length; i++) {
+                const nextButton = allDateButtons[i];
+                const nextDateStr = nextButton.dataset.date;
+
+                if (_this.fnHasScheduleOnDate(nextDateStr)) {
+                    return true;
+                }
+            }
+
+            return false;
+        },
+
+        /**
+         * 현재 월 내에서 다음 날짜로 포커스 (다음 달로 넘어가지 않음)
+         */
+        fnFocusNextDateInCurrentMonth: function() {
+            const _this = this;
+            const calendar = document.getElementById('calendar');
+            if (!calendar) return;
+
+            // 현재 선택된 날짜 가져오기
+            if (!_this.state.calendar.currentDate) {
+                // console.log('현재 선택된 날짜가 없습니다.');
+                return;
+            }
+
+            const currentDateStr = _this.state.calendar.currentDate.toISOString().slice(0, 10);
+
+            // 모든 날짜 버튼 가져오기
+            const allDateButtons = Array.from(calendar.querySelectorAll('.toastui-calendar-weekday-grid-date'));
+
+            // 현재 날짜의 인덱스 찾기
+            const currentIndex = allDateButtons.findIndex(btn => btn.dataset.date === currentDateStr);
+
+            // console.log('현재 날짜:', currentDateStr, '인덱스:', currentIndex);
+
+            if (currentIndex === -1) {
+                // console.log('현재 날짜 버튼을 찾을 수 없습니다.');
+                return;
+            }
+
+            // 다음 날짜부터 일정이 있는 날짜 찾기 (현재 월 내에서만)
+            for (let i = currentIndex + 1; i < allDateButtons.length; i++) {
+                const nextButton = allDateButtons[i];
+                const nextDateStr = nextButton.dataset.date;
+
+                // 해당 날짜에 일정이 있는지 확인
+                if (_this.fnHasScheduleOnDate(nextDateStr)) {
+                    // console.log('다음 일정이 있는 날짜 찾음:', nextDateStr);
+                    // 해당 날짜로 포커스 이동
+                    nextButton.focus();
+                    // 해당 날짜 클릭하여 일정 로드
+                    nextButton.click();
+                    return;
+                }
+            }
+
+            // console.log('현재 월에 다음 일정이 없습니다.');
+        },
+
+        /**
+         * 다음 날짜 버튼으로 포커스 (다음 달로도 이동 - 사용 안 함)
+         */
+        fnFocusNextDate: function() {
+            const _this = this;
+            const calendar = document.getElementById('calendar');
+            if (!calendar) return;
+
+            // 현재 선택된 날짜 가져오기
+            if (!_this.state.calendar.currentDate) {
+                // console.log('현재 선택된 날짜가 없습니다.');
+                return;
+            }
+
+            const currentDateStr = _this.state.calendar.currentDate.toISOString().slice(0, 10);
+
+            // 모든 날짜 버튼 가져오기
+            const allDateButtons = Array.from(calendar.querySelectorAll('.toastui-calendar-weekday-grid-date'));
+
+            // 현재 날짜의 인덱스 찾기
+            const currentIndex = allDateButtons.findIndex(btn => btn.dataset.date === currentDateStr);
+
+
+            if (currentIndex === -1) {
+                // console.log('현재 날짜 버튼을 찾을 수 없습니다.');
+                return;
+            }
+
+            // 다음 날짜부터 일정이 있는 날짜 찾기
+            for (let i = currentIndex + 1; i < allDateButtons.length; i++) {
+                const nextButton = allDateButtons[i];
+                const nextDateStr = nextButton.dataset.date;
+
+                // 해당 날짜에 일정이 있는지 확인
+                if (_this.fnHasScheduleOnDate(nextDateStr)) {
+                    // 해당 날짜로 포커스 이동
+                    nextButton.focus();
+                    // 해당 날짜 클릭하여 일정 로드
+                    nextButton.click();
+                    return;
+                }
+            }
+
+            // 일정이 있는 다음 날짜가 없으면 다음 달로 이동
+            _this.state.calendar.el.next();
+            _this.updateCalendarMonth();
+
+            // 다음 달의 첫 번째 일정이 있는 날짜로 포커스
+            setTimeout(function() {
+                const newDateButtons = Array.from(calendar.querySelectorAll('.toastui-calendar-weekday-grid-date'));
+                for (let i = 0; i < newDateButtons.length; i++) {
+                    const btn = newDateButtons[i];
+                    const dateStr = btn.dataset.date;
+
+                    if (_this.fnHasScheduleOnDate(dateStr)) {
+                        btn.focus();
+                        btn.click();
+                        return;
+                    }
+                }
+
+                // 다음 달에도 일정이 없으면 첫 번째 날짜로 포커스
+                if (newDateButtons.length > 0) {
+                    newDateButtons[0].focus();
+                }
+            }, 100);
+        },
+
+        /**
+         * 메인 페이지의 첫 번째 요소로 포커스
+         */
+        fnFocusMainPage: function() {
+            // 메인 콘텐츠 영역의 첫 번째 포커스 가능한 요소
+            const mainContent = document.querySelector('#skipnav') || document.body;
+
+            const focusableSelectors =
+                    'button:not([disabled]), ' +
+                    'a[href], ' +
+                    'input:not([disabled]), ' +
+                    'select:not([disabled]), ' +
+                    'textarea:not([disabled]), ' +
+                    '[tabindex]:not([tabindex="-1"])';
+
+            const focusable = mainContent.querySelector(focusableSelectors);
+            if (focusable) {
+                try {
+                    focusable.focus({ focusVisible: true });
+                } catch (e) {
+                    focusable.focus();
+                }
+            }
+        }
+
+    };
+    document.addEventListener("DOMContentLoaded", function () {
+        main.init();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육안내 > 교육소개</title>
+    <meta name="" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">교육 소개</h3>
+    <p class="text_title">국가생명윤리정책원은 [생명윤리 및 안전에 관한 법률](이하, 생명윤리법) 관련 기관 종사자를 대상으로,<br class="br_none">
+        역할별 역량과 윤리적 책임성을 강화하여 제도의 적정한 운영과 윤리적 환경 조성에 기여할 수 있도록<br class="br_none">
+        다음과 같이 종사자별 맞춤형 교육을 제공하고 있습니다.</p>
+    <h3 class="sstit">교육 프로그램</h3>
+    <div class="lr_layout">
+        <ul>
+            <li>
+                <span><img th:src="@{/portal/images/icon_02.png}" alt="유전자검사기관 종사자 교육 상징적인 이미지"></span>
+                <p>
+                    <strong>유전자검사기관 종사자 교육</strong>
+                    생명윤리법 제49조의3에 따른 의무교육으로, 정책원 교육 이수 시 생명윤리법 시행규칙 제49조의6에 따른 정기 유전자검사교육으로 인정됩니다. 유전자검사기관 종사자의 생명윤리법, 관련 제도에 대한 이해도 향상 및 실무 역량 강화를 목적으로 교육을 제공합니다.
+                </p>
+            </li>
+            <li>
+                <span><img th:src="@{/portal/images/icon_01.png}" alt="배아생성의료기관 종사자 교육 상징적인 이미지"></span>
+                <p>
+                    <strong>배아생성의료기관 종사자 교육</strong>
+                    생명윤리법 제22조에 따른 보건복지부 지정 배아생성의료기관에 종사하는 인력을 대상으로 생명윤리법, 관련 제도 및 윤리적 원칙에 대한 이해도 향상 및 실무 역량 강화를 목적으로 교육을 제공합니다.
+                </p>
+            </li>
+            <li>
+                <span><img th:src="@{/portal/images/icon_03.png}" alt="인체유래물은행 종사자교육 상징적인 이미지"></span>
+                <p>
+                    <strong>인체유래물은행 종사자교육</strong>
+                    생명윤리법 제41조에 따라 보건복지부 장관으로부터 개설허가를 받은 인체유래물은행에 종사하는 인력을 대상으로 종사자의 법·제도 이해와 실무 역량 강화를 위한 목적으로 교육을 제공합니다.
+                </p>
+            </li>
+        </ul>
+    </div>
+    <h3 class="sstit">교육 신청 및 이수 절차</h3>
+    <div class="step_layout">
+        <ul class="step_inner">
+            <li>
+                <div class="step_box">
+                    <strong>교육 공지</strong>
+                    <ul>
+                        <li>국가생명윤리정책원 홈페이지 및 생명윤리 교육시스템을 통한 교육 공지</li>
+                        <li>1월: 연간교육 일정 공지</li>
+                        <li>교육 1달 전: 각 교육 일정 상세 안내</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <div class="step_box">
+                    <strong class="gray">교육 신청</strong>
+                    <ul>
+                        <li>생명윤리 교육시스템 접속→교육대상자의 하단 교육신청</li>
+                        <li>온라인 사전 신청 원칙</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <div class="step_box">
+                    <strong class="bg_yellow">신청 접수</strong>
+                    <ul>
+                        <li>신청자 확인 후 접수</li>
+                        <li>모든 교육은 선착순이 원칙이나, 사정에 따라 참석 확정 기준이 달라질 수 있음</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <div class="step_box">
+                    <strong class="gray">교육 신청</strong>
+                    <ul>
+                        <li>교육과정에 따라 대면 또는 비대면 교육 진행</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <div class="step_box">
+                    <strong class="bg_puple">만족도 조사 및 이수증 발급</strong>
+                    <ul>
+                        <li>교육 만족도 조사: 교육 직후</li>
+                        <li>이수증 발급: 교육 완료 후 14일 이내</li>
+                    </ul>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const edu101 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],
+            pageIndex: 1,
+            pageSize: 10
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            const _this = this;
+            _this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+        }
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+        edu101.init();
+    });
+</script>
+</body>
+</html>

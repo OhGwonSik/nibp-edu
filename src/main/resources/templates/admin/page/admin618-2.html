@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title id="page_title">알림관리 > 동영상목록 > 동영상 상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="sub_cont_wrap">
+    <div class="table_layout02 mb10">
+        <table>
+            <caption>동영상 등록/수정</caption>
+            <colgroup>
+                <col style="width: 100px;">
+                <col style="width: auto;">
+            </colgroup>
+            <tbody>
+            <tr>
+                <th scope="row">제목</th>
+                <td id="admin618_2_video_nm"></td>
+            </tr>
+            <tr>
+                <th scope="row">공개여부</th>
+                <td id="admin618_2_open_yn"></td>
+            </tr>
+            <tr>
+                <th scope="row">동영상 링크</th>
+                <td id="admin618_2_video_url"></td>
+            </tr>
+            <tr>
+                <th scope="row">동영상 설명 (이미지 대체 텍스트)</th>
+                <td id="admin618_2_description"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="btn_wrap mt20">
+        <a id="admin618_2_btn_update" href="javascript:;" class="btn_basic bg_type01">수정</a>
+        <a th:href="@{/admin/page/admin618}" class="btn_basic bg_type02">목록</a>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin618_2 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            vdoOid: null,             // 카드뉴스번호
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // URL 파라미터에서 vdoOid 가져오기
+            const urlParams = new URLSearchParams(window.location.search);
+            this.state.vdoOid = parseInt(urlParams.get('vdoOid'));
+
+            // 이벤트 바인딩
+            this.initEvent();
+
+            // 데이터 로드
+            if (this.state.vdoOid) {
+                this.fnLoadData(this.state.vdoOid);
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 수정 버튼 클릭
+            document.getElementById("admin618_2_btn_update").addEventListener("click", function (e) {
+                e.preventDefault();
+
+                if (_this.state.vdoOid) {
+                    window.location.href = contextPath + '/admin/page/admin618-1?vdoOid=' + _this.state.vdoOid;
+                }
+            });
+        },
+
+        /**
+         * 데이터 로드
+         */
+        fnLoadData: async function (vdoOid) {
+            try {
+                const data = await API.get('/api/admin/admin618/select?vdoOid=' + vdoOid);
+
+                // 제목
+                document.getElementById('admin618_2_video_nm').textContent = data.vdoTtl || '-';
+
+                // 공개여부
+                document.getElementById('admin618_2_open_yn').textContent =
+                        data.openYn === 'Y' ? '공개' : '비공개';
+
+                // 동영상 링크
+                document.getElementById('admin618_2_video_url').textContent = data.vdoUrl || '-';
+
+                // 동영상 설명 (이미지 대체 텍스트)
+                document.getElementById('admin618_2_description').textContent = data.vdoExpln || '-';
+
+            } catch (error) {
+                console.error(error);
+                uiCommon.fnShowAlertModal('데이터를 불러오는데 실패했습니다.', () => {
+                    window.location.href = contextPath + '/admin/page/admin618';
+                });
+            }
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        admin618_2.init();
+    });
+</script>
+</body>
+</html>

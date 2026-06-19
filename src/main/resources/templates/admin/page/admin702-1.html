@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>통계 > 교육 과정별 통계 > 교육 과정별 통계(상세)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="sub_cont_wrap">
+    <div class="table_layout02 mb20">
+        <table>
+            <caption>교육과정 정보</caption>
+            <colgroup>
+                <col style="width: 15%;">
+                <col style="width: auto;">
+                <col style="width: 15%;">
+                <col style="width: auto;">
+            </colgroup>
+            <tbody>
+            <tr>
+                <th scope="row">교육과정</th>
+                <td colspan="3" id="admin702CourseNm"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="table_desc">
+        <p>총 <strong id="total_count"></strong>건</p>
+    </div>
+    <div class="table_layout02 list_type mb20">
+        <table>
+            <caption>교육과정 상세 통계</caption>
+            <colgroup>
+                <col style="width: 80px;">
+                <col style="width: 8%;">
+                <col style="width: 8%;">
+                <col style="width: 8%;">
+                <col style="width: auto;">
+                <col style="width: 8%;">
+                <col style="width: 10%;">
+                <col style="width: 8%;">
+                <col style="width: 8%;">
+                <col style="width: 8%;">
+            </colgroup>
+            <thead>
+            <tr>
+                <th scope="col">학습시간</th>
+                <th scope="col">성명</th>
+                <th scope="col">생년월일</th>
+                <th scope="col">아이디</th>
+                <th scope="col">이메일</th>
+                <th scope="col">연락처</th>
+                <th scope="col">소속기관</th>
+                <th scope="col">이수일</th>
+                <th scope="col">이수여부</th>
+                <th scope="col">이수번호</th>
+            </tr>
+            </thead>
+            <tbody id="student_list_container"></tbody>
+        </table>
+        <span class="scroll_img">스크롤</span>
+    </div>
+    <div id="paging_wrap" class="paging_wrap">
+        <a href="javascript:" class="first page_first">첫 페이지</a>
+        <a href="javascript:" class="previous page_prev">전 페이지</a>
+        <div class="namber pagination_container"></div>
+        <a href="javascript:" class="next page_next">다음 페이지</a>
+        <a href="javascript:" class="last page_last">끝 페이지</a>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin702_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            detail: [],     // 교육 인원
+            all: [],        // 교육 상세
+            crclmOid: null,
+            //pageInfo(페이징)
+            page: 1,  // 현재 페이지 번호
+            size: 10, // 한 페이지당 표시할 데이터 개수
+            total: 0, // 전체 데이터 총 개수
+            pages: 0 // 전체 페이지 수 (total / size)     
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+        	// 수강정보 페이지에서 클릭해서 온 crclmOid 값 가져오기
+        	const params = new URLSearchParams(window.location.search);
+        	this.state.crclmOid = params.get("crclmOid");
+        	
+        	await this.searchCourseDetail(this.state.crclmOid);
+        	
+        	await this.searchCourseUser(this.state.crclmOid);
+
+            // 이벤트 바인딩
+            this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+			
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: _this.state.page,
+                totalPages: _this.state.pages,
+                onPageChange: function(page) {
+                    _this.state.page = page;
+                    _this.searchCourseUser(_this.state.crclmOid);
+                }
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const $tbody = document.querySelector("#student_list_container");
+            $tbody.innerHTML = "";
+            
+            const list = this.state.all;
+            if (list.length === 0) {
+                $tbody.insertAdjacentHTML(
+                	"beforeend",
+                    `<tr><td class="tac" colspan="10">조회된 결과가 없습니다.</td></tr>`
+                );
+                $('#total_count').text(this.state.total);
+                return;
+            }
+
+         // TODO 학습시간 해야함. studyTIme
+            let html = '';
+            list.forEach(item => {
+                html += `
+                    <tr>
+                        <td class="tac">${item.lrnHrVl ? item.lrnHrVl : 0}</td>
+                        <td class="tac" data-id="${item.no}">${item.userNm}</td>
+                        <td class="tac">${item.brdt}</td>
+                        <td class="tac">${item.userId}</td>
+                        <td class="tal">${item.email}</td>
+                        <td class="tac">${item.mpno}</td>
+                        <td class="tac">${item.instNm}</td>
+                        <td class="tac">${item.fnshDt}</td>
+                        <td class="tac">${item.fnshYn === 'Y' ? '수료':'미수료'}</td>
+                        <td class="tac">${item.prdocNo}</td>
+                    </tr>
+                `;
+            });
+            $tbody.innerHTML = html;
+
+            $('#total_count').text(this.state.total);
+        },
+        
+        /**
+         * 강의 상세조회 
+         */
+        searchCourseDetail: async function (crclmOid){
+        	
+			const data = await API.get(`/api/admin/admin202/course/detail?crclmOid=${crclmOid}`);
+			this.state.all = data;
+			
+			document.querySelector('#admin702CourseNm').innerHTML = data.crclmNm;
+        },    
+        
+        /**
+         * 강의 듣는 유저 조회
+         */
+        searchCourseUser: async function (crclmOid){
+            const params = {
+                crclmOid: crclmOid,
+                page: this.state.page,
+                size: this.state.size
+            };
+
+            const queryString = new URLSearchParams(
+                Object.entries(params).filter(([_, v]) => v !== "")
+            ).toString();
+
+            const data = await API.get(`/api/admin/admin702/course/statistics/user/list?${queryString}`);
+
+            this.state.all = data.list;
+            this.state.total = data.total;
+            this.state.pages = data.pages;
+
+            this.renderTable();
+            this.renderPagination();
+        }
+    };
+
+    $(document).ready(function () {
+        admin702_1.init();
+    });
+</script>
+</body>
+</html>

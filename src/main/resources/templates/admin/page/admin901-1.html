@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>메일관리 > 메일목록 > 메일작성/수정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <div class="table_layout02">
+            <table>
+                <caption>메일작성/수정</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+                <tr>
+                    <th scope="row"><label for="admin901_1_title">제목</label></th>
+                    <td><input type="text" id="admin901_1_title" class="w100"></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="admin901_1_content">내용</label></th>
+                    <td><textarea name="admin901_1_content" id="admin901_1_content" rows="30"></textarea></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="admin901_1_description">설명</label></th>
+                    <td><textarea id="admin901_1_description" rows="5"></textarea></td>
+                </tr>
+                <!--<tr>
+                    <th scope="row">사용여부</th>
+                    <td>
+                        <span class="radio-box"><input type="radio" id="admin901_1_use_y" name="admin901_1_use_yn" value="Y" checked=""><label for="admin901_1_use_y">사용</label></span>
+                        <span class="radio-box"><input type="radio" id="admin901_1_use_n" name="admin901_1_use_yn" value="N"><label for="admin901_1_use_n">미사용</label></span>
+                    </td>
+                </tr>-->
+                </tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a href="javascript:;" id="admin901_1_btn_save" class="btn_basic bg_type01">저장</a>
+            <a href="javascript:;" id="admin901_1_btn_cancel" class="btn_basic line_type02">취소</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin901_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            isEdit: false,              // 수정 여부
+            emlTmpltOid: null,      // 이메일 템플릿 번호
+
+            chunkSize: 2 * 1024 * 1024,
+            // CKEditor 업로드 이미지를 임시 보관하는 영역
+            editorFiles: [],
+            existingEditorFileKeys: [],
+            deleteEditorAttachNos: []
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            // URL 파라미터로 수정 여부 판단
+            const urlParams = new URLSearchParams(window.location.search);
+            this.state.emlTmpltOid = urlParams.get('emlTmpltOid');
+            this.state.isEdit = !!this.state.emlTmpltOid;
+
+            // 이벤트 바인딩
+            this.initEvent();
+
+            // CKEditor 초기화 (완료 대기)
+            await this.initCkEditor();
+
+            // 수정이면 데이터 로드, 등록이면 폼 초기화
+            if (this.state.isEdit) {
+                await this.fnLoadData(this.state.emlTmpltOid);
+            } else {
+                this.initFormData();
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 저장 버튼 클릭
+            document.getElementById("admin901_1_btn_save").addEventListener("click", function (e) {
+                e.preventDefault();
+
+                const payload = _this.fnBuildParam();
+                _this.prepareEditorDeletionPayload(CommonCKEditor.getContent('admin901_1_content'));
+
+                // CommonCKEditor.saveWithFiles가 해당 객체를 multipart/form-data로 래핑한다.
+                const requestData = {
+                    emlTmpltTtl: payload.emlTmpltTtl,
+                    emlTmpltExpln: payload.emlTmpltExpln,
+                    /*useYn: payload.useYn,*/
+                    emlTmpltCn: CommonCKEditor.getContent('admin901_1_content'),
+                    // 본문에 삽입된 CKEditor 이미지 정보 + 제거된 이미지 목록
+                    editorFiles: _this.state.editorFiles,
+                    deleteEditorAttachNos: _this.state.deleteEditorAttachNos
+                };
+
+                const emlTmpltOid = _this.state.emlTmpltOid;
+                if (emlTmpltOid) {
+                    requestData.emlTmpltOid = emlTmpltOid;
+                }
+
+                const requestConfig = {
+                    url: '/api/admin/admin901/upsert',
+                    method: 'POST',
+                    editorId: 'admin901_1_content',
+                    data: requestData,
+                    sendDataAsJsonBlob: true,
+                    onProgress: (p) => console.log('업로드 진행률:', p + '%'),
+                    onSuccess: () => uiCommon.fnShowAlertModal('저장되었습니다.', () => _this.fnGoToListPage()),
+                    onError: (xhr) => {
+                        const message = (xhr.responseJSON && xhr.responseJSON.validationErrors && API.formatValidationErrors(xhr.responseJSON.validationErrors)) ||
+                            (xhr.responseJSON && xhr.responseJSON.message) ||
+                            '저장에 실패했습니다.';
+                        uiCommon.fnShowAlertModal(message);
+                    }
+                };
+
+                CommonCKEditor.saveWithFiles(requestConfig);
+            });
+
+            // 취소 버튼 클릭
+            document.getElementById("admin901_1_btn_cancel").addEventListener("click", function (e) {
+                e.preventDefault();
+                uiCommon.fnShowConfirmModal('목록으로 이동하시겠습니까?', function () {
+                    uiCommon.fnHideConfirmModal();
+                    // 목록 페이지로 이동
+                    _this.fnGoToListPage();
+                })
+            });
+        },
+
+        /**
+         * CK Editor 초기화
+         */
+        initCkEditor: function () {
+            CommonCKEditor.destroy('admin901_1_content');
+
+            document.getElementById('admin901_1_content').style.display = 'block';
+            document.getElementById('admin901_1_content').style.visibility = 'visible';
+
+            return CommonCKEditor.init({
+                editorId: 'admin901_1_content',
+                emlTmpltCn: '',
+                chunkUpload: {
+                    enabled: true,
+                    chunkUrl: '/api/common/file/tmp/ck-image/chunk',
+                    chunkSize: this.state.chunkSize,
+                    thresholdBytes: 5 * 1024 * 1024,
+                    onUploadComplete: (payload) => {
+                        // 업로드 방식과 무관하게 응답을 수집해 둔다.
+                        this.handleEditorUploadComplete(payload);
+                    }
+                },
+                config: {
+                    height: 500,
+                    allowedContent: true,
+
+                    removePlugins: "image",
+
+                    image2_alignClasses: [ 'image-left', 'image-center', 'image-right' ],
+                    image2_disableResizer: false,
+
+                    uploadImage_supportedTypes: /(jpeg|jpg|png|gif)$/i,
+                    uploadImage_maxSize: 52428800
+                },
+                onReady: function (editor) {
+                }
+            });
+        },
+
+        /**
+         * 폼 입력값 초기화 - 등록
+         */
+        initFormData: function () {
+            document.getElementById('admin901_1_title').value = '';
+            document.getElementById('admin901_1_description').value = '';
+            /*document.getElementById('admin901_1_use_y').checked = true;*/
+            CommonCKEditor.setContent('admin901_1_content', '');
+        },
+
+        /**
+         * 파라미터 생성
+         */
+        fnBuildParam: function () {
+            return {
+                emlTmpltTtl: document.getElementById('admin901_1_title').value.trim(),
+                emlTmpltExpln: document.getElementById('admin901_1_description').value.trim(),
+                emlTmpltCn: CommonCKEditor.getContent('admin901_1_content'),
+                /*useYn: document.querySelector('input[name="admin901_1_use_yn"]:checked').value*/
+            };
+        },
+
+        /**
+         * 이메일 템플릿 데이터 로드 - 수정
+         */
+        fnLoadData: async function (emlTmpltOid) {
+            try {
+                const data = await API.get('/api/admin/admin901/select?emlTmpltOid=' + emlTmpltOid);
+
+                // 제목
+                document.getElementById('admin901_1_title').value = data.emlTmpltTtl || '';
+
+                // 설명
+                document.getElementById('admin901_1_description').value = data.emlTmpltExpln || '';
+
+                // 사용여부
+                /*if (data.useYn === 'Y') {
+                    document.getElementById('admin901_1_use_y').checked = true;
+                } else {
+                    document.getElementById('admin901_1_use_n').checked = true;
+                }*/
+
+                // 내용
+                CommonCKEditor.setContent('admin901_1_content', data.emlTmpltCn || '');
+            } catch (error) {
+                console.error('데이터 로드 실패:', error);
+            }
+        },
+
+        /**
+         * 페이지 이동 - 이메일 템플릿 목록
+         */
+        fnGoToListPage: function () {
+            window.location.href = contextPath + '/admin/page/admin901';
+        },
+
+        /**
+         * 페이지 이동 - 이메일 템플릿 상세
+         */
+        fnGoToDetail: function (emlTmpltOid) {
+            window.location.href = contextPath + '/admin/page/admin901-2?emlTmpltOid=' + emlTmpltOid;
+        },
+
+        // CKEditor 업로드 응답(payload)을 admin 저장 요청용 포맷으로 축약한다.
+        handleEditorUploadComplete: function (payload) {
+            if (!payload || !payload.strgFilePath || !payload.strgFileNm) {
+                return;
+            }
+            const meta = {
+                originalStrgFileNm: payload.originalStrgFileNm || payload.strgFileNm,
+                storedStrgFileNm: payload.strgFileNm,
+                strgFilePath: payload.strgFilePath,
+                strgFileCpct: payload.strgFileCpct || null,
+                fileTypeNm: payload.fileTypeNm || this.extractFileExtension(payload.originalStrgFileNm || payload.strgFileNm)
+            };
+            this.upsertEditorFile(meta);
+        },
+
+        // 동일 경로/파일명은 덮어쓰고 나머지는 push한다.
+        upsertEditorFile: function (fileMeta) {
+            if (!fileMeta || !fileMeta.strgFilePath || !fileMeta.storedStrgFileNm) {
+                return;
+            }
+            const key = `${fileMeta.strgFilePath}__${fileMeta.storedStrgFileNm}`;
+            const idx = this.state.editorFiles.findIndex(item => `${item.strgFilePath}__${item.storedStrgFileNm}` === key);
+            if (idx > -1) {
+                this.state.editorFiles[idx] = fileMeta;
+            } else {
+                this.state.editorFiles.push(fileMeta);
+            }
+        },
+
+        extractFileExtension: function (strgFileNm) {
+            if (!strgFileNm) {
+                return '';
+            }
+            const pos = strgFileNm.lastIndexOf('.');
+            return pos > -1 ? strgFileNm.substring(pos + 1).toLowerCase() : '';
+        },
+
+        // 에디터 본문에서 img src를 모두 추출해 상대 경로/파일명 키 목록을 만든다.
+        extractImageKeysFromHtml: function (html) {
+            if (!html) {
+                return [];
+            }
+            const container = document.createElement('div');
+            container.innerHTML = html;
+            const nodes = Array.from(container.querySelectorAll('img[src]'));
+            const uniqueKeys = {};
+            const results = [];
+            nodes.forEach(img => {
+                const parsed = this.normalizeImageSrc(img.getAttribute('src'));
+                if (!parsed || uniqueKeys[parsed.key]) {
+                    return;
+                }
+                uniqueKeys[parsed.key] = true;
+                results.push(parsed);
+            });
+            return results;
+        },
+
+        // 절대경로/쿼리 등이 섞인 src를 /files 기준의 상대 경로 + 파일명으로 정규화한다.
+        normalizeImageSrc: function (src) {
+            if (!src || typeof src !== 'string') {
+                return null;
+            }
+            let cleaned = src.trim();
+            if (!cleaned || cleaned.indexOf('data:') === 0) {
+                return null;
+            }
+            const qIdx = cleaned.indexOf('?');
+            if (qIdx > -1) {
+                cleaned = cleaned.substring(0, qIdx);
+            }
+            const hashIdx = cleaned.indexOf('#');
+            if (hashIdx > -1) {
+                cleaned = cleaned.substring(0, hashIdx);
+            }
+            const origin = window.location.origin;
+            if (cleaned.startsWith(origin)) {
+                cleaned = cleaned.substring(origin.length);
+            }
+            const uploadsIdx = cleaned.indexOf('/files/');
+            if (uploadsIdx === -1) {
+                return null;
+            }
+            const relative = cleaned.substring(uploadsIdx + '/files/'.length);
+            const lastSlash = relative.lastIndexOf('/');
+            if (lastSlash === -1) {
+                return null;
+            }
+            const strgFilePath = relative.substring(0, lastSlash);
+            const strgFileNm = relative.substring(lastSlash + 1);
+            if (!strgFilePath || !strgFileNm) {
+                return null;
+            }
+            return {
+                strgFilePath: strgFilePath.replace(/^\/+/, '').replace(/\\/g, '/'),
+                storedStrgFileNm: strgFileNm,
+                key: this.buildEditorFileKey(strgFilePath, strgFileNm)
+            };
+        },
+
+        buildEditorFileKey: function (strgFilePath, storedStrgFileNm) {
+            const normalizedPath = (strgFilePath || '').replace(/^\/+/, '').replace(/\\/g, '/');
+            return `${normalizedPath}__${storedStrgFileNm}`;
+        },
+
+        // 수정 화면 진입 시 본문에 남아 있던 CKEditor 첨부(attachNo 포함) 목록을 기록해 둔다.
+        syncExistingEditorImages: function (emlTmpltCn, attachments) {
+            this.state.existingEditorFileKeys = [];
+            if (!attachments || !attachments.length || !emlTmpltCn) {
+                return;
+            }
+            const attachMap = {};
+            attachments.forEach(file => {
+                if (!file || !file.strgFilePath || !file.strgFileNm) {
+                    return;
+                }
+                const key = this.buildEditorFileKey(file.strgFilePath, file.strgFileNm);
+                attachMap[key] = file.fileOid;
+            });
+            const imageKeys = this.extractImageKeysFromHtml(emlTmpltCn);
+            imageKeys.forEach(item => {
+                const fileOid = attachMap[item.key];
+                if (fileOid) {
+                    this.state.existingEditorFileKeys.push({
+                        key: item.key,
+                        fileOid: fileOid
+                    });
+                }
+            });
+        },
+
+        // 저장 직전에 본문을 재파싱해 제거된 CKEditor 첨부의 ID를 수집한다.
+        prepareEditorDeletionPayload: function (currentContent) {
+            const currentKeys = this.extractImageKeysFromHtml(currentContent);
+            const keySet = currentKeys.reduce((acc, item) => {
+                acc[item.key] = true;
+                return acc;
+            }, {});
+            const removed = this.state.existingEditorFileKeys
+                .filter(item => item && item.fileOid && !keySet[item.key])
+                .map(item => item.fileOid);
+            this.state.deleteEditorAttachNos = removed;
+        }
+    };
+
+    $(document).ready(function () {
+        admin901_1.init();
+    });
+</script>
+</body>
+</html>

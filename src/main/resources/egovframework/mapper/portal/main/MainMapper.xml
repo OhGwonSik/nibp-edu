@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.portal.main.mapper.MainMapper">
+    <!--오프라인 교육과정 조회-->
+    <select id="selectMainCourseList" resultType="egovframework.portal.main.domain.CourseResponseDTO">
+        <![CDATA[
+            SELECT
+                c.crclm_oid
+                , c.crclm_nm
+                , c.edu_mthd_cd
+                , tc.cd_nm AS edu_mthd_nm
+                , c.hst_inst_nm
+                , c.hst_inst_bgng_dt
+                , c.hst_inst_end_dt
+                , c.edu_plc
+                , c.ednst_nm
+                , c.ednst_bgng_dt
+                , c.ednst_end_dt
+                , c.lrn_hr_vl
+                , c.lrn_hr_unit
+                , c.edu_pscp_vl
+                , c.edu_pscp_unit
+                , c.rcpt_bgng_dt
+                , c.rcpt_end_dt
+
+                /* 진행상태 계산 */
+                , CASE
+                    WHEN CURDATE() <  c.rcpt_bgng_dt THEN '모집 예정'
+                    WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN '모집중'
+                    WHEN CURDATE() >  c.rcpt_end_dt AND CURDATE() < c.ednst_bgng_dt THEN '모집 마감'
+                    WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN '교육진행'
+                    WHEN CURDATE() >  c.ednst_end_dt THEN '교육종료'
+                    ELSE '미정'
+                  END AS progress_status
+
+                , c.edu_trgt_cd
+                , c.edu_trgt_nm
+            FROM ${schema}.crclm c
+            INNER JOIN ${schema}.grp_cd tgc ON
+            	tgc.grp_cd = 'EDU_METHOD_TYPE'
+            	AND tgc.use_yn = 'Y'
+            INNER JOIN ${schema}.cd tc ON
+            	tc.grp_cd_oid = tgc.grp_cd_oid
+            	AND tc.cd_val = c.edu_mthd_cd
+            	AND tc.use_yn = 'Y'
+        ]]>
+        <where>
+            c.use_yn = 'Y'
+            and c.show_yn = 'Y'
+        </where>
+        <![CDATA[
+            ORDER BY c.crclm_oid DESC
+        ]]>
+    </select>
+
+    <!--나의 수강현황 조회-->
+    <select id="selectUserCourseList" parameterType="Long" resultType="egovframework.portal.main.domain.CourseResponseDTO">
+        SELECT
+            a.crclm_nm
+            , a.edu_mthd_cd
+            , tc.cd_nm AS edu_mthd_nm
+            , a.crclm_oid
+            , b.aply_dt
+            , b.fnsh_yn
+            , b.user_oid
+        FROM ${schema}.crclm a
+        JOIN ${schema}.crclm_aply b
+          ON b.crclm_oid = a.crclm_oid
+		INNER JOIN ${schema}.grp_cd tgc ON
+			tgc.grp_cd = 'EDU_METHOD_TYPE'
+			AND tgc.use_yn = 'Y'
+		INNER JOIN ${schema}.cd tc ON
+			tc.grp_cd_oid = tgc.grp_cd_oid
+			AND tc.cd_val = a.edu_mthd_cd
+			AND tc.use_yn = 'Y'  
+        WHERE b.user_oid = #{userOid}
+        LIMIT 2
+    </select>
+
+    <!--공지사항 조회-->
+    <select id="selectNoticePostList" resultType="egovframework.portal.main.domain.NoticeResponseDTO">
+        SELECT
+            n.ntc_oid,
+            n.ntc_nm,
+            n.ntc_cn,
+            n.reg_dt,
+            COALESCE(f.img_sbst_txt_cn, n.ntc_nm) as first_file_alt_text
+        FROM ${schema}.ntc n
+        LEFT JOIN ${schema}.file f
+          ON f.tbl_nm = 'ntc'
+         AND f.tbl_oid = n.ntc_oid
+         AND f.atch_file_seq = 1
+         AND f.use_yn = 'Y'
+        WHERE n.use_yn = 'Y'
+          AND n.open_yn = 'Y'
+          AND NOW() <![CDATA[ >= ]]> n.bgng_dt
+          AND (n.end_dt IS NULL OR NULLIF(n.end_dt, '') IS NULL OR n.end_dt <![CDATA[ >= ]]> NOW())
+        ORDER BY
+            CASE
+                WHEN n.upend_fix_yn = 'Y'
+                    AND NOW() <![CDATA[ >= ]]> n.upend_fix_bgng_dt
+                    AND (n.upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> n.upend_fix_end_dt)
+                    THEN 1 ELSE 0 END DESC,
+            n.ntc_oid DESC
+        LIMIT 6
+    </select>
+
+    <!--카드뉴스 조회-->
+    <select id="selectCardNewsPostList" resultType="egovframework.portal.main.domain.CardResponseDTO">
+        SELECT
+            cn.card_news_oid
+             , cn.card_news_nm
+             , cn.smry
+             , cn.thmb_path
+             , COALESCE(f.img_sbst_txt_cn, cn.card_news_nm) as thumbnail_img_sbst_txt_cn
+             , cn.inq_cnt
+             , cn.open_yn
+             , cn.use_yn
+             , cn.reg_id
+             , cn.reg_dt
+             , cn.mdfcn_id
+             , cn.mdfcn_dt
+        FROM ${schema}.card_news cn
+        LEFT JOIN ${schema}.file f ON f.tbl_nm = 'card_news'
+            AND f.tbl_oid = cn.card_news_oid
+            AND f.thmb_yn = 'Y'
+            AND f.use_yn = 'Y'
+        WHERE cn.use_yn = 'Y'
+          AND cn.open_yn = 'Y'
+        ORDER BY cn.card_news_oid DESC
+        LIMIT 5
+    </select>
+
+    <!--비디오 조회-->
+    <select id="selectVideoPostList" resultType="egovframework.portal.main.domain.VideoResponseDTO">
+        SELECT
+            vdo_oid
+             , vdo_ttl
+             , vdo_expln
+             , vdo_url
+             , thmb_path
+             , inq_cnt
+             , open_yn
+             , use_yn
+             , reg_id
+             , reg_dt
+             , mdfcn_id
+             , mdfcn_dt
+        FROM ${schema}.vdo
+        WHERE use_yn = 'Y'
+          AND open_yn = 'Y'
+        ORDER BY vdo_oid DESC
+        LIMIT 2
+    </select>
+
+    <!--교육자료 조회-->
+    <select id="selectEduPostList" resultType="egovframework.portal.main.domain.EduResponseDTO">
+        SELECT
+            edu_data_oid,
+            edu_data_nm,
+            ctgry,
+            edu_data_cn,
+            reg_dt
+        FROM ${schema}.edu_data
+        WHERE use_yn = 'Y'
+          AND open_yn = 'Y'
+          AND NOW() <![CDATA[ >= ]]> bgng_dt
+          AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR end_dt <![CDATA[ >= ]]> NOW())
+        ORDER BY
+            CASE
+                WHEN upend_fix_yn = 'Y'
+                    AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                    AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                    THEN 1 ELSE 0 END DESC,
+            edu_data_oid DESC
+        LIMIT 6
+    </select>
+</mapper>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!--
+    ================================================================================
+    재귀적 메뉴 렌더링 프래그먼트 (Recursive Menu Rendering Fragment)
+    - Web/Mobile 전체 메뉴와 같이 중첩된 구조를 표현하기 위해 사용됩니다.
+    - menuList: 렌더링할 MenuDto의 List
+    - isMobile: 모바일 메뉴 형식으로 렌더링할지 여부 (true/false)
+    ================================================================================
+  -->
+  <th:block th:fragment="recursiveMenu(menuList, isMobile)">
+    <ul th:if="${menuList != null and not #lists.isEmpty(menuList)}">
+      <li th:each="menu : ${menuList}" th:classappend="${!#lists.isEmpty(menu.children)} ? 'has-children' : ''">
+
+        <!-- 모바일 메뉴 형식 (h3 + a + submenu div) -->
+        <div th:if="${isMobile}">
+          <h3 th:if="${!#lists.isEmpty(menu.children)}">
+            <a href="#" th:text="${menu.menuNm}">메뉴명</a>
+          </h3>
+          <a th:if="${#lists.isEmpty(menu.children)}" th:href="@{${menu.menuUrl}}" th:text="${menu.menuNm}">메뉴명</a>
+
+          <div th:if="${!#lists.isEmpty(menu.children)}" class="submenu closed">
+            <!-- 재귀 호출 -->
+            <th:block th:replace="~{fragments/menu :: recursiveMenu(menuList=${menu.children}, isMobile=${true})}"></th:block>
+          </div>
+        </div>
+
+        <!-- 웹 메뉴 형식 (a + ul/li) -->
+        <div th:unless="${isMobile}">
+          <a th:href="@{${menu.menuUrl == null or menu.menuUrl == '#'} ? '#' : ${menu.menuUrl}}" th:text="${menu.menuNm}">메뉴명</a>
+          <th:block th:if="${!#lists.isEmpty(menu.children)}">
+            <!-- 재귀 호출 -->
+            <th:block th:replace="~{fragments/menu :: recursiveMenu(menuList=${menu.children}, isMobile=${false})}"></th:block>
+          </th:block>
+        </div>
+
+      </li>
+    </ul>
+  </th:block>
+
+</body>
+</html>

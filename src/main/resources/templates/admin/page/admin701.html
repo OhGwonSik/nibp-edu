@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>통계 > 교육생 유형별 통계</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin701SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="datepicker1">기간</label>
+                <div class="flex_col">
+                    <span class="datepicker">
+                        <input type="text" value="" id="datepicker1" class="datepick" placeholder="시작일">
+                        <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                    </span>
+                    ~
+                    <span class="datepicker">
+                        <input type="text" value="" id="datepicker2" class="datepick" placeholder="종료일">
+                        <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                    </span>
+                </div>
+            </li>
+            <li>
+                <label for="eduTrgtCd">교육대상</label>
+                <select id="eduTrgtCd" title="교육대상 선택">
+                    <option value="GEN" selected>유전자검사기관</option>
+                    <option value="EMB">배아생성의료기관</option>
+                    <option value="BIO">인체유래물은행</option>
+                    <option value="ETC">기타</option>
+                </select>
+            </li>
+        </ul>
+        <div class="s_wrap"><a class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>조회기간 : <strong id="search_period">-</strong></p>
+            <div class="table_top_btn">
+                <a href="javascript:;" id="btn_exl_down" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>교육생 유형별 통계</caption>
+                <colgroup>
+                    <col style="width: 50px;">
+                    <col style="width: auto;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col" rowspan="2">번호</th>
+                    <th scope="col" rowspan="2">교육명</th>
+                    <th scope="col" colspan="2">총괄책임자</th>
+                    <th scope="col" colspan="2">검사담당자</th>
+                    <th scope="col" colspan="2">의료인력</th>
+                    <th scope="col" colspan="2">간호인력</th>
+                    <th scope="col" colspan="2">보안책임자</th>
+                    <th scope="col" rowspan="2">기타</th>
+                    <th scope="col" rowspan="2">전체 신청</th>
+                    <th scope="col" rowspan="2">전체 수료</th>
+                </tr>
+                <tr>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                </tr>
+                </thead>
+                <tbody id="admin701_list_container"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin701 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            page: {},       // PageInfo 객체
+            searchParams: {}
+        },
+
+        /**
+         * 컬럼 정의
+         */
+        columnDefinitions: {
+            common: [ // 항상 표시되는 컬럼
+                { header: '번호', field: 'rowNum', width: '50px' },
+                { header: '교육대상', field: 'eduTrgtCd', width: '140px' },
+                { header: '교육명', field: 'crclmNm', width: 'auto', minWidth: '600px' }
+            ],
+            categories: {
+                GEN: {
+                    mainHeader: '유전자검사기관',
+                    cols: [
+                        { header: '총괄책임자', subHeaders: [{ header: '수료', field: 'gen001Complete' }, { header: '미수료', field: 'gen001Incomplete' }] },
+                        { header: '검사담당자', subHeaders: [{ header: '수료', field: 'gen002Complete' }, { header: '미수료', field: 'gen002Incomplete' }] },
+                        { header: '결과분석·전달 담당자', subHeaders: [{ header: '수료', field: 'gen003Complete' }, { header: '미수료', field: 'gen003Incomplete' }] },
+                        { header: '결과정보처리 담당자', subHeaders: [{ header: '수료', field: 'gen004Complete' }, { header: '미수료', field: 'gen004Incomplete' }] },
+                        { header: '검사서비스관리 담당자', subHeaders: [{ header: '수료', field: 'gen005Complete' }, { header: '미수료', field: 'gen005Incomplete' }] },
+                        { header: '기타', subHeaders: [{ header: '수료', field: 'gen100Complete' }, { header: '미수료', field: 'gen100Incomplete' }] }
+                    ]
+                },
+                EMB: {
+                    mainHeader: '배아생성의료기관',
+                    cols: [
+                        { header: '의료인력', subHeaders: [{ header: '수료', field: 'emb001Complete' }, { header: '미수료', field: 'emb001Incomplete' }] },
+                        { header: '간호인력', subHeaders: [{ header: '수료', field: 'emb002Complete' }, { header: '미수료', field: 'emb002Incomplete' }] },
+                        { header: '배아생성 담당인력', subHeaders: [{ header: '수료', field: 'emb003Complete' }, { header: '미수료', field: 'emb003Incomplete' }] },
+                        { header: '기타', subHeaders: [{ header: '수료', field: 'emb100Complete' }, { header: '미수료', field: 'emb100Incomplete' }] }
+                    ]
+                },
+                BIO: {
+                    mainHeader: '인체유래물은행',
+                    cols: [
+                        { header: '정보의 관리 및 보안을 담당하는 책임자', subHeaders: [{ header: '수료', field: 'bio001Complete' }, { header: '미수료', field: 'bio001Incomplete' }] },
+                        { header: '인체유래물등의 연구를 위한 연구자', subHeaders: [{ header: '수료', field: 'bio002Complete' }, { header: '미수료', field: 'bio002Incomplete' }] },
+                        { header: '기타', subHeaders: [{ header: '수료', field: 'bio100Complete' }, { header: '미수료', field: 'bio100Incomplete' }] }
+                    ]
+                }
+            },
+            summary: [ // 항상 표시되는 합계 컬럼
+                { header: '전체 신청', field: 'totalApply', width: '5%' },
+                { header: '전체 수료', field: 'totalComplete', width: '5%' }
+            ]
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // 이벤트 바인딩 먼저 실행하여 datepicker 등 초기화
+            this.initEvent();
+
+            // 첫 페이지 데이터 로드
+            this.loadData(1);
+        },
+
+        /**
+         * 데이터 로드
+         */
+        loadData: async function(page) {
+            const _this = this;
+            const pageSize = 10;
+
+            const params = {
+                ..._this.state.searchParams,
+                page: page,
+                size: pageSize
+            };
+
+            try {
+                const pageInfo = await API.get('/api/admin/admin701/list', params,  {showLoading: true});
+
+                if (pageInfo) {
+                    _this.state.page = pageInfo;
+                } else {
+                    _this.state.page = {};
+                }
+            } catch (error) {
+                console.error('데이터 조회 오류:', error);
+                _this.state.page = {};
+            }
+            _this.renderTable();
+            _this.renderPagination();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            uiCommon.datepicker.init('#datepicker1', {
+                onSelect: function(selected) {
+                    $('#datepicker2').datepicker('option', 'minDate', selected);
+                    const currentEndDate = $('#datepicker2').val();
+                    if (currentEndDate && new Date(selected) > new Date(currentEndDate)) {
+                        $('#datepicker2').datepicker('setDate', selected);
+                    }
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+            uiCommon.datepicker.init('#datepicker2', {
+                onSelect: function(selected) {
+                    $('#datepicker1').datepicker('option', 'maxDate', selected);
+                    const currentStartDate = $('#datepicker1').val();
+                    if (currentStartDate && new Date(selected) < new Date(currentStartDate)) {
+                        $('#datepicker1').datepicker('setDate', selected);
+                    }
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+
+            // Set default date range
+            const today = new Date();
+            const yearAgo = new Date();
+            yearAgo.setFullYear(today.getFullYear() - 1);
+            $('#datepicker1').datepicker('setDate', yearAgo);
+            $('#datepicker2').datepicker('setDate', today);
+
+            // 초기 조회기간 표시 및 파라미터 설정
+            const startDateStr = $('#datepicker1').val();
+            const endDateStr = $('#datepicker2').val();
+            const eduTargetCdStr = $('#eduTrgtCd').val() || 'GEN'; // 기본값 GEN
+
+            if (startDateStr && endDateStr) {
+                $("#search_period").text(startDateStr + " ~ " + endDateStr);
+                _this.state.searchParams.startDate = startDateStr;
+                _this.state.searchParams.endDate = endDateStr;
+            }
+            _this.state.searchParams.eduTrgtCd = eduTargetCdStr;
+
+            // 분류 변경 시 자동 검색
+            $("#eduTrgtCd").on("change", function() {
+                const eduTrgtCd = $(this).val() || 'GEN';
+                _this.state.searchParams.eduTrgtCd = eduTrgtCd;
+                _this.loadData(1);
+            });
+
+            // 검색 버튼 클릭
+            $(".btn_search").on("click", function (e) {
+                e.preventDefault();
+                _this.setSearchParams();
+                _this.loadData(1);
+            });
+
+            // 엑셀 다운로드 버튼 클릭
+            $("#btn_exl_down").off("click").on("click", async function (e) {
+                e.preventDefault();
+                await _this.fnExcelDownload();
+            });
+
+            // 검색영역 전체 엔터 이벤트
+            document.getElementById("admin701SearchWrap").addEventListener('keydown', e => {
+                if(e.key !== 'Enter') {
+                    return;
+                }
+                if (e.target.matches('input[type="text"], select')) {
+                    e.preventDefault();
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+            // 검색영역 변경 이벤트
+            document.getElementById("admin701SearchWrap").addEventListener('change', e => {
+                if (e.target.matches('select, input[type="radio"]') && e.target.id !== 'eduTrgtCd') { // 제외
+                    e.preventDefault();
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+            const pageInfo = _this.state.page;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: pageInfo.pageNum || 1,
+                totalPages: pageInfo.pages || 1,
+                onPageChange: function(page) {
+                    _this.loadData(page);
+                }
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const _this = this;
+            const $table = $("#admin701_list_container").closest('table'); // 테이블 전체를 가져옴
+            const $thead = $table.find('thead');
+            const $tbody = $table.find('tbody');
+            const $colgroup = $table.find('colgroup');
+
+            $thead.empty();
+            $tbody.empty();
+            $colgroup.empty();
+
+            const pageInfo = _this.state.page;
+            const list = pageInfo.list || [];
+            const selectedEduTargetCd = _this.state.searchParams.eduTrgtCd;
+
+            // 컬럼 정의 선택
+            let currentColumnDefs = [];
+            const categoryDef = _this.columnDefinitions.categories[selectedEduTargetCd];
+
+            if (categoryDef) {
+                // 카테고리 정의가 있으면 해당 카테고리 컬럼 표시
+                currentColumnDefs = _this.columnDefinitions.common.concat(categoryDef.cols, _this.columnDefinitions.summary);
+            } else {
+                // 카테고리 정의가 없으면 기본 컬럼 + 합계만 표시
+                currentColumnDefs = _this.columnDefinitions.common.concat(_this.columnDefinitions.summary);
+            }
+            
+            // --- Colgroup 생성 ---
+            let colgroupHtml = '';
+            _this.columnDefinitions.common.forEach(col => {
+                let style = `width: ${col.width};`;
+                if (col.minWidth) {
+                    style += ` min-width: ${col.minWidth};`;
+                }
+                colgroupHtml += `<col style="${style}">`;
+            });
+
+            // 카테고리별 세부 컬럼 추가
+            if (categoryDef) {
+                categoryDef.cols.forEach(col => {
+                    colgroupHtml += '<col style="width: 5%;">'.repeat(col.subHeaders.length);
+                });
+            }
+
+            // 합계 컬럼
+            _this.columnDefinitions.summary.forEach(col => {
+                let style = `width: ${col.width};`;
+                if (col.minWidth) {
+                    style += ` min-width: ${col.minWidth};`;
+                }
+                colgroupHtml += `<col style="${style}">`;
+            });
+
+            $colgroup.html(colgroupHtml);
+
+            // --- Thead 생성 ---
+            let theadRow1Html = '<tr>';
+            let theadRow2Html = '<tr>';
+            let colspanCount = _this.columnDefinitions.common.length; // 기본 컬럼 수
+
+            if (!categoryDef) {
+                // 카테고리 정의가 없는 경우: 단일 행 헤더
+                _this.columnDefinitions.common.forEach(col => {
+                    theadRow1Html += `<th scope="col">${col.header}</th>`;
+                });
+                _this.columnDefinitions.summary.forEach(col => {
+                    theadRow1Html += `<th scope="col">${col.header}</th>`;
+                });
+                colspanCount += _this.columnDefinitions.summary.length;
+                theadRow1Html += '</tr>';
+                $thead.append(theadRow1Html);
+            } else {
+                // 카테고리 정의가 있는 경우: 2행 헤더 구조
+                // 첫 번째 행: 공통 컬럼
+                _this.columnDefinitions.common.forEach(col => {
+                    theadRow1Html += `<th scope="col" rowspan="2">${col.header}</th>`;
+                });
+
+                // 첫 번째 행: 동적 컬럼 (각 cols의 header를 표시)
+                categoryDef.cols.forEach(col => {
+                    const subHeaderCount = col.subHeaders.length;
+                    theadRow1Html += `<th scope="col" colspan="${subHeaderCount}">${col.header}</th>`;
+                    col.subHeaders.forEach(sub => {
+                        theadRow2Html += `<th scope="col">${sub.header}</th>`;
+                    });
+                    colspanCount += subHeaderCount;
+                });
+
+                // 첫 번째 행: 합계 컬럼
+                _this.columnDefinitions.summary.forEach(col => {
+                    theadRow1Html += `<th scope="col" rowspan="2">${col.header}</th>`;
+                });
+                colspanCount += _this.columnDefinitions.summary.length;
+
+                theadRow1Html += '</tr>';
+                theadRow2Html += '</tr>';
+                $thead.append(theadRow1Html);
+                $thead.append(theadRow2Html);
+            }
+           
+
+            // --- Tbody 생성 ---
+            if (list.length === 0) {
+                $tbody.append(
+                        `<tr class="no-data"><td class="tac" colspan="${colspanCount}">조회된 결과가 없습니다.</td></tr>`
+                );
+                return;
+            }
+
+            let rowNum = pageInfo.startRow || 1;
+            $.each(list, function (_, item) {
+                let rowHtml = `<tr><td class="tac">${rowNum++}</td>`;
+                rowHtml += `<td class="tac">${_this.getEduTargetCdName(item.eduTrgtCd)}</td>`;
+                rowHtml += `<td class="tal">${item.crclmNm || ''}</td>`;
+
+                // 카테고리별 세부 컬럼 렌더링
+                if (categoryDef) {
+                    categoryDef.cols.forEach(col => {
+                        col.subHeaders.forEach(sub => {
+                            rowHtml += `<td class="tac">${_this.formatNumber(item[sub.field])}</td>`;
+                        });
+                    });
+                }
+
+                // 합계 컬럼은 항상 렌더링
+                _this.columnDefinitions.summary.forEach(col => {
+                    rowHtml += `<td class="tac">${_this.formatNumber(item[col.field])}</td>`;
+                });
+
+                rowHtml += `</tr>`;
+                $tbody.append(rowHtml);
+            });
+        },
+
+        /**
+         * 교육대상 코드명 변환
+         */
+        getEduTargetCdName: function(code) {
+            switch (code) {
+                case 'GEN': return '유전자검사기관';
+                case 'EMB': return '배아생성의료기관';
+                case 'BIO': return '인체유래물은행';
+                case 'ETC': return '기타';
+                default: return '';
+            }
+        },
+
+        setSearchParams: function() {
+            const _this = this;
+            const startDate = $("#datepicker1").val();
+            const endDate = $("#datepicker2").val();
+            const eduTrgtCd = $("#eduTrgtCd").val() || 'GEN'; // 기본값 GEN
+
+            const searchParams = {};
+            if (startDate) {
+                searchParams.startDate = startDate;
+            }
+            if (endDate) {
+                searchParams.endDate = endDate;
+            }
+            searchParams.eduTrgtCd = eduTrgtCd; // 항상 설정
+            _this.state.searchParams = searchParams;
+
+            // 조회기간 표시
+            if (startDate && endDate) {
+                $("#search_period").text(startDate + " ~ " + endDate);
+            }
+        },
+        /**
+         * 숫자 포맷 (천단위 콤마)
+         */
+        formatNumber: function(num) {
+            if (!num) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        },
+
+        /**
+         * 엑셀 다운로드
+         */
+        fnExcelDownload: async function() {
+            const _this = this;
+            const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                title: '엑셀 다운로드 요청',
+                defaultValue: '',
+                placeholder: '사유 입력',
+            });
+
+            
+            // 취소 시 조용히 종료
+            if (reason === null) {
+                return;
+            }
+
+            // 빈 값 체크
+            if (reason.trim() === '') {
+                uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                return;
+            }
+
+            // 2자 미만 체크
+            if (reason.trim().length < 2) {
+                uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                return;
+            }
+            try {
+                const params = {
+                    ..._this.state.searchParams,
+                    pageId: 'admin701',
+                    reason: reason.trim()
+                };
+                const response = await API.excelDownload('/api/admin/admin701/excel/export', params, {showLoading: true});
+            }  catch(err) {
+                console.error(err);
+                uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+            }
+        }
+    };
+
+    $(document).ready(function () {
+        admin701.init();
+    });
+</script>
+</body>
+</html>

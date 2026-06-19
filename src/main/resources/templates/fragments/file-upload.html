@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+	<!-- 파일 업로드 영역 fragment -->
+	<div th:fragment="file-uploader(uploaderId, targetType, targetId, rfrncSeCd, allowedExtensions, maxFileSize, maxFileCount, readOnly)"
+    	th:with="actualAllowedExts=${allowedExtensions ?: defaultAllowedExtensions},
+          actualMaxSize=${maxFileSize ?: defaultMaxFileSize},
+          actualMaxCount=${maxFileCount ?: defaultMaxFileCount},
+          isReadOnly=${readOnly ?: false}"
+   		class="file-uploader-component" th:data-uploader-id="${uploaderId}"
+		th:data-target-type="${targetType}" th:data-target-id="${targetId}"
+		th:data-rfrnc-se-cd="${rfrncSeCd}"
+		th:data-allowed-extensions="${actualAllowedExts}"
+		th:data-max-file-size="${actualMaxSize}"
+		th:data-max-file-count="${actualMaxCount}"
+		th:data-read-only="${isReadOnly}">
+
+		<div class="upload-area">
+			<input type="file" th:id="'fileInput-' + ${uploaderId}" class="file-input" multiple="multiple">
+			<div class="file-list"></div>
+			<div th:id="'file-guide-' + ${uploaderId}" class="file-guide mt-2"></div>
+			
+			<div th:if="${!isReadOnly}" class="upload-content file_upload mt-3">
+				<button type="button" class="file-select-btn">
+					<span class="icon-upload"></span> 파일을 선택하거나 마우스로 끌어와서 업로드하세요.
+				</button>
+			</div>
+		</div>
+
+		<!-- JavaScript로 서버 설정값 전달 -->
+		<script th:inline="javascript">
+		    window.FILE_UPLOAD_CONFIG = window.FILE_UPLOAD_CONFIG || {
+		      extensionGroups: {
+		          image: /*[[${extensionGroups != null ? extensionGroups.image : ''}]]*/ '',
+		          document: /*[[${extensionGroups != null ? extensionGroups.document : ''}]]*/ '',
+		          spreadsheet: /*[[${extensionGroups != null ? extensionGroups.spreadsheet : ''}]]*/ '',
+		          presentation: /*[[${extensionGroups != null ? extensionGroups.presentation : ''}]]*/ '',
+		          archive: /*[[${extensionGroups != null ? extensionGroups.archive : ''}]]*/ '',
+		          video: /*[[${extensionGroups != null ? extensionGroups.video : ''}]]*/ ''
+		      },
+		      maxFileSize: /*[[${defaultMaxFileSize}]]*/ 0,
+		      maxFileCount: /*[[${defaultMaxFileCount}]]*/ 0,
+		      allowedExtensions: /*[[${defaultAllowedExtensions}]]*/ ''
+		    };
+		</script>
+	</div>
+</body>
+</html>

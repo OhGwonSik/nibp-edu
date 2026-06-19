@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>알림관리 > 교육자료 > 교육자료 상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <div class="table_layout02 has_editor">
+            <table>
+                <caption>교육자료 상세</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody id="list_material_detail_tbody"></tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a href="/admin/page/admin602" class="btn_basic bg_type01">목록</a>
+            <a href="javascript:;" id="btn_update" class="btn_basic bg_type02">수정</a>
+            <a href="javascript:;" id="btn_delete" class="btn_basic line_type02">삭제</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin602_2 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],        // 전체 목록
+            eduData: {},    // 교육자료 상세
+            filePath: /*[[${basicFilePath}]]*/''
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // 교육 자료 상세 정보 조회
+            this.fetchList()
+            .then((response) => {
+                this.state.eduData = response
+                // 첫 렌더
+                this.renderTable();
+            });
+
+            // 조회 수 증가
+            this.updateEduDataInqCnt();
+
+            // 이벤트 바인딩
+            this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 수정버튼 클릭
+            $("#btn_update").on("click", function (e) {
+                e.preventDefault();
+                const urlParams = new URLSearchParams(window.location.search);
+                const eduDataOid = urlParams.get('eduDataOid');
+
+                window.location.href = contextPath + `/admin/page/admin602-1?eduDataOid=${eduDataOid}`;
+            });
+
+            // 삭제버튼 클릭
+            $("#btn_delete").on("click", function (e) {
+                e.preventDefault();
+
+                uiCommon.fnShowConfirmModal('삭제하시겠습니까?', async () => {
+                    uiCommon.fnHideConfirmModal();
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const eduDataOid = urlParams.get('eduDataOid');
+
+                    if (!eduDataOid) {
+                        uiCommon.fnShowAlertModal('번호가 없습니다');
+                        return;
+                    }
+
+                    const response = await API.delete(`/api/admin/admin602/edu-datas/${eduDataOid}`);
+                    if (response === 0) {
+                        uiCommon.fnShowAlertModal('삭제 실패');
+                        return;
+                    }
+                    uiCommon.fnShowAlertModal('삭제되었습니다.', () => _this.fnGoToListPage());
+                });
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const $tbody = $("#list_material_detail_tbody");
+            $tbody.empty();
+
+            const matData = this.state.eduData;
+
+            if (!matData) {
+                $tbody.append('<tr><td colspan="4" class="tac">조회된 결과가 없습니다.</td></tr>');
+                return;
+            }
+
+            // 첨부파일 목록
+            const filePath = this.state.filePath;
+            const attachList = matData.attachList || [];
+            const fileLinks = attachList
+                    .map(file => `<a href="${filePath}${file.strgFilePath}/${file.strgFileNm}" class="a_link" download="${file.orgnlFileNm}">${file.orgnlFileNm}</a>`)
+                    .join(' ');
+
+            const tBody = `
+                <tr>
+                    <th scope="row">등록일시</th>
+                    <td colspan="3">${common.formatDateTime(matData.regDt)}</td>
+                </tr>
+                <tr>
+                    <th scope="row">제목</th>
+                    <td colspan="3">${matData.eduDataNm}</td>
+                </tr>
+                <tr>
+                    <th scope="row">공개여부</th>
+                    <td>${matData.openYn === 'Y' ? '공개' : '비공개'}</td>
+                    <th scope="row" class="bl">게시기간</th>
+                    <td>${common.formatDate(matData.bgngDt)} ~ ${common.formatDate(matData.endDt)}</td>
+                </tr>
+                <tr>
+                    <th scope="row">상단고정여부</th>
+                    <td>${matData.upendFixYn === 'Y' ? '고정' : '해제'}</td>
+                    <th scope="row" class="bl">상단고정 기간</th>
+                    <td>${common.formatDate(matData.upendFixBgngDt)} ~ ${common.formatDate(matData.upendFixEndDt)}</td>
+                </tr>
+                <tr>
+                    <th scope="row">내용</th>
+                    <td colspan="3" class="post-content">${matData.eduDataCn}</td>
+                </tr>
+                <tr>
+                    <th scope="row">파일첨부</th>
+                    <td colspan="3">${fileLinks}</td>
+                </tr>
+            `;
+
+            $tbody.append(tBody);
+        },
+
+        /**
+         * 정보 가져오기
+         */
+        fetchList: async function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const eduDataOid = urlParams.get('eduDataOid');
+
+            if (!eduDataOid) {
+                uiCommon.fnShowAlertModal('번호가 없습니다');
+                return;
+            }
+            const response = await API.get(`/api/admin/admin602/edu-datas/${eduDataOid}`);
+
+            return response;
+        },
+
+        /**
+         * 조회 수 증가
+         */
+        updateEduDataInqCnt: async function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const eduDataOid = urlParams.get('eduDataOid');
+
+            const response = await API.patch(`/api/admin/admin602/edu-datas/inq-cnt/${eduDataOid}`);
+
+        },
+
+        /**
+         * 페이지 이동 - 교육자료 목록
+         */
+        fnGoToListPage: function () {
+            window.location.href = contextPath + '/admin/page/admin602';
+        }
+    };
+
+    $(document).ready(function () {
+        admin602_2.init();
+    });
+</script>
+</body>
+</html>

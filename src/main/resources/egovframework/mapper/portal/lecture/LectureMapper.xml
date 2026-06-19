@@ -1,0 +1,856 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="egovframework.portal.lecture.mapper.LectureMapper">
+
+    <!-- 나의 교육 목록 카운트 -->
+    <select id="selectLectureListCount"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="int">
+        SELECT COUNT(0)
+        FROM ${schema}.crclm_aply A
+        JOIN ${schema}.crclm C ON C.crclm_oid = A.crclm_oid
+        WHERE A.user_oid = #{userOid}
+        AND COALESCE(C.use_yn, 'Y') = 'Y'
+
+        <!-- 교육명/기관 검색 -->
+        <if test="keyword != null and keyword != ''">
+            AND (
+            C.crclm_nm   LIKE CONCAT('%', #{keyword}, '%')
+            OR C.hst_inst_nm LIKE CONCAT('%', #{keyword}, '%')
+            OR C.ednst_nm  LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+
+        <!-- 교육일 기간 -->
+        <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+            AND C.ednst_bgng_dt &lt;= #{endDate}
+            AND COALESCE(C.ednst_end_dt, C.ednst_bgng_dt) &gt;= #{startDate}
+        </if>
+        <if test="(startDate != null and startDate != '') and (endDate == null or endDate == '')">
+            AND COALESCE(C.ednst_end_dt, C.ednst_bgng_dt) &gt;= #{startDate}
+        </if>
+        <if test="(endDate != null and endDate != '') and (startDate == null or startDate == '')">
+            AND C.ednst_bgng_dt &lt;= #{endDate}
+        </if>
+
+        <!-- 진행상태 필터 -->
+        <if test="progressStatus != null and progressStatus != '' and progressStatus != 'ALL'">
+            AND (
+            CASE
+            WHEN CURDATE() &lt;  C.rcpt_bgng_dt THEN 'ING'       -- 접수대기/접수중을 ING로 묶고 싶으면 조정
+            WHEN CURDATE() BETWEEN C.rcpt_bgng_dt AND C.rcpt_end_dt THEN 'ING'
+            WHEN CURDATE() &gt;  C.rcpt_end_dt AND CURDATE() &lt; C.ednst_bgng_dt THEN 'CLOSE'
+            WHEN CURDATE() BETWEEN C.ednst_bgng_dt AND C.ednst_end_dt THEN 'ING'
+            WHEN CURDATE() &gt;  C.ednst_end_dt THEN 'END'
+            ELSE 'ETC'
+            END = #{progressStatus}
+            )
+        </if>
+
+        <!-- 수료여부 필터 -->
+        <if test="cmcrsYn != null and cmcrsYn != '' and cmcrsYn != 'ALL'">
+            AND COALESCE(A.fnsh_yn, 'N') = #{cmcrsYn}
+        </if>
+    </select>
+
+    <!-- 나의 교육 목록 -->
+    <select id="selectMyLectureList"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+
+        <![CDATA[
+    SELECT
+      ROW_NUMBER() OVER (ORDER BY c.crclm_oid DESC) AS rowNum,
+      c.crclm_oid,
+      c.crclm_nm,
+      c.edu_mthd_cd,
+      c.edu_mthd_nm,
+      c.hst_inst_nm,
+      c.hst_inst_bgng_dt,
+      c.hst_inst_end_dt,
+      c.edu_plc,
+      c.ednst_nm,
+      c.ednst_bgng_dt,
+      c.ednst_end_dt,
+      c.lrn_hr_vl,
+      c.lrn_hr_unit,
+      c.edu_pscp_vl,
+
+      /* 신청/승인 집계 (취소 제외, 승인만 카운트) */
+      COALESCE(ap.apply_cnt,   0) AS apply_cnt,
+      COALESCE(ap.approve_cnt, 0) AS approve_cnt,
+
+      /* 진행상태 계산 (문구는 Admin201이랑 동일하게 유지) */
+      CASE
+        WHEN CURDATE() <  c.rcpt_bgng_dt THEN 'WRC'
+        WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV'
+        WHEN CURDATE() >  c.rcpt_end_dt AND CURDATE() < c.ednst_bgng_dt THEN 'RCF'
+        WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING'
+        WHEN CURDATE() >  c.ednst_end_dt THEN 'END'
+        ELSE '미정'
+      END AS progress_status,
+
+      c.edu_pscp_unit,
+      c.edu_trgt_cd,
+      c.edu_trgt_nm,
+      c.rcpt_bgng_dt,
+      c.rcpt_end_dt,
+      c.crclm_cn,
+      c.srvy_yn,
+      c.srvy_type,
+      c.srvy_bgng_dt,
+      c.srvy_end_dt,
+      c.srvy_file_oid,
+      c.sbmsn_dcmnt_esntl_type,
+      c.asmt_sbmsn_yn,
+      c.asmt_sbmsn_type,
+      c.rcpt_aprv_yn,
+      c.rcpt_aprv_type,
+      c.info_rls_yn,
+      c.info_rls_type,
+      c.reg_id,
+      c.reg_dt,
+      c.mdfcn_id,
+      c.mdfcn_dt,
+
+      /* 썸네일 정보 */
+      tf.file_oid,
+      tf.strg_file_nm,
+      tf.orgnl_file_nm,
+      tf.strg_file_path,
+      CONCAT('/', tf.strg_file_path, '/', tf.strg_file_nm) AS thumbnail_url,
+
+      /* 나의 신청 정보 */
+      a.crclm_aply_oid,
+      a.aply_stts,
+      a.aply_dt,
+      a.fnsh_yn,
+      a.fnsh_dt,
+      a.asmt_sbmsn_yn,
+      a.asmt_sbmsn_dt,
+
+      cc.prdoc_no
+    FROM ${schema}.crclm c
+    /* 나의 신청 정보 조인 */
+    JOIN ${schema}.crclm_aply a
+        ON a.crclm_oid = c.crclm_oid
+        AND a.user_oid  = #{userOid}
+        AND a.aply_stts <> '취소'
+
+    /* 신청/승인 집계 조인 (기존 Admin201 그대로 사용) */
+    LEFT JOIN (
+      SELECT
+        aa.crclm_oid,
+        COUNT(*) AS apply_cnt,
+        SUM(CASE WHEN aa.aply_stts = '승인' THEN 1 ELSE 0 END) AS approve_cnt
+      FROM ${schema}.crclm_aply aa
+      WHERE aa.aply_stts <> '취소'
+      GROUP BY aa.crclm_oid
+    ) ap ON ap.crclm_oid = c.crclm_oid
+
+    /* 썸네일 조인 */
+    LEFT JOIN ${schema}.file tf
+      ON tf.tbl_oid = c.crclm_oid
+     AND tf.tbl_nm = 'crclm'
+     AND tf.thmb_yn = 'Y'
+     AND tf.use_yn = 'Y'
+
+    /* 이수 증명서 조인 */
+    LEFT JOIN ${schema}.crclm_prdoc cc
+        ON cc.crclm_oid = c.crclm_oid
+        AND cc.user_oid   = a.user_oid
+        AND a.fnsh_yn = 'Y'
+    ]]>
+
+        <where>
+            c.use_yn = 'Y'
+            AND c.show_yn = 'Y'
+            <!-- 교육명/기관 검색 -->
+            <if test="keyword != null and  keyword != ''">
+                AND c.crclm_nm     LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+
+            <!-- 교육일 기간 조건 -->
+            <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+                AND c.ednst_bgng_dt &lt;= #{endDate}
+                AND COALESCE(c.ednst_end_dt, c.ednst_bgng_dt) &gt;= #{startDate}
+            </if>
+            <if test="(startDate != null and startDate != '') and (endDate == null or endDate == '')">
+                AND COALESCE(c.ednst_end_dt, c.ednst_bgng_dt) &gt;= #{startDate}
+            </if>
+            <if test="(endDate != null and endDate != '') and (startDate == null or startDate == '')">
+                AND c.ednst_bgng_dt &lt;= #{endDate}
+            </if>
+
+            <!-- 진행상태 필터  -->
+            <if test="progressStatus != null and progressStatus != '' and progressStatus != 'ALL'">
+                <![CDATA[
+            AND (
+              CASE
+                WHEN CURDATE() <  c.rcpt_bgng_dt THEN 'WRC'
+                WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV'
+                WHEN CURDATE() >  c.rcpt_end_dt AND CURDATE() < c.ednst_bgng_dt THEN 'RCF'
+                WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING'
+                WHEN CURDATE() >  c.ednst_end_dt THEN 'END'
+                ELSE '미정'
+              END = #{progressStatus}
+            )
+            ]]>
+            </if>
+
+            <!-- 나의 수료여부 필터 -->
+            <if test="cmcrsYn != null and cmcrsYn != '' and cmcrsYn != 'ALL'">
+                AND COALESCE(a.fnsh_yn, 'N') = #{cmcrsYn}
+            </if>
+        </where>
+
+        <![CDATA[
+    ORDER BY c.crclm_oid DESC
+    ]]>
+    </select>
+
+    <!-- 교육 목록 -->
+    <select id="selectLectureList"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        <![CDATA[
+            SELECT
+                c.crclm_oid
+                , c.crclm_nm
+                , c.edu_mthd_cd
+                , c.edu_mthd_nm
+                , c.hst_inst_nm
+                , c.hst_inst_bgng_dt
+                , c.hst_inst_end_dt
+                , c.edu_plc
+                , c.ednst_nm
+                , c.ednst_bgng_dt
+                , c.ednst_end_dt
+                , c.lrn_hr_vl
+                , c.lrn_hr_unit
+                , c.edu_pscp_vl
+                , c.edu_pscp_unit
+                , c.rcpt_bgng_dt
+                , c.rcpt_end_dt
+                , c.edu_trgt_cd
+                , c.edu_trgt_nm
+                , c.edu_pscp_unit
+                , c.edu_trgt_cd
+                , c.edu_trgt_nm
+                , c.rcpt_bgng_dt
+                , c.rcpt_end_dt
+                , c.crclm_cn
+                , c.srvy_yn
+                , c.srvy_type
+                , c.srvy_bgng_dt
+                , c.srvy_end_dt
+                , c.srvy_file_oid
+                , c.sbmsn_dcmnt_esntl_type
+                , c.asmt_sbmsn_yn
+                , c.asmt_sbmsn_type
+                , c.rcpt_aprv_yn
+                , c.rcpt_aprv_type
+                , c.info_rls_yn
+                , c.info_rls_type
+                , c.reg_id
+                , c.reg_dt
+                , c.mdfcn_id
+                , c.mdfcn_dt
+                /* 신청/승인 집계 (취소 제외, 승인만 카운트) */
+                , COALESCE(ap.apply_cnt,   0) AS apply_cnt
+                , COALESCE(ap.approve_cnt, 0) AS approve_cnt
+                /* 진행상태 계산 */
+                , CASE
+                    WHEN CURDATE() <  c.rcpt_bgng_dt THEN 'WRC'
+                    WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV'
+                    WHEN CURDATE() >  c.rcpt_end_dt AND CURDATE() < c.ednst_bgng_dt THEN 'RCF'
+                    WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING'
+                    WHEN CURDATE() >  c.ednst_end_dt THEN 'END'
+                    ELSE '미정'
+                  END AS progress_status
+                , ct.strg_file_nm
+                , ct.orgnl_file_nm
+                , ct.strg_file_path
+                , CONCAT('/', ct.strg_file_path, '/', ct.strg_file_nm) AS thumbnail_url
+            FROM ${schema}.crclm c
+        ]]>
+            <!-- 신청/승인 집계 조인 -->
+            LEFT JOIN (
+                SELECT
+                aa.crclm_oid,
+                COUNT(*) AS apply_cnt,
+                SUM(CASE WHEN aa.aply_stts = '승인' THEN 1 ELSE 0 END) AS approve_cnt
+                FROM ${schema}.crclm_aply aa
+                WHERE aa.aply_stts &lt;&gt; '취소'
+                GROUP BY aa.crclm_oid
+            ) ap ON ap.crclm_oid = c.crclm_oid
+
+            <!-- 썸네일 조인 -->
+            LEFT JOIN ${schema}.file ct
+                ON ct.tbl_oid = c.crclm_oid
+                AND ct.use_yn = 'Y'
+                AND ct.tbl_nm = 'crclm'
+        <where>
+            c.use_yn = 'Y'
+            AND c.show_yn = 'Y'
+            <!-- 교육명/기관 검색 -->
+            <if test="keyword != null and  keyword != ''">
+                AND c.crclm_nm LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <!-- 신청대상 코드 필터 (전체/빈값은 무시) -->
+            <if test="eduTrgtCd != null and eduTrgtCd != '' and eduTrgtCd != 'ALL'">
+                AND c.edu_trgt_cd = #{eduTrgtCd}
+            </if>
+        </where>
+        <![CDATA[
+            ORDER BY c.crclm_oid DESC
+        ]]>
+    </select>
+
+
+    <select id="selectMyLectureDetail"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+    <![CDATA[
+        SELECT
+            c.crclm_oid,
+            c.crclm_nm,
+            c.edu_mthd_cd,
+            c.edu_mthd_nm,
+            c.hst_inst_nm,
+            c.hst_inst_bgng_dt,
+            c.hst_inst_end_dt,
+            c.edu_plc,
+            c.ednst_nm,
+            c.ednst_bgng_dt,
+            c.ednst_end_dt,
+            c.lrn_hr_vl,
+            c.lrn_hr_unit,
+            c.edu_pscp_vl,
+            c.aply_mthd,
+
+            /* 신청/승인 집계 (취소 제외, 승인만 카운트) - 전체 기준 */
+            COALESCE(ap.apply_cnt,   0) AS apply_cnt,
+            COALESCE(ap.approve_cnt, 0) AS approve_cnt,
+
+            /* 진행상태 계산 */
+            CASE
+                WHEN CURDATE() <  c.rcpt_bgng_dt THEN 'WRC'
+                WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV'
+                WHEN CURDATE() >  c.rcpt_end_dt AND c.ednst_bgng_dt > CURDATE() THEN 'RCF'
+                WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING'
+                WHEN CURDATE() >  c.ednst_end_dt THEN 'END'
+                ELSE '미정'
+                END AS progress_status,
+
+            c.edu_pscp_unit,
+            c.edu_trgt_cd,
+            c.edu_trgt_nm,
+            c.rcpt_bgng_dt,
+            c.rcpt_end_dt,
+            c.crclm_cn,
+            c.atrt_crtr_scr,
+            c.test_scrcrtr_scr,
+            c.fnsh_crtr_scr,
+            c.srvy_yn,
+            c.srvy_type,
+            c.srvy_bgng_dt,
+            c.srvy_end_dt,
+            c.srvy_file_oid,
+            c.sbmsn_dcmnt_esntl_type,
+            c.asmt_sbmsn_yn,
+            c.asmt_sbmsn_type,
+            c.rcpt_aprv_yn,
+            c.rcpt_aprv_type,
+            c.info_rls_yn,
+            c.info_rls_type,
+            c.reg_id,
+            c.reg_dt,
+            c.mdfcn_id,
+            c.mdfcn_dt,
+            ts.srvy_oid,
+            ts.srvy_ttl,
+            tf.file_oid,
+            tf.tbl_nm,
+            tf.tbl_oid,
+            tf.strg_file_nm,
+            tf.orgnl_file_nm,
+            tf.strg_file_path,
+            tf.strg_file_cpct,
+            tf.file_type_nm,
+            tf.use_yn          AS file_use_yn,
+            tf.reg_id     AS file_reg_user_id,
+            tf.reg_dt          AS file_reg_dt,
+            tf.mdfcn_id     AS file_upd_user_id,
+            tf.mdfcn_dt          AS file_upd_dt,
+            my_apply.crclm_aply_oid,
+            my_apply.aply_stts,
+            my_apply.aply_dt,
+            my_apply.fnsh_yn,
+            my_apply.fnsh_dt,
+            my_apply.asmt_sbmsn_yn,
+            my_apply.asmt_sbmsn_dt
+        FROM ${schema}.crclm c
+         /* 현재 사용자(userOid)가 이 과정을 신청한 경우에만 조회 */
+         JOIN ${schema}.crclm_aply my_apply
+              ON my_apply.crclm_oid    = c.crclm_oid
+                  AND my_apply.user_oid      = #{userOid}
+                  AND my_apply.aply_stts <> '취소'
+
+         /* 신청/승인 집계 조인 - 전체 기준 */
+         LEFT JOIN (
+              SELECT
+                  a.crclm_oid,
+                  COUNT(*) AS apply_cnt,
+                  SUM(CASE WHEN a.aply_stts = '승인' THEN 1 ELSE 0 END) AS approve_cnt
+              FROM ${schema}.crclm_aply a
+              WHERE a.aply_stts <> '취소'
+              GROUP BY a.crclm_oid
+        ) ap ON ap.crclm_oid = c.crclm_oid
+
+            /* 설문 */
+                 LEFT JOIN ${schema}.srvy ts
+                           ON ts.srvy_oid = c.srvy_file_oid
+
+            /* 썸네일 파일 정보 */
+                 LEFT JOIN ${schema}.file tf
+                           ON tf.tbl_oid = c.crclm_oid
+                               AND tf.tbl_nm = 'crclm'
+                               AND tf.thmb_yn = 'Y'
+                               AND tf.use_yn = 'Y'
+
+        WHERE c.crclm_oid = #{crclmOid}
+            AND c.use_yn = 'Y'
+            AND c.show_yn = 'Y'
+                LIMIT 1
+        ]]>
+</select>
+
+    <select id="selectLectureDetail"
+            parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+    <![CDATA[
+        SELECT
+            c.crclm_oid,
+            c.crclm_nm,
+            c.edu_mthd_cd,
+            c.edu_mthd_nm,
+            c.hst_inst_nm,
+            c.hst_inst_bgng_dt,
+            c.hst_inst_end_dt,
+            c.edu_plc,
+            c.ednst_nm,
+            c.ednst_bgng_dt,
+            c.ednst_end_dt,
+            c.lrn_hr_vl,
+            c.lrn_hr_unit,
+            c.edu_pscp_vl,
+            c.aply_mthd,
+
+            /* 신청/승인 집계 (취소 제외, 승인만 카운트) - 전체 기준 */
+            COALESCE(ap.apply_cnt,   0) AS apply_cnt,
+            COALESCE(ap.approve_cnt, 0) AS approve_cnt,
+
+            /* 진행상태 계산 */
+            CASE
+                WHEN CURDATE() <  c.rcpt_bgng_dt THEN 'WRC'
+                WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV'
+                WHEN CURDATE() >  c.rcpt_end_dt AND c.ednst_bgng_dt > CURDATE() THEN 'RCF'
+                WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING'
+                WHEN CURDATE() >  c.ednst_end_dt THEN 'END'
+                ELSE '미정'
+                END AS progress_status,
+
+            c.edu_pscp_unit,
+            c.edu_trgt_cd,
+            c.edu_trgt_nm,
+            c.rcpt_bgng_dt,
+            c.rcpt_end_dt,
+            c.crclm_cn,
+            c.atrt_crtr_scr,
+            c.test_scrcrtr_scr,
+            c.fnsh_crtr_scr,
+            c.srvy_yn,
+            c.srvy_type,
+            c.srvy_bgng_dt,
+            c.srvy_end_dt,
+            c.srvy_file_oid,
+            c.sbmsn_dcmnt_esntl_type,
+            c.asmt_sbmsn_yn,
+            c.asmt_sbmsn_type,
+            c.rcpt_aprv_yn,
+            c.rcpt_aprv_type,
+            c.info_rls_yn,
+            c.info_rls_type,
+            c.reg_id,
+            c.reg_dt,
+            c.mdfcn_id,
+            c.mdfcn_dt,
+            ts.srvy_oid,
+            ts.srvy_ttl,
+            tf.file_oid,
+            tf.tbl_nm,
+            tf.tbl_oid,
+            tf.strg_file_nm,
+            tf.orgnl_file_nm,
+            tf.strg_file_path,
+            tf.strg_file_cpct,
+            tf.file_type_nm,
+            tf.use_yn          AS file_use_yn,
+            tf.reg_id     AS file_reg_user_id,
+            tf.reg_dt          AS file_reg_dt,
+            tf.mdfcn_id     AS file_upd_user_id,
+            tf.mdfcn_dt          AS file_upd_dt
+        FROM ${schema}.crclm c
+
+                 /* 신청/승인 집계 조인 - 전체 기준 */
+                 LEFT JOIN (
+            SELECT
+                a.crclm_oid,
+                COUNT(*) AS apply_cnt,
+                SUM(CASE WHEN a.aply_stts = '승인' THEN 1 ELSE 0 END) AS approve_cnt
+            FROM ${schema}.crclm_aply a
+            WHERE a.aply_stts <> '취소'
+            GROUP BY a.crclm_oid
+        ) ap ON ap.crclm_oid = c.crclm_oid
+
+        ]]>
+            /* 설문 */
+                 LEFT JOIN ${schema}.srvy ts
+                           ON ts.srvy_oid = c.srvy_file_oid
+
+            /* 썸네일 파일 정보 */
+                 LEFT JOIN ${schema}.file tf
+                           ON tf.tbl_oid = c.crclm_oid
+                               AND tf.tbl_nm = 'crclm'
+                               AND tf.thmb_yn = 'Y'
+                               AND tf.use_yn = 'Y'
+
+        WHERE c.crclm_oid = #{crclmOid}
+          AND c.use_yn = 'Y'
+          <if test='isAdmin == null and isAdmin !="Y"'>
+          	  AND c.show_yn = 'Y'
+          </if>
+            LIMIT 1
+</select>
+
+    <insert id="insertUserCourseCompletion" parameterType="map">
+        INSERT INTO ${schema}.crclm_cmcrs_mng (
+            crclm_oid,
+            crclm_aply_oid,
+            user_oid,
+            user_id,
+            user_nm,
+            brdt,
+            mpno,
+            email,
+            inst_nm,
+            crclm_nm,
+            crclm_plc,
+            crclm_bgng_dt,
+            crclm_end_dt,
+            edu_day_cnt,
+            lrn_hr_vl,
+            lrn_hr_unit,
+            atndc_day_cnt,
+            absnc_day_cnt,
+            ltns_day_cnt,
+            erlv_day_cnt,
+            atrt,
+            asmt_sbmsn_yn,
+            asmt_scr,
+            test_scr,
+            whol_scr,
+            cmcrs_yn,
+            cmcrs_stts,
+            reg_id,
+            mdfcn_id
+        )
+        SELECT
+            tc.crclm_oid,
+            tca.crclm_aply_oid,
+            tu.user_oid,
+            tu.user_id,
+            tu.user_nm_korn,
+            tu.brdt,
+            CONCAT(
+                COALESCE(tu.mpno_pfx, ''),
+                CASE WHEN tu.mpno_pfx IS NOT NULL AND tu.mpno_pfx != '' THEN '-' ELSE '' END,
+                COALESCE(tu.mpno_mid, ''),
+                CASE WHEN tu.mpno_mid IS NOT NULL AND tu.mpno_mid != '' THEN '-' ELSE '' END,
+                COALESCE(tu.mpno_sfx, '')
+            ),
+            CONCAT(COALESCE(tu.eml_lcal, ''), CASE WHEN tu.eml_lcal IS NOT NULL THEN '@' ELSE '' END,
+                   COALESCE(tu.eml_dmn, '')),
+            tca.ogdp_inst_nm,
+            tc.crclm_nm,
+            tc.edu_plc,
+			tc.ednst_bgng_dt,
+        	tc.ednst_end_dt,
+            (SELECT COUNT(DISTINCT crclm_prgrm_oid) FROM ${schema}.crclm_prgrm WHERE crclm_oid = #{crclmOid}),
+            tc.lrn_hr_vl,
+            tc.lrn_hr_unit,
+            (SELECT COUNT(DISTINCT crclm_prgrm_oid)
+             FROM ${schema}.crclm_atndc
+             WHERE crclm_oid = #{crclmOid}
+               AND user_oid = tu.user_oid
+               AND atndc_stts = '출석'),
+            0, -- absnc_day_cnt (자동 수료는 결석 0)
+            0, -- ltns_day_cnt
+            0, -- erlv_day_cnt
+            0, -- atrt (자동 수료는 출석률 100% 일단 0 처리)
+            tc.asmt_sbmsn_yn,
+            NULL, -- asmt_scr
+            NULL, -- test_scr
+            NULL, -- whol_scr
+            'N', -- fnsh_yn
+            '진행중', -- cmcrs_stts (enum 값 확인 필요)
+            #{regId},
+            #{mdfcnId}
+        FROM ${schema}.crclm_aply tca
+                 INNER JOIN ${schema}.user tu ON tu.user_oid = tca.user_oid
+                 INNER JOIN ${schema}.crclm tc ON tc.crclm_oid = tca.crclm_oid
+        WHERE tca.crclm_oid = #{crclmOid}
+          AND tca.crclm_aply_oid = #{crclmAplyOid}
+          AND tca.aply_stts = '승인'
+          AND tu.user_id = #{userId}
+          -- 이미 수료 처리되지 않은 경우만 삽입
+          AND NOT EXISTS (
+            SELECT 1
+            FROM ${schema}.crclm_cmcrs_mng cc
+            WHERE cc.crclm_aply_oid = tca.crclm_aply_oid
+        )
+    </insert>
+
+    <!-- 수료증 출력 -->
+    <select id="selectCertificationReport"
+        parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap"
+        resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        /* selectAdmin402Report */
+        SELECT cert.prdoc_no AS certId
+			, cm.crclm_nm AS courseNm
+			, ca.user_nm AS userNm
+			, cert.inst_nm AS eduOrgNm
+			, DATE_FORMAT(cert.issu_dt, '%Y년 %m월 %d일') AS issueDtKr
+			, CAST(YEAR(NOW()) AS CHAR) AS currentYear
+		FROM ${schema}.crclm_prdoc cert 
+		INNER JOIN ${schema}.crclm_aply ca
+			ON ca.crclm_aply_oid = cert.crclm_aply_oid
+			AND ca.crclm_oid = cert.crclm_oid
+			AND ca.user_oid = cert.user_oid
+		INNER JOIN ${schema}.crclm cm
+			ON cm.crclm_oid = cert.crclm_oid
+		INNER JOIN ${schema}.crclm_cmcrs_mng com
+			ON com.crclm_aply_oid = cert.crclm_aply_oid
+			AND com.user_oid = cert.user_oid
+			AND com.crclm_oid = cert.crclm_oid
+        <where>
+            <if test='prdocNo != null and prdocNo != ""'>
+                AND cert.prdoc_no = #{prdocNo}
+            </if>
+        </where>
+    </select>
+
+    <!-- 이미 course에 등록된 사용자가 있는지 체크 -->
+    <select id="selectExistApplyUser" parameterType="egovframework.portal.lecture.domain.CourseApplyRequestDto" resultType="int">
+        /* selectExistApplyUser */
+        <![CDATA[
+        SELECT
+            COUNT(*)
+        FROM
+            ${schema}.crclm_aply
+        WHERE
+            crclm_oid = #{crclmOid}
+            AND user_oid = #{userOid}
+            AND aply_stts <> '취소'
+        ]]>
+    </select>
+
+    <!-- 이미 course에 등록되었지만 취소한 교윽 데이터-->
+    <select id="selectCanceledApply"
+            parameterType="map"
+            resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        SELECT
+            crclm_aply_oid,
+            aply_stts,
+            prctr_type,
+            worker_type_etc,
+            ccps_yn,
+            ccps_task_expln
+        FROM ${schema}.crclm_aply
+        WHERE crclm_oid = #{crclmOid}
+          AND user_oid   = #{userOid}
+          AND aply_stts = '취소'
+        ORDER BY crclm_aply_oid DESC
+            LIMIT 1
+    </select>
+
+    <!-- 이미 course에 등록되었지만 취소한 교윽을 다시 신청할때 -->
+    <update id="updateCourseApplyReapply"
+            parameterType="map">
+        UPDATE ${schema}.crclm_aply
+        SET
+        	sbmsn_dcmnt_yn      = #{sbmsnDcmntYn},
+        	sbmsn_dcmnt_file_oid = #{sbmsnDcmntFileOid},
+            aply_stts    = #{aplyStts},
+            prctr_type     = #{prctrType},
+            worker_type_etc = #{workerTypeEtc},
+            ccps_yn         = #{ccpsYn},
+            ccps_task_expln   = #{ccpsTaskExpln},
+            mdfcn_id     = #{mdfcnId},
+            mdfcn_dt          = NOW()
+        WHERE crclm_aply_oid = #{crclmAplyOid}
+    </update>
+
+    <insert id="insertCourseApply" useGeneratedKeys="true" keyProperty="crclmAplyOid" keyColumn="crclm_aply_oid">
+        INSERT INTO ${schema}.crclm_aply (
+            crclm_oid, user_oid, user_id, user_nm, email, mpno, ogdp_inst_nm,
+            prctr_type, worker_type_etc, ccps_yn, ccps_task_expln,
+            sbmsn_dcmnt_yn, sbmsn_dcmnt_file_oid,
+            aply_stts,
+            reg_id
+        ) VALUES (
+                     #{crclmOid}, #{userOid}, #{userId}, #{userNm}, #{email}, #{mpno}, #{instNm},
+                     #{prctrType}, #{workerTypeEtc}, #{ccpsYn}, #{ccpsTaskExpln},
+                     #{sbmsnDcmntYn}, #{sbmsnDcmntFileOid},
+                     #{aplyStts},
+                     #{regId}
+                 )
+    </insert>
+    
+    <!-- 수강신청 - 수강의 자동 승인 여부 확인 -->
+    <select id="selectCourSercptApprovalYn" resultType="egovframework.portal.lecture.domain.LectureDto">
+    	/* selectCourSercptApprovalYn */
+    	SELECT
+    		crclm_oid, rcpt_aprv_yn
+    	FROM
+    		${schema}.crclm
+    	WHERE
+    		crclm_oid = #{crclmOid}
+    </select>
+
+    <!-- 수강신청 - 정원 초과 여부 확인 -->
+    <select id="selectCourseApplyOverYn" resultType="int">
+        /* selectCourseApplyOverYn */
+        WITH course_approval AS(
+            SELECT
+                #{crclmOid} AS crclm_oid,
+                COUNT(1) AS approval_people
+            FROM
+                ${schema}.crclm_aply
+            WHERE
+                crclm_oid = #{crclmOid}
+              AND aply_stts = '승인'
+        )
+        SELECT
+            ca.approval_people <![CDATA[<]]> tc.edu_pscp_vl
+             , ca.approval_people
+             , tc.edu_pscp_vl
+        FROM
+            ${schema}.crclm tc
+                INNER JOIN course_approval ca ON
+                ca.crclm_oid = tc.crclm_oid
+        WHERE
+            tc.crclm_oid = #{crclmOid}
+    </select>
+
+    <update id="cancelMyLecture">
+        UPDATE
+            ${schema}.crclm_aply
+        SET
+            aply_stts = '취소',
+            sbmsn_dcmnt_yn = 'N', 
+            sbmsn_dcmnt_file_oid = NULL,
+            mdfcn_id = #{userId},
+            mdfcn_dt = NOW()
+        WHERE
+            crclm_aply_oid = #{crclmAplyOid}
+    </update>
+    
+    <delete id="cancelDeleteMyLecture">
+    	DELETE 
+    		FROM ${schema}.crclm_aply
+    	WHERE
+    		crclm_aply_oid = #{crclmAplyOid}
+    </delete>    
+    
+    <delete id="deleteMyLectureCrclmCmcrsMng">
+        DELETE FROM ${schema}.crclm_cmcrs_mng
+        WHERE crclm_aply_oid = #{crclmAplyOid}
+          AND cmcrs_yn = 'N'
+    </delete>    
+
+    <select id="selectLectureApplyByNo" resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        SELECT
+            ca.crclm_aply_oid,
+            ca.crclm_oid,
+            ca.user_oid,
+            ca.user_id,
+            ca.aply_stts,
+            ca.aply_dt,
+            ca.fnsh_yn,
+            CASE
+	            WHEN CURDATE() <![CDATA[ < ]]> c.rcpt_bgng_dt THEN 'WRC'
+	            WHEN CURDATE() BETWEEN c.rcpt_bgng_dt AND c.rcpt_end_dt THEN 'RCV'
+	            WHEN CURDATE() > c.rcpt_end_dt AND CURDATE() <![CDATA[ < ]]> c.ednst_bgng_dt THEN 'RCF'
+	            WHEN CURDATE() BETWEEN c.ednst_bgng_dt AND c.ednst_end_dt THEN 'ING'
+	            WHEN CURDATE() > c.ednst_end_dt THEN 'END'
+            ELSE '미정'
+        END AS progressStatus
+        FROM ${schema}.crclm_aply ca
+        INNER JOIN ${schema}.crclm c ON c.crclm_oid = ca.crclm_oid
+        WHERE crclm_aply_oid = #{crclmAplyOid}
+    </select>
+    
+    <!-- 사용자의 수강신청 제출 서류(수료증) 정보를 조회 -->
+    <select id="selectUserCourseApplyCertificate" resultType="egovframework.portal.lecture.domain.UserCertificateDto">
+    	SELECT 
+		    tca.crclm_aply_oid,
+		    tca.crclm_oid,
+		    tca.user_nm,
+		    tca.sbmsn_dcmnt_yn,
+		    tca.sbmsn_dcmnt_file_oid AS userCertificateNo,
+		    tf.orgnl_file_nm,
+		    tf.strg_file_nm,
+		    tf.strg_file_path,
+		    tf.strg_file_cpct,
+		    tf.file_type_nm,
+		    tf.reg_dt
+		FROM
+			${schema}.crclm_aply tca
+		LEFT JOIN ${schema}.file tf ON
+			tca.sbmsn_dcmnt_file_oid = tf.file_oid
+		WHERE 
+			tca.user_oid = #{userOid}
+			AND tca.crclm_aply_oid = #{crclmAplyOid}
+		  	AND tca.sbmsn_dcmnt_yn = 'Y'
+		  	AND tca.sbmsn_dcmnt_file_oid IS NOT NULL
+    </select>
+    
+    <!-- 수강 취소 - 수강 신청시 이수증 업로드한 정보 삭제 -->
+    <delete id="deleteCertificateFiles">
+ 		DELETE FROM ${schema}.file WHERE tbl_nm = #{tblNm} AND tbl_oid = #{tblOid} AND file_oid = #{fileOid}
+    </delete>
+
+    <!-- 출석 정보 조회 -->
+    <select id="selectAttendanceList" resultType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        SELECT
+            att.crclm_atndc_oid,
+            att.crclm_oid,
+            att.user_oid,
+            att.crclm_prgrm_oid,
+            att.atndc_stts,
+            prog.crclm_prgrm_dt,
+            prog.crclm_prgrm_nm
+        FROM ${schema}.crclm_atndc att
+        INNER JOIN ${schema}.crclm_prgrm prog
+            ON att.crclm_prgrm_oid = prog.crclm_prgrm_oid
+        WHERE att.crclm_oid = #{crclmOid}
+          AND att.user_oid = #{userOid}
+        ORDER BY prog.crclm_prgrm_dt ASC
+    </select>
+
+</mapper>

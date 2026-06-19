@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin100.mapper.Admin102Mapper">
+	<select id="selectUserWithFilter" parameterType="egovframework.admin.admin100.domain.Admin102filterDto" resultType="egovframework.admin.admin100.domain.Admin102ResponseDto">
+		<!-- selectUserWithFilter -->
+		SELECT
+		user_oid,
+		user_id,
+		user_nm_korn,
+		user_nm_eng,
+		CONCAT(eml_lcal, '@', eml_dmn) AS email,
+		CONCAT(mpno_pfx, '-', ${schema}.fn_decrypt_aes(mpno_mid, #{secretKey}), '-', mpno_sfx) AS mpno,
+		inst_nm,
+		use_yn,
+		DATE_FORMAT(reg_dt, '%Y-%m-%d') AS reg_dt,
+		DATE_FORMAT(last_login_dt, '%Y-%m-%d') AS last_login_dt
+		FROM
+		${schema}.user
+		WHERE
+		user_stts = 'EXPIRED'
+		AND user_authrt = 'USER'
+		<if test="filter.userNmKorn != null and filter.userNmKorn != ''">
+			AND UPPER(user_nm_korn) LIKE CONCAT('%', UPPER(#{filter.userNmKorn}), '%')
+		</if>
+		<if test="filter.emlLcal != null and filter.emlLcal != ''">
+			AND UPPER(eml_lcal) LIKE CONCAT('%', UPPER(#{filter.emlLcal}), '%')
+		</if>
+		<if test="filter.emlDmn != null and filter.emlDmn != ''">
+			AND UPPER(eml_dmn) LIKE CONCAT('%', UPPER(#{emlDmn}), '%')
+		</if>
+		<if test="filter.mpno != null and filter.mpno != ''">
+			AND CONCAT(mpno_pfx, ${schema}.fn_decrypt_aes(mpno_mid, #{secretKey}), mpno_sfx) LIKE CAST(CONCAT('%', #{filter.mpno}, '%') AS CHAR)  collate utf8mb4_unicode_ci
+		</if>
+		<if test="filter.instNm != null and filter.instNm != ''">
+			AND UPPER(inst_nm) LIKE CONCAT('%', UPPER(#{filter.instNm}), '%')
+		</if>
+		<if test="filter.lastLoginDt != null">
+			AND DATE_FORMAT(last_login_dt, '%Y-%m-%d') <![CDATA[<= ]]> #{filter.lastLoginDt}
+		</if>
+	</select>
+
+	<select	id="selectAdmin102_1UserDetail" parameterType="egovframework.admin.admin100.domain.Admin102_1ReqeustUserDetailDto" resultType="egovframework.admin.admin100.domain.Admin102_1ResponseUserDetailDto">
+		<!-- selectAdmin102_1UserDetail -->
+		SELECT
+		user_oid,
+		user_id,
+		user_nm_korn,
+		user_nm_eng,
+		brdt,
+		mpno_pfx,
+		mpno_mid,
+		mpno_sfx,
+		eml_lcal,
+		eml_dmn,
+		inst_oid,
+		inst_nm,
+		dept_nm,
+		jbps_nm,
+		use_yn,
+		eml_rcptn_agre_yn
+		FROM
+		${schema}.user
+		WHERE
+		user_oid = #{userOid}
+		AND user_id = #{userId}
+		AND user_stts = 'EXPIRED'
+	</select>
+
+	<update id="updateExpiredUser" parameterType="java.util.List">
+		<!-- updateExpiredUser -->
+		UPDATE
+		${schema}.user
+		SET
+		user_stts = 'ACTIVE',
+		last_login_dt = NOW()
+		WHERE
+		user_oid IN
+		<foreach collection="list" item="userOid" open="(" separator="," close=")">
+			#{userOid}
+		</foreach>
+		AND user_stts = 'EXPIRED'
+	</update>
+</mapper>

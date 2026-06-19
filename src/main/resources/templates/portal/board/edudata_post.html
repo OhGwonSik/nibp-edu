@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육지원 > 교육자료 > 교육자료 상세</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">교육자료</h3>
+    <div class="board_wrap">
+        <div class="board_view">
+            <div class="board_view_header">
+                <h4 class="title" th:text="${eduDataPost.eduDataNm}"></h4>
+                <em class="board_date">등록일 <em th:text="${#temporals.format(eduDataPost.regDt, 'yyyy-MM-dd')}"></em></em>
+            </div>
+            <div class="board_content post-content" th:utext="${eduDataPost.eduDataCn}"></div>
+            <div class="attachment">
+                <h5>첨부파일</h5>
+                <span th:if="${#lists.isEmpty(eduDataPost.attachments)}">첨부파일이 없습니다.</span>
+
+                <ul th:if="${eduDataPost.attachments != null and !#lists.isEmpty(eduDataPost.attachments)}">
+                    <li th:each="file : ${eduDataPost.attachments}">
+                        <a th:href="@{|${basicFilePath}${file.strgFilePath}/${file.strgFileNm}|}" class="file_link" th:attr="download=${file.orgnlFileNm}">
+                            <i class="ico_file">첨부아이콘</i>
+                            <span th:text="${file.orgnlFileNm}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="btn_wrap mt20">
+                <a th:href="@{/board/edudata}" class="btn_basic bg_green02 wp100">목록</a>
+            </div>
+        </div>
+        <div class="pagination">
+            <p class="prev">
+                <span class="name">이전글</span>
+                <span class="text">
+                    <a class="link" th:if="${eduDataPost.prevEduData != null}"
+                       th:href="@{/board/edudata/post(eduDataOid=${eduDataPost.prevEduData.eduDataOid})}"
+                       th:text="${eduDataPost.prevEduData.eduDataNm}"></a>
+                    <em th:unless="${eduDataPost.prevEduData != null}">현재 페이지가 첫번째 페이지입니다.</em>
+                </span>
+            </p>
+            <p class="next">
+                <span class="name">다음글</span>
+                <span class="text">
+                    <a class="link" th:if="${eduDataPost.nextEduData != null}"
+                       th:href="@{/board/edudata/post(eduDataOid=${eduDataPost.nextEduData.eduDataOid})}"
+                       th:text="${eduDataPost.nextEduData.eduDataNm}"></a>
+                    <em th:unless="${eduDataPost.nextEduData != null}">현재 페이지가 마지막 페이지입니다.</em>
+                </span>
+            </p>
+        </div>
+    </div>
+</div>
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    $(function () {
+        let data = /*[[${eduDataPost}]]*/ {};
+    })
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>통계 > 교육 과정별 통계</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin702SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="datepicker1">기간</label>
+                <div class="flex_col"><span class="datepicker"><input type="text" value="시작일" id="admin701EduOrgStartDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span> ~ <span class="datepicker"><input type="text" value="종료일" id="admin701EduOrgEndDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span></div>
+            </li>
+            <li>
+                <label for="lab_01">교육방법</label>
+                <select id="lab_01" title="사용자 유형 선택">
+                	<option value="">전체</option>
+                    <option value="ONLINE">비대면교육</option>
+                    <option value="OFFLINE">대면교육</option>
+                    <option value="ELEARNING">이러닝</option>
+                </select>
+            </li>
+        </ul>
+        <div class="s_wrap"><a id="admin702SearchBtn" class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>조회기간 : <strong id="admin702Period"> ~ </strong></p>
+            <div class="table_top_btn">
+                <a href="javascript:;" id="admin702ExlDownBtn" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>교육 과정별 통계</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: 12%;">
+                    <col style="width: auto;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">교육방법</th>
+                    <th scope="col">교육과정</th>
+                    <th scope="col">신청자수</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">수료율</th>
+                </tr>
+                </thead>
+                <tbody id="completion_rate_list_container"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin702 = {
+
+   		/**
+         * 상태
+         */
+        state: {
+            all: [],        // 전체 목록
+            //pageInfo(페이징)
+            page: 1,  // 현재 페이지 번호
+            size: 10, // 한 페이지당 표시할 데이터 개수
+            total: 0, // 전체 데이터 총 개수
+            pages: 0 // 전체 페이지 수 (total / size)
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+        	
+            uiCommon.datepicker.init('#admin701EduOrgStartDt', {
+                onSelect: function(selectedDate) {
+                    // 시작일 선택 시 종료일의 최소 날짜를 시작일로 설정
+                    $('#admin701EduOrgEndDt').datepicker('option', 'minDate', selectedDate);
+
+                    // 종료일이 이미 선택되어 있고 시작일보다 빠른 경우 경고
+                    const endDate = $('#admin701EduOrgEndDt').val();
+                    if (endDate && selectedDate > endDate) {
+                        uiCommon.fnShowAlertModal('시작일은 종료일보다 빨라야 합니다.', function() {
+                            $('#admin701EduOrgStartDt').val('');
+                        });
+                    }
+                    _this.state.page = 1;
+                    _this.searchCourseStatistics();
+                }
+            });
+
+            // 종료일 datepicker 초기화
+            uiCommon.datepicker.init('#admin701EduOrgEndDt', {
+                onSelect: function(selectedDate) {
+                    // 종료일 선택 시 시작일의 최대 날짜를 종료일로 설정
+                    $('#admin701EduOrgStartDt').datepicker('option', 'maxDate', selectedDate);
+
+                    // 시작일이 이미 선택되어 있고 종료일보다 늦은 경우 경고
+                    const startDate = $('#admin701EduOrgStartDt').val();
+                    if (startDate && startDate > selectedDate) {
+                        uiCommon.fnShowAlertModal('종료일은 시작일보다 늦어야 합니다.', function() {
+                            $('#admin701EduOrgEndDt').val('');
+                        });
+                    }
+                    _this.state.page = 1;
+                    _this.searchCourseStatistics();
+                }
+            });    
+            
+            const today = new Date();
+			const weekAgo = new Date();
+			weekAgo.setDate(today.getDate() - 7);
+			
+            $('#admin701EduOrgStartDt').datepicker('setDate', weekAgo);
+            $('#admin701EduOrgEndDt').datepicker('setDate', today);
+
+            const saved = SearchState.restoreForm('admin702', '#admin702SearchWrap');
+            if (saved) {
+                this.state.page = saved._extra.page || 1;
+            }
+
+            // 더미 데이터
+            await this.searchCourseStatistics();
+
+            // 이벤트 바인딩
+            this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 검색 버튼 클릭
+	        document.querySelector("#admin702SearchBtn").addEventListener("click", async function (e) {
+	            e.preventDefault();
+	            _this.state.page = 1;
+	            await _this.searchCourseStatistics();
+	        });
+
+            // 엑셀 다운로드 버튼 클릭
+            $("#admin702ExlDownBtn").off("click").on("click", async function (e) {
+                e.preventDefault();
+
+                const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                    title: '엑셀 다운로드 요청',
+                    defaultValue: '',
+                    placeholder: '사유 입력',
+                });
+
+                
+                // 취소 시 조용히 종료
+                if (reason === null) {
+                    return;
+                }
+
+                // 빈 값 체크
+                if (reason.trim() === '') {
+                    uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                    return;
+                }
+
+                // 2자 미만 체크
+                if (reason.trim().length < 2) {
+                    uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                    return;
+                }
+
+                const params = {
+                    pageId: 'admin702',
+                    ednstBgngDt: document.querySelector("#admin701EduOrgStartDt").value,
+                    ednstEndDt: document.querySelector("#admin701EduOrgEndDt").value,
+                    eduMthdCd: document.querySelector("#lab_01").value,
+                    reason: reason.trim()
+                };
+
+                try {
+                    await API.excelDownload('/api/admin/admin702/course/statistics/excel/export', params,  {showLoading: true});
+                } catch(err) {
+                    console.error(err);
+                    uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+                }
+            });
+            
+            // 교육명 클릭
+            document.querySelector("#completion_rate_list_container").addEventListener("click", function (e) {
+                if (e.target.classList.contains("edu_link")) {
+                    e.preventDefault();
+                    const eduId = Number(e.target.dataset.id);
+                    _this.fnGoToDetail(eduId);
+                }
+            });           
+            
+            
+            // 검색영역 전체 엔터 이벤트
+            document.getElementById("admin702SearchWrap").addEventListener('keydown', e => {
+                if(e.key !== 'Enter') {
+                    return;
+                }
+                if (e.target.matches('input[type="text"], select')) {
+                    e.preventDefault();
+                    _this.state.page = 1;
+                    _this.searchCourseStatistics();
+                }
+            });
+            // 검색영역 변경 이벤트
+            document.getElementById("admin702SearchWrap").addEventListener('change', e => {
+                if (e.target.matches('select, input[type="radio"]')) {
+                    e.preventDefault();
+                    _this.state.page = 1;
+                    _this.searchCourseStatistics();
+                }
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+
+            uiCommon.pagination.render({
+                currentPage: _this.state.page,
+                totalPages: _this.state.pages,
+                onPageChange: function (page) {
+                    _this.state.page = page;
+                    _this.searchCourseStatistics();
+                }
+            });
+        },
+
+        /**
+         * 테이블 렌더링
+         */
+        renderTable: function () {
+            const tbody = document.querySelector("#completion_rate_list_container");
+            tbody.innerHTML = "";
+
+            const list = this.state.all;
+
+            if (list.length === 0) {
+                tbody.insertAdjacentHTML(
+                    "beforeend",
+                    `<tr><td class="tac" colspan="7">조회된 결과가 없습니다.</td></tr>`
+                );
+                return;
+            }
+
+            let html = '';
+            
+            list.forEach((item, index) => {
+
+                // 수료율 표시
+                const rate = (item.completeRt != null)
+                        ? `${Number(item.completeRt).toFixed(1)}%`
+                        : "0%";
+                const rowNum = ((this.state.page - 1) * this.state.size) + index + 1;
+                html += `
+                    <tr>
+                        <td class="tac">${rowNum}</td>
+                        <td class="tac">${item.eduMthdNm ?? ""}</td>
+                        <td class="tal">
+	                       <a href="#" class="a_link edu_link" data-id="${item.crclmOid}">
+	                          ${item.crclmNm ?? ""}
+	                       </a>
+	                   </td>
+                        <td class="tac">${item.aplyCnt ?? 0}</td>
+                        <td class="tac">${item.fnshCnt ?? 0}</td>
+                        <td class="tac">${item.unfnshCnt ?? 0}</td>
+                        <td class="tac">${rate}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        },
+        
+        /**
+         * 페이지 이동 - 수강 상세 정보
+         */
+        fnGoToDetail: function (eduId) {
+            const targetEdu = this.state.all.find(item => item.crclmOid === eduId);
+            if (!targetEdu) {
+            	uiCommon.fnShowAlertModal('상세 정보를 찾을 수 없습니다.');
+                return;
+            }
+            // 상세 페이지로 이동
+            window.location.href = contextPath + `/admin/page/admin702-1?crclmOid=${targetEdu.crclmOid}`;
+        },        
+
+        /**
+         * 통계 검색
+         */
+        searchCourseStatistics: async function () {
+            SearchState.saveForm('admin702', '#admin702SearchWrap', { page: this.state.page });
+            const params = {
+                page: this.state.page,
+                size: this.state.size,
+                ednstBgngDt: document.querySelector("#admin701EduOrgStartDt").value,
+                ednstEndDt: document.querySelector("#admin701EduOrgEndDt").value,
+                eduMthdCd: document.querySelector("#lab_01").value
+            };
+            
+            const period = document.querySelector("#admin702Period");
+            if (period) {
+                period.textContent = (params.ednstBgngDt ? params.ednstBgngDt : '') + ((params.ednstBgngDt || params.ednstEndDt) ? ' ~ ' : '전체기간') + (params.ednstEndDt ? params.ednstEndDt : '');
+            }            
+
+            const data = await API.get(`/api/admin/admin702/course/statistics/list?`, params, {showLoading: true});
+
+            this.state.all = data.list;
+            this.state.total = data.total;
+            this.state.pages = data.pages;
+
+            this.renderTable();
+            this.renderPagination();
+        }        
+    };
+
+    $(document).ready(function () {
+        admin702.init();
+    });
+</script>
+</body>
+</html>

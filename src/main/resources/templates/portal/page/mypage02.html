@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지 > 회원탈퇴</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">회원탈퇴</h3>
+    <div class="line_box">
+        <p>
+            회원 탈퇴 후에는 교육시스템 이용이 제한되며,
+            <b class="c_red">기존 수강 내역이 모두 삭제되어 수료증 발급이 불가합니다.</b><br>
+            정말로 탈퇴를 진행하시겠습니까?
+        </p>
+
+        <div class="input_form02 line_none mt0">
+            <div class="radio-box mb20 tac_j"
+                 role="radiogroup"
+                 aria-required="true"
+                 aria-describedby="withdraw_choice_help">
+                <span>
+                    <input type="radio" id="radio_01_01" name="radio_01" value="Y">
+                    <label for="radio_01_01">네, 탈퇴하겠습니다.</label>
+                </span>
+                <span>
+                    <input type="radio" id="radio_01_02" name="radio_01" value="N">
+                    <label for="radio_01_02">아니오, 탈퇴하지 않겠습니다.</label>
+                </span>
+                <i class="hidden">필수 입력</i>
+                <p id="withdraw_choice_help" class="hidden">
+                    탈퇴 여부를 선택해야 다음 단계로 진행할 수 있습니다.
+                </p>
+            </div>
+
+            <ul>
+                <li>
+                    <label for="user_pw" class="point">
+                        비밀번호를 입력하세요.
+                        <i class="hidden">필수 입력</i>
+                    </label>
+                    <div class="input_form_wrap">
+                        <input type="password"
+                               id="user_pw"
+                               title="비밀번호를 입력"
+                               autocomplete="current-password"
+                               aria-required="true"
+                               required>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="btn_wrap mt10">
+                <a href="javascript:;" id="btn_withdraw_confirm" class="btn_basic bg_silver">확인</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const mypage02 = {
+
+        init: function () {
+            this.initEvent();
+        },
+
+        initEvent: function () {
+            const btnConfirm = document.getElementById("btn_withdraw_confirm");
+            const radioYes   = document.getElementById("radio_01_01");
+            const radioNo    = document.getElementById("radio_01_02");
+            const pwdInput   = document.getElementById("user_pw");
+
+            if (!btnConfirm) return;
+
+            // 엔터키로도 확인 버튼 동작
+            if (pwdInput) {
+                pwdInput.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        btnConfirm.click();
+                    }
+                });
+            }
+
+            btnConfirm.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                // 1) 탈퇴 여부 선택 체크
+                if (!radioYes.checked && !radioNo.checked) {
+                    uiCommon.fnShowAlertModal("탈퇴 여부를 선택해 주세요.", function () {
+                        radioYes?.focus();
+                    });
+                    return;
+                }
+
+                // 2) "아니오" 선택 시 → 마이페이지로 복귀
+                if (radioNo.checked) {
+                    window.location.href = contextPath + "/page/mypage01";
+                    return;
+                }
+
+                // 3) 비밀번호 입력 체크
+                const pswd = (pwdInput && pwdInput.value) ? pwdInput.value.trim() : "";
+                if (!pswd) {
+                    uiCommon.fnShowAlertModal("비밀번호를 입력해 주세요.", function () {
+                        pwdInput?.focus();
+                    });
+                    return;
+                }
+
+                // 4) 최종 확인
+                uiCommon.fnShowConfirmModal(
+                    "정말로 회원 탈퇴를 진행하시겠습니까?\n탈퇴 후에는 수강 내역 및 수료증 발급이 불가능합니다.",
+                    async function () {
+                        uiCommon.fnHideConfirmModal();
+                        await mypage02.requestWithdraw(pswd);
+                    }
+                );
+            });
+        },
+
+        requestWithdraw: async function (currentPswd) {
+            try {
+                const result = await API.post(
+                    "/api/user/portal/mypage/withdraw",
+                    { currentPswd: currentPswd }
+                );
+
+                if (typeof result === "number" && result > 0) {
+                    uiCommon.fnShowAlertModal("회원 탈퇴가 완료되었습니다.", function () {
+                        window.location.href = contextPath + "/main";
+                    });
+                } else {
+                    uiCommon.fnShowAlertModal("회원 탈퇴 처리 중 오류가 발생했습니다.");
+                }
+            } catch (error) {
+                console.error("withdraw request error:", error);
+
+                let fileExpln = "회원 탈퇴 처리 중 오류가 발생했습니다.";
+                if (error.response && error.response.data && error.response.data.message) {
+                    fileExpln = error.response.data.message;
+                } else if (error.message) {
+                    fileExpln = error.message;
+                }
+
+                uiCommon.fnShowAlertModal(fileExpln);
+            }
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        mypage02.init();
+    });
+</script>
+</body>
+</html>

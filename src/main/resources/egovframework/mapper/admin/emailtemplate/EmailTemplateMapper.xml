@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.emailtemplate.mapper.EmailTemplateMapper">
+
+    <!--이메일 템플릿 목록 조회-->
+    <select id="selectEmailTemplateList" parameterType="egovframework.admin.emailtemplate.domain.EmailTemplateFilterDTO"  resultType="egovframework.admin.emailtemplate.domain.EmailTemplateVO">
+        SELECT
+            eml_tmplt_oid,
+            eml_tmplt_ttl,
+            eml_tmplt_cn,
+            eml_tmplt_cn_txt,
+            eml_tmplt_expln,
+            use_yn,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM ${schema}.eml_tmplt
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                eml_tmplt_oid LIKE CONCAT('%', #{keyword}, '%')
+                OR eml_tmplt_ttl LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="useYn != null and useYn != ''">
+                AND use_yn = #{useYn}
+            </if>
+        </where>
+    </select>
+
+    <!--이메일 템플릿 단건 조회-->
+    <select id="selectEmailTemplate" parameterType="Long" resultType="egovframework.admin.emailtemplate.domain.EmailTemplateVO">
+        SELECT
+            eml_tmplt_oid,
+            eml_tmplt_ttl,
+            eml_tmplt_cn,
+            eml_tmplt_cn_txt,
+            eml_tmplt_expln,
+            use_yn,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM ${schema}.eml_tmplt
+        WHERE eml_tmplt_oid = #{emlTmpltOid}
+    </select>
+
+    <!--userId로 사용자 email 조회-->
+    <select id="selectEmails" resultType="egovframework.admin.emailtemplate.domain.EmailTemplateDTO">
+        SELECT CONCAT(${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}), '@', eml_dmn) AS email
+        FROM ${schema}.user
+        WHERE user_id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+          AND eml_rcptn_agre_yn = 'Y'
+    </select>
+</mapper>

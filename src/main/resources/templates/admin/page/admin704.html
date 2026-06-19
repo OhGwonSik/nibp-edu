@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>통계 > 공공데이터용 통계</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin704SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="datepicker1">기간</label>
+                <div class="flex_col">
+                    <span class="datepicker">
+                        <input type="text" value="" id="datepicker1" class="datepick" placeholder="시작일">
+                        <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                    </span>
+                    ~
+                    <span class="datepicker">
+                        <input type="text" value="" id="datepicker2" class="datepick" placeholder="종료일">
+                        <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                    </span>
+                </div>
+            </li>
+            <li>
+                <label for="eduTrgtCd">교육대상</label>
+                <select id="eduTrgtCd" title="교육대상 선택">
+                    <option value="">전체</option>
+                    <option value="GEN">유전자검사기관</option>
+                    <option value="EMB">배아생성의료기관</option>
+                    <option value="BIO">인체유래물은행</option>
+                    <option value="ETC">기타</option>
+                </select>
+            </li>
+        </ul>
+        <div class="s_wrap"><a class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>조회기간 : <strong id="search_period">-</strong></p>
+            <div class="table_top_btn">
+                <a href="javascript:;" id="btn_exl_down" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>공공데이터용 통계</caption>
+                <colgroup>
+                    <col style="width: 60px;">
+                    <col style="width: auto;">
+                    <col style="width: 12%;">
+                    <col style="width: 10%;">
+                    <col style="width: 10%;">
+                    <col style="width: 12%;">
+                    <col style="width: 10%;">
+                    <col style="width: 12%;">
+                    <col style="width: 8%;">
+                    <col style="width: 8%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">교육명</th>
+                    <th scope="col">교육대상</th>
+                    <th scope="col">교육시작일</th>
+                    <th scope="col">교육종료일</th>
+                    <th scope="col">교육장소</th>
+                    <th scope="col">교육시간</th>
+                    <th scope="col">참여기관명</th>
+                    <th scope="col">신청인원</th>
+                    <th scope="col">수료인원</th>
+                </tr>
+                </thead>
+                <tbody id="admin704_list_container"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin704 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            page: {},       // PageInfo 객체
+            searchParams: {}
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // 이벤트 바인딩 먼저 실행
+            this.initEvent();
+
+            // 첫 페이지 데이터 로드
+            this.loadData(1);
+        },
+
+        /**
+         * 데이터 로드
+         */
+        loadData: async function(page) {
+            const _this = this;
+            const pageSize = 10;
+
+            const params = {
+                ..._this.state.searchParams,
+                page: page,
+                size: pageSize
+            };
+
+            try {
+                // API.get은 ApiResponse의 data 필드를 자동으로 반환합니다
+                const pageInfo = await API.get('/api/admin/admin704/list', params, {showLoading: true});
+
+                if (pageInfo) {
+                    _this.state.page = pageInfo;
+                    _this.renderTable();
+                    _this.renderPagination();
+                } else {
+                    _this.state.page = {};
+                    _this.renderTable();
+                    _this.renderPagination();
+                }
+            } catch (error) {
+                console.error('데이터 조회 오류:', error);
+                _this.state.page = {};
+                _this.renderTable();
+                _this.renderPagination();
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            uiCommon.datepicker.init('#datepicker1', {
+                onSelect: function(selected) {
+                    $('#datepicker2').datepicker('option', 'minDate', selected);
+                    const currentEndDate = $('#datepicker2').val();
+                    if (currentEndDate && new Date(selected) > new Date(currentEndDate)) {
+                        $('#datepicker2').datepicker('setDate', selected);
+                    }
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+            uiCommon.datepicker.init('#datepicker2', {
+                onSelect: function(selected) {
+                    $('#datepicker1').datepicker('option', 'maxDate', selected);
+                    const currentStartDate = $('#datepicker1').val();
+                    if (currentStartDate && new Date(selected) < new Date(currentStartDate)) {
+                        $('#datepicker1').datepicker('setDate', selected);
+                    }
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+
+            // Set default date range (최근 30일)
+            const today = new Date();
+            const monthAgo = new Date();
+            monthAgo.setDate(today.getDate() - 30);
+            $('#datepicker1').datepicker('setDate', monthAgo);
+            $('#datepicker2').datepicker('setDate', today);
+
+            // 초기 조회기간 표시 및 파라미터 설정
+            const eduOrgStartDtStr = $('#datepicker1').val();
+            const eduOrgEndDtStr = $('#datepicker2').val();
+            const eduTargetCdStr = $('#eduTrgtCd').val();
+            
+            if (eduOrgStartDtStr && eduOrgEndDtStr) {
+                $("#search_period").text(eduOrgStartDtStr + " ~ " + eduOrgEndDtStr);
+                _this.state.searchParams.ednstBgngDt = eduOrgStartDtStr;
+                _this.state.searchParams.ednstEndDt = eduOrgEndDtStr;
+            }
+            if (eduTargetCdStr) {
+                _this.state.searchParams.eduTrgtCd = eduTargetCdStr;
+            }
+
+
+            // 검색 버튼 클릭
+            $(".btn_search").on("click", function (e) {
+                e.preventDefault();
+                _this.setSearchParams();
+                _this.loadData(1);
+            });
+
+            // 엑셀 다운로드 버튼 클릭
+            $("#btn_exl_down").off("click").on("click", async function (e) {
+                e.preventDefault();
+                await _this.fnExcelDownload();
+            });
+
+            // 검색영역 전체 엔터 이벤트
+            document.getElementById("admin704SearchWrap").addEventListener('keydown', e => {
+                if(e.key !== 'Enter') {
+                    return;
+                }
+                if (e.target.matches('input[type="text"], select')) {
+                    e.preventDefault();
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+            // 검색영역 변경 이벤트
+            document.getElementById("admin704SearchWrap").addEventListener('change', e => {
+                if (e.target.matches('select, input[type="radio"]')) {
+                    e.preventDefault();
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+            const pageInfo = _this.state.page;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: pageInfo.pageNum || 1,
+                totalPages: pageInfo.pages || 1,
+                onPageChange: function(page) {
+                    _this.loadData(page);
+                }
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const _this = this;
+            const $tbody = $("#admin704_list_container");
+            $tbody.empty();
+
+            const pageInfo = _this.state.page;
+            const list = pageInfo.list || [];
+
+            if (list.length === 0) {
+                $tbody.append(
+                        '<tr><td class="tac" colspan="10">조회된 결과가 없습니다.</td></tr>'
+                );
+                return;
+            }
+
+            let rowNum = pageInfo.startRow || 1;
+            $.each(list, function (_, item) {
+                const rowHtml = `
+                    <tr>
+                        <td class="tac">${rowNum++}</td>
+                        <td class="tal">${item.crclmNm || ''}</td>
+                        <td class="tal">${_this.getEduTargetCdName(item.eduTrgtCd)}</td>
+                        <td class="tac">${item.ednstBgngDt || ''}</td>
+                        <td class="tac">${item.ednstEndDt || ''}</td>
+                        <td class="tal">${item.eduPlc || ''}</td>
+                        <td class="tac">${item.learnTime || ''}</td>
+                        <td class="tal">${item.ogdpInstNm || ''}</td>
+                        <td class="tac">${_this.formatNumber(item.applyCnt)}</td>
+                        <td class="tac">${_this.formatNumber(item.completionCnt)}</td>
+                    </tr>
+                `;
+                $tbody.append(rowHtml);
+            });
+        },
+
+        /**
+         * 교육대상 코드명 변환
+         */
+        getEduTargetCdName: function(code) {
+            switch (code) {
+                case 'GEN': return '유전자검사기관';
+                case 'EMB': return '배아생성의료기관';
+                case 'BIO': return '인체유래물은행';
+                case 'ETC': return '기타';
+                default: return '';
+            }
+        },
+
+        /**
+         * 숫자 포맷 (천단위 콤마)
+         */
+        formatNumber: function(num) {
+            if (!num) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        },
+
+        /**
+         * 엑셀 다운로드
+         */
+        fnExcelDownload: async function() {
+            const _this = this;
+
+            const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                title: '엑셀 다운로드 요청',
+                defaultValue: '',
+                placeholder: '사유 입력',
+            });
+
+            
+            // 취소 시 조용히 종료
+            if (reason === null) {
+                return;
+            }
+
+            // 빈 값 체크
+            if (reason.trim() === '') {
+                uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                return;
+            }
+
+            // 2자 미만 체크
+            if (reason.trim().length < 2) {
+                uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                return;
+            }
+            try {
+                const params = {
+                    ..._this.state.searchParams,
+                    pageId: 'admin704',
+                    reason: reason.trim()
+                };
+                const response = await API.excelDownload('/api/admin/admin704/excel/export', params, {showLoading: true});
+            }  catch(err) {
+                console.error(err);
+                uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+            }
+        },
+        
+        setSearchParams: function() {
+            const ednstBgngDt = $("#datepicker1").val();
+            const ednstEndDt = $("#datepicker2").val();
+            const eduTrgtCd = $("#eduTrgtCd").val();
+
+            const searchParams = {};
+            if (ednstBgngDt) searchParams.ednstBgngDt = ednstBgngDt;
+            if (ednstEndDt) searchParams.ednstEndDt = ednstEndDt;
+            if (eduTrgtCd) searchParams.eduTrgtCd = eduTrgtCd;
+            this.state.searchParams = searchParams;
+
+            // 조회기간 표시
+            if (ednstBgngDt && ednstEndDt) {
+                $("#search_period").text(ednstBgngDt + " ~ " + ednstEndDt);
+            }
+        }
+    };
+
+    $(document).ready(function () {
+        admin704.init();
+    });
+</script>
+</body>
+</html>

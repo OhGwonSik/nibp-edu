@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin700.mapper.Admin701Mapper">
+
+	<!-- 교육생 유형별 통계 조회 -->
+	<select id="selectAdmin701List" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin700.domain.Admin701VO">
+		SELECT
+			c.crclm_oid AS crclmOid,
+			c.crclm_nm AS crclmNm,
+			c.edu_trgt_cd AS eduTrgtCd,
+			cd.cd_nm AS eduTrgtNm,
+
+			-- GEN 계열 (총괄/검사 등)
+			COUNT(CASE WHEN ca.prctr_type = 'GEN001' AND ca.fnsh_yn = 'Y' THEN 1 END) AS gen001Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'GEN001' AND ca.fnsh_yn = 'N' THEN 1 END) AS gen001Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'GEN002' AND ca.fnsh_yn = 'Y' THEN 1 END) AS gen002Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'GEN002' AND ca.fnsh_yn = 'N' THEN 1 END) AS gen002Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'GEN003' AND ca.fnsh_yn = 'Y' THEN 1 END) AS gen003Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'GEN003' AND ca.fnsh_yn = 'N' THEN 1 END) AS gen003Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'GEN004' AND ca.fnsh_yn = 'Y' THEN 1 END) AS gen004Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'GEN004' AND ca.fnsh_yn = 'N' THEN 1 END) AS gen004Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'GEN005' AND ca.fnsh_yn = 'Y' THEN 1 END) AS gen005Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'GEN005' AND ca.fnsh_yn = 'N' THEN 1 END) AS gen005Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'GEN100' AND ca.fnsh_yn = 'Y' THEN 1 END) AS gen100Complete,
+			COUNT(CASE WHEN ca.prctr_type LIKE 'GEN100' AND ca.fnsh_yn = 'N' THEN 1 END) AS gen100Incomplete,
+
+			-- EMB 계열 (의료/간호/배아생성 등)
+			COUNT(CASE WHEN ca.prctr_type = 'EMB001' AND ca.fnsh_yn = 'Y' THEN 1 END) AS emb001Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'EMB001' AND ca.fnsh_yn = 'N' THEN 1 END) AS emb001Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'EMB002' AND ca.fnsh_yn = 'Y' THEN 1 END) AS emb002Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'EMB002' AND ca.fnsh_yn = 'N' THEN 1 END) AS emb002Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'EMB003' AND ca.fnsh_yn = 'Y' THEN 1 END) AS emb003Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'EMB003' AND ca.fnsh_yn = 'N' THEN 1 END) AS emb003Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'EMB100' AND ca.fnsh_yn = 'Y' THEN 1 END) AS emb100Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'EMB100' AND ca.fnsh_yn = 'N' THEN 1 END) AS emb100Incomplete,
+
+			-- BIO 계열 (생명/유전/단백질 등)
+			COUNT(CASE WHEN ca.prctr_type = 'BIO001' AND ca.fnsh_yn = 'Y' THEN 1 END) AS bio001Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'BIO001' AND ca.fnsh_yn = 'N' THEN 1 END) AS bio001Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'BIO002' AND ca.fnsh_yn = 'Y' THEN 1 END) AS bio002Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'BIO002' AND ca.fnsh_yn = 'N' THEN 1 END) AS bio002Incomplete,
+
+			COUNT(CASE WHEN ca.prctr_type = 'BIO100' AND ca.fnsh_yn = 'Y' THEN 1 END) AS bio100Complete,
+			COUNT(CASE WHEN ca.prctr_type = 'BIO100' AND ca.fnsh_yn = 'N' THEN 1 END) AS bio100Incomplete,
+
+			-- 전체 합계
+			COUNT(ca.crclm_aply_oid) AS totalApply,
+			COUNT(CASE WHEN ca.fnsh_yn = 'Y' THEN 1 END) AS totalComplete
+
+		FROM ${schema}.crclm c
+		INNER JOIN ${schema}.crclm_aply ca ON c.crclm_oid = ca.crclm_oid
+		LEFT JOIN ${schema}.grp_cd gc ON
+			gc.grp_cd = 'EDU_METHOD_TYPE'
+	     	AND gc.use_yn = 'Y'
+	    LEFT JOIN ${schema}.cd cd
+	      ON cd.grp_cd_oid = gc.grp_cd_oid
+	     AND cd.use_yn = 'Y'
+	     AND cd.cd_val = c.edu_mthd_cd     
+		WHERE ca.aply_stts = '승인'
+			<if test="startDate != null and startDate != ''">
+				AND c.reg_dt <![CDATA[>=]]> #{startDate}
+			</if>
+			<if test="endDate != null and endDate != ''">
+				AND c.reg_dt <![CDATA[<]]> DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+			</if>
+			<if test="eduTrgtCd != null and eduTrgtCd != ''">
+				AND c.edu_trgt_cd = #{eduTrgtCd}
+			</if>
+		GROUP BY c.crclm_oid, c.crclm_nm, c.edu_trgt_cd
+		ORDER BY c.crclm_oid DESC
+	</select>
+</mapper>

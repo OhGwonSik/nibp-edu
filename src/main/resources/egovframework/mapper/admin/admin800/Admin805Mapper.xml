@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin800.mapper.Admin805Mapper">
+
+    <select id="selectPermissionChangeLogWithFilter">
+        SELECT
+            pcl.prmsn_chg_log_oid,
+            pcl.chnrg_user_id,
+            pcl.trgt_user_id,
+            pcl.user_menu_authrt_oid,
+            pcl.menu_oid,
+            m.menu_nm,
+            pcl.prmsn_type,
+            pcl.old_vl,
+            pcl.new_vl,
+            pcl.chg_type,
+            pcl.chg_dt,
+            pcl.rsn,
+            pcl.reg_dt,
+            pcl.reg_id
+        FROM
+            ${schema}.prmsn_chg_log pcl
+        LEFT JOIN
+            ${schema}.menu m
+        ON
+            pcl.menu_oid = m.menu_oid
+        <where>
+            <if test="searchType != null and searchValue != null and searchValue != ''">
+                <choose>
+                    <when test="searchType == 'chnrgUserId'">
+                        AND pcl.chnrg_user_id LIKE CONCAT('%', #{searchValue}, '%')
+                    </when>
+                    <when test="searchType == 'trgtUserId'">
+                        AND pcl.trgt_user_id LIKE CONCAT('%', #{searchValue}, '%')
+                    </when>
+                    <when test="searchType == 'prmsnType'">
+                        AND pcl.prmsn_type LIKE CONCAT('%', #{searchValue}, '%')
+                    </when>
+                </choose>
+            </if>
+            <if test="chgType != null and chgType != ''">
+                AND pcl.chg_type = #{chgType}
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND pcl.chg_dt <![CDATA[>=]]> #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND pcl.chg_dt <![CDATA[<]]> DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+			<if test="excelExportYm != null and excelExportYm != ''">
+			    AND pcl.reg_dt <![CDATA[>=]]> STR_TO_DATE(CONCAT(REPLACE(#{excelExportYm}, '-', ''), '01'), '%Y%m%d')
+			    
+			    AND pcl.reg_dt <![CDATA[<]]> DATE_ADD(STR_TO_DATE(CONCAT(REPLACE(#{excelExportYm}, '-', ''), '01'), '%Y%m%d'), INTERVAL 1 MONTH)
+			</if>            
+        </where>
+    </select>
+
+</mapper>

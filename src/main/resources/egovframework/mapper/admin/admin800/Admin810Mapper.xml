@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin800.mapper.Admin810Mapper">
+
+    <!--기관 목록 조회-->
+    <select id="selectAdmin810List" parameterType="egovframework.admin.admin800.domain.Admin810FilterDTO" resultType="egovframework.admin.admin800.domain.Admin810VO">
+        SELECT
+            inst_oid
+            , inst_nm
+            , brno
+            , rprsv_nm
+            , telno_pfx
+            , telno_mid
+            , telno_sfx
+            , FAX_PFX
+            , FAX_MID
+            , FAX_SFX
+            , zip
+            , ADDR
+            , daddr
+            , reg_id
+            , REG_DT
+            , mdfcn_id
+            , mdfcn_dt
+            , USE_YN
+        FROM
+            ${schema}.inst
+        <where>
+            <if test="instOid != null">
+                AND inst_oid = #{instOid}
+            </if>
+            <if test="instNm != null and instNm != ''">
+                AND inst_nm LIKE CONCAT('%', #{instNm}, '%')
+            </if>
+            <if test="brno != null and brno != ''">
+                AND brno LIKE CONCAT('%', #{brno}, '%')
+            </if>
+            <if test="rprsvNm != null and rprsvNm != ''">
+                AND rprsv_nm LIKE CONCAT('%', #{rprsvNm}, '%')
+            </if>
+            <!-- 전화번호 검색 -->
+            <if test="telNo != null and telNo != ''">
+                AND CONCAT(telno_pfx, telno_mid, telno_sfx) LIKE CONCAT('%', #{telNo}, '%')
+            </if>
+            <!-- 팩스번호 검색 -->
+            <if test="faxNo != null and faxNo != ''">
+                AND CONCAT(FAX_PFX, FAX_MID, FAX_SFX) LIKE CONCAT('%', #{faxNo}, '%')
+            </if>
+            <if test="zip != null and zip != ''">
+                AND zip = #{zip}
+            </if>
+            <!-- 주소 검색 (주소 또는 상세주소에 포함) -->
+            <if test="addr != null and addr != ''">
+                AND (
+                    ADDR LIKE CONCAT('%', #{addr}, '%')
+                    OR daddr LIKE CONCAT('%', #{addr}, '%')
+                )
+            </if>
+            AND USE_YN = 'Y'
+        </where>
+    </select>
+
+    <!--기관 단건 조회-->
+    <select id="selectAdmin810" parameterType="Long" resultType="egovframework.admin.admin800.domain.Admin810VO">
+        SELECT
+        inst_oid
+        , inst_nm
+        , brno
+        , rprsv_nm
+        , telno_pfx
+        , telno_mid
+        , telno_sfx
+        , FAX_PFX
+        , FAX_MID
+        , FAX_SFX
+        , zip
+        , ADDR
+        , daddr
+        , reg_id
+        , REG_DT
+        , mdfcn_id
+        , mdfcn_dt
+        , USE_YN
+        FROM
+        ${schema}.inst
+        WHERE inst_oid = #{instOid}
+    </select>
+
+    <!--사업자등록번호로 기관 조회-->
+    <select id="selectByBrno" parameterType="String" resultType="egovframework.admin.admin800.domain.Admin810VO">
+        SELECT
+            inst_oid
+            , inst_nm
+            , brno
+            , rprsv_nm
+            , telno_pfx
+            , telno_mid
+            , telno_sfx
+            , FAX_PFX
+            , FAX_MID
+            , FAX_SFX
+            , zip
+            , ADDR
+            , daddr
+            , reg_id
+            , REG_DT
+            , mdfcn_id
+            , mdfcn_dt
+            , USE_YN
+        FROM
+            ${schema}.inst
+        WHERE brno = #{brno}
+          AND USE_YN = 'Y'
+    </select>
+
+    <!--기관 등록-->
+    <insert id="insertAdmin810" parameterType="egovframework.admin.admin800.domain.Admin810">
+        INSERT INTO ${schema}.inst(
+              inst_oid
+            , inst_nm
+            , brno
+            , rprsv_nm
+            , telno_pfx
+            , telno_mid
+            , telno_sfx
+            , FAX_PFX
+            , FAX_MID
+            , FAX_SFX
+            , zip
+            , ADDR
+            , daddr
+            , reg_id
+            , REG_DT
+            , mdfcn_id
+            , mdfcn_dt
+            , USE_YN
+        )
+        VALUES (
+            #{instOid}
+           , #{instNm}
+           , #{brno}
+           , #{rprsvNm}
+           , #{telnoPfx}
+           , #{telnoMid}
+           , #{telnoSfx}
+           , #{faxPfx}
+           , #{faxMid}
+           , #{faxSfx}
+           , #{zip}
+           , #{addr}
+           , #{daddr}
+           , #{regId}
+           , now()
+           , #{mdfcnId}
+           , now()
+           , #{useYn}
+        )
+    </insert>
+
+    <!--기관 수정-->
+    <update id="updateAdmin810" parameterType="egovframework.admin.admin800.domain.Admin810">
+        UPDATE
+            ${schema}.inst
+        <set>
+            <if test="instNm != null">
+                inst_nm = #{instNm},
+            </if>
+            <if test="brno != null">
+                brno = #{brno},
+            </if>
+            <if test="rprsvNm != null">
+                rprsv_nm = #{rprsvNm},
+            </if>
+            <if test="telnoPfx != null">
+                telno_pfx = #{telnoPfx},
+            </if>
+            <if test="telnoMid != null">
+                telno_mid = #{telnoMid},
+            </if>
+            <if test="telnoSfx != null">
+                telno_sfx = #{telnoSfx},
+            </if>
+            <if test="faxPfx != null">
+                FAX_PFX = #{faxPfx},
+            </if>
+            <if test="faxMid != null">
+                FAX_MID = #{faxMid},
+            </if>
+            <if test="faxSfx != null">
+                FAX_SFX = #{faxSfx},
+            </if>
+            <if test="zip != null">
+                zip = #{zip},
+            </if>
+            <if test="addr != null">
+                ADDR = #{addr},
+            </if>
+            <if test="daddr != null">
+                daddr = #{daddr},
+            </if>
+            <if test="mdfcnId != null">
+                mdfcn_id = #{mdfcnId},
+            </if>
+            <if test="useYn != null">
+                USE_YN = #{useYn},
+            </if>
+            mdfcn_dt = now()
+        </set>
+        WHERE
+            inst_oid = #{instOid}
+    </update>
+
+    <!--기관 삭제-->
+    <delete id="deleteAdmin810" parameterType="egovframework.admin.admin800.domain.Admin810DTO">
+        UPDATE
+            ${schema}.inst
+        SET
+            mdfcn_id = #{mdfcnId}
+          , mdfcn_dt = NOW()
+          , USE_YN = 'N'
+        WHERE
+            inst_oid = #{instOid}
+    </delete>
+</mapper>

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육안내 > 교육일정 안내</title>
+    <style>
+        /* edu102 페이지의 Toast UI Calendar 안에서만 more 계열 숨김 */
+        /* #edu102_calendar_wrap .toastui-calendar-see-more,
+        #edu102_calendar_wrap .toastui-calendar-more-events,
+        #edu102_calendar_wrap .toastui-calendar-more-events-count,
+        #edu102_calendar_wrap [class*="see-more"],
+        #edu102_calendar_wrap [class*="more-events"],
+        #edu102_calendar_wrap [class*="more"] {
+            display: none !important;
+        } */
+
+        /* 드래그/선택 잔상(빨간 테두리/레이어) 숨김 */
+        /* #edu102_calendar_wrap .toastui-calendar-grid-selection,
+        #edu102_calendar_wrap .toastui-calendar-grid-selection-layer,
+        #edu102_calendar_wrap .toastui-calendar-dragging,
+        #edu102_calendar_wrap .toastui-calendar-event-resizing,
+        #edu102_calendar_wrap .toastui-calendar-resize-handle {
+            display: none !important;
+        } */
+    </style>
+    <meta name="" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">교육일정 안내</h3>
+
+    <div class="sub_tab_menu">
+        <ul>
+            <!-- 탭: a 태그에 data-view 로 구분 -->
+            <li class="on">
+                <a th:href="@{/page/edu102(view='list')}" data-view="list">전체리스트</a>
+            </li>
+            <li>
+                <a th:href="@{/page/edu102(view='calendar')}" data-view="calendar">월간교육일정</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 전체리스트 -->
+    <div class="table_layout" id="edu102_list_wrap">
+        <table>
+            <caption>교육일정 안내 전체리스트 테이블</caption>
+            <colgroup>
+                <col style="width: 220px;">
+                <col style="width: auto;">
+                <col style="width: 13%;">
+                <col style="width: 15%;">
+            </colgroup>
+            <thead>
+            <tr>
+                <th scope="col">교육기간</th>
+                <th scope="col">교육명</th>
+                <th scope="col">교육방법</th>
+                <th scope="col">주최기관</th>
+            </tr>
+            </thead>
+            <tbody id="edu102_list_tbody">
+            <!-- JS로 렌더링 -->
+            </tbody>
+        </table>
+        <span class="scroll_img">스크롤</span>
+    </div>
+
+    <div id="paging_wrap" class="paging_wrap">
+        <a href="javascript:" class="first page_first">첫 페이지</a>
+        <a href="javascript:" class="previous page_prev">전 페이지</a>
+        <div class="namber pagination_container"></div>
+        <a href="javascript:" class="next page_next">다음 페이지</a>
+        <a href="javascript:" class="last page_last">끝 페이지</a>
+    </div>
+
+    <!-- 캘린더뷰 -->
+    <div class="calendar-wrap" id="edu102_calendar_wrap" style="display:none;">
+        <div class="calendar-header">
+            <button type="button" class="calendar-nav-btn calendar-prev" aria-label="이전 달"></button>
+            <div class="calendar-current">
+                <span class="year" id="edu102_year">2025년</span>
+                <span class="month" id="edu102_month">11월</span>
+            </div>
+            <button type="button" class="calendar-nav-btn calendar-next" aria-label="다음 달"></button>
+        </div>
+
+        <!-- toast-ui 캘린더가 들어갈 영역 -->
+        <div class="calendar-body">
+            <div id="edu102_calendar" style="height: 550px;"></div>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    // 교육대상(eduTrgtCd)별 색상 정의
+    const TARGET_COLOR_MAP = {
+        GEN: {                         // 유전자검사기관
+            bg: '#DFF1E6',              // 파스텔 민트
+            border: '#7FC8A9',
+            name: '유전자검사기관'
+        },
+        EMB: {                         // 배아생성의료기관
+            bg: '#E4F6ED',              // 밝은 파스텔 그린
+            border: '#8ED1B2',
+            name: '배아생성의료기관'
+        },
+        BIO: {                         // 인체유래물은행
+            bg: '#EEF4F1',              // 그레이시 파스텔 그린
+            border: '#A7C8B5',
+            name: '인체유래물은행'
+        },
+        DEFAULT: {                     // 기타
+            bg: '#F2F4F3',              // 뉴트럴 파스텔
+            border: '#C9D1CC',
+            name: '기타'
+        }
+    };
+
+
+    const edu102 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            mode: 'list',        // 'list' | 'calendar'
+            pageIndex: 1,
+            pageSize: 10,
+            pageInfo: null,      // 서버에서 내려온 PageInfo
+            // 캘린더용
+            year: null,
+            month: null,         // 1~12
+            monthLectures: [],   // 해당 월 교육 목록
+            calendar: null ,      // toast-ui Calendar 인스턴스
+            calendarInited: false
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            const today = new Date();
+            this.state.year = today.getFullYear();
+            this.state.month = today.getMonth() + 1;
+
+            this.initEvent();
+
+            // URL 파라미터(view=list|calendar)로 모드 결정
+            const params = new URLSearchParams(window.location.search);
+            const view = params.get('view') || 'list';
+            this.state.mode = (view === 'calendar') ? 'calendar' : 'list';
+
+            // 탭 on/off
+            document.querySelectorAll('.sub_tab_menu li').forEach(li => li.classList.remove('on'));
+            const active = document.querySelector('.sub_tab_menu a[data-view="' + this.state.mode + '"]');
+            if (active) {
+                active.parentElement.classList.add('on');
+            }
+            // 탭 접근성 속성 업데이트
+            uiCommon.updateTabAccessibility('.sub_tab_menu');
+
+            // 뷰 초기 표시 + 데이터 로드
+            const listWrap = document.getElementById('edu102_list_wrap');
+            const paging = document.getElementById('paging_wrap');
+            const calWrap = document.getElementById('edu102_calendar_wrap');
+
+            if (this.state.mode === 'list') {
+                    listWrap.style.display = '';
+                    paging.style.display = '';
+                    calWrap.style.display = 'none';
+
+                    this.state.pageIndex = 1;
+                    this.fetchList();
+                    return;
+                }
+
+            // calendar 모드
+            listWrap.style.display = 'none';
+            paging.style.display = 'none';
+            calWrap.style.display = '';
+
+            this.initCalendar();              // 첫 진입이 calendar면 바로 생성
+            this.state.calendarInited = true; // 의미상 유지
+
+            this.fixCalendarRender();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 캘린더 이전/다음 달
+            document.querySelector('.calendar-prev').addEventListener('click', function () {
+                _this.moveMonth(-1);
+            });
+            document.querySelector('.calendar-next').addEventListener('click', function () {
+                _this.moveMonth(1);
+            });
+
+            // 리스트에서 교육명 클릭 → 상세
+            document.getElementById('edu102_list_tbody').addEventListener('click', function (e) {
+                const link = e.target.closest('a[data-course-no]');
+                if (!link) return;
+                const crclmOid = link.getAttribute('data-course-no');
+                if (!crclmOid) return;
+                window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(crclmOid);
+            });
+        },
+
+        fixCalendarRender: function () {
+            const cal = this.state.calendar;
+            if (!cal) return;
+
+            const { year, month } = this.state;
+
+            // 레이아웃 확정 이후에 render/날짜 세팅
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (typeof cal.render === 'function') {
+                        cal.render();
+                    }
+                    if (typeof cal.setDate === 'function') {
+                        cal.setDate(new Date(year, month - 1, 1));
+                    }
+                    this.updateCalendarHeader();
+                });
+            });
+        },
+
+
+        /**
+         * 전체 리스트 조회 (페이지네이션)
+         */
+        fetchList: async function () {
+            try {
+                const params = new URLSearchParams({
+                    pageNum: this.state.pageIndex,
+                    pageSize: this.state.pageSize
+                });
+
+                const resp = await API.get('/api/common/lecture/list?' + params);
+
+                if (!resp) return;
+
+                this.state.pageInfo = resp;       // resp 자체가 PageInfo
+
+                this.renderList();
+                this.renderPagination();
+            } catch (e) {
+                console.error('교육 리스트 조회 실패', e);
+            }
+        },
+
+        /**
+         * 리스트 테이블 렌더링
+         */
+        renderList: function () {
+            const tbody = document.getElementById('edu102_list_tbody');
+            tbody.innerHTML = '';
+
+            const pageInfo = this.state.pageInfo;
+            if (!pageInfo || !pageInfo.list || pageInfo.list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="tac">등록된 교육이 없습니다.</td></tr>';
+                return;
+            }
+
+            const list = pageInfo.list;
+            list.forEach(row => {
+                const tr = document.createElement('tr');
+
+                const startDt = (row.ednstBgngDt || '').substring(0, 10);
+                const endDt   = (row.ednstEndDt   || '').substring(0, 10);
+
+                let eduDate = startDt;
+
+                if (startDt && endDt && startDt !== endDt) {
+                    eduDate = `${startDt} ~ ${endDt}`;
+                }
+
+                const crclmNm = (row.crclmNm || '');
+                const methodNm = row.eduMthdNm || '';
+                const hstInstNm = row.hstInstNm || '';
+
+                tr.innerHTML = `
+                    <td>${eduDate}</td>
+                    <td class="tal">
+                        <a class="link" href="javascript:;" data-course-no="${row.crclmOid || ''}">
+                            ${crclmNm}
+                        </a>
+                    </td>
+                    <td>${methodNm}</td>
+                    <td>${hstInstNm}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const pageInfo = this.state.pageInfo;
+            if (!pageInfo) return;
+
+            const totalPages = pageInfo.pages || 0;
+            const currentPage = pageInfo.pageNum || this.state.pageIndex;
+
+            uiCommon.pagination.render({
+                currentPage: currentPage,
+                totalPages: totalPages,
+                onPageChange: (page) => {
+                    this.state.pageIndex = page;
+                    this.fetchList();
+                }
+            });
+        },
+
+        /**
+         * toast-ui 캘린더 초기화
+         */
+        initCalendar: function () {
+            const _this = this;
+
+            _this.state.calendar = new tui.Calendar('#edu102_calendar', {
+                defaultView: 'month',
+                isReadOnly: true,
+                useSelection: false,
+                useDetailPopup: false,
+                useFormPopup: false,
+                month: {
+                    startDayOfWeek: 0,
+                    isAlways6Weeks: false,
+                    visibleWeeksCount: 0
+                },
+                // eduTrgtCd 별 캘린더 색상 등록
+                calendars: Object.keys(TARGET_COLOR_MAP).map(key => ({
+                    id: key,
+                    name: TARGET_COLOR_MAP[key].name,
+                    backgroundColor: TARGET_COLOR_MAP[key].bg,
+                    borderColor: TARGET_COLOR_MAP[key].border
+                }))
+            });
+
+            _this.state.calendar.setOptions({
+                month: {
+                    dayNames: ['일', '월', '화', '수', '목', '금', '토']
+                }
+            });
+
+            // 이벤트 클릭 핸들러 (마우스 클릭)
+            _this.state.calendar.on('clickEvent', function (ev) {
+                const eventId = ev.event.id;
+                if (eventId) {
+                    window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(eventId);
+                }
+            });
+
+            // 키보드 이벤트 핸들러 (Enter 키)
+            function handleKeyPress(e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    const eventId = this.getAttribute('data-event-id');
+                    if (eventId) {
+                        window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(eventId);
+                    }
+                }
+            }
+
+            // 캘린더 초기화 후 첫번째 월 데이터 조회
+            _this.fetchMonthLectures();
+            _this.updateCalendarHeader();
+
+            _this.state.calendar.on('afterRenderEvent', () => {
+                // 일정 요소들에 키보드 접근성 추가
+                const scheduleElements = document.querySelectorAll('.toastui-calendar-template-allday');
+
+                scheduleElements.forEach(el => {
+                    el.removeEventListener('keypress', handleKeyPress);
+                    el.addEventListener('keypress', handleKeyPress);
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute('role', 'button');
+                    // Store the event ID in a data attribute
+                    const eventId = el.closest('[data-event-id]')?.getAttribute('data-event-id');
+                    if (eventId) {
+                        el.setAttribute('data-event-id', eventId);
+                    }
+                });
+
+                // "더보기" 버튼에 키보드 접근성 추가
+                setTimeout(() => {
+                    const moreButtons = document.querySelectorAll('.toastui-calendar-see-more, .toastui-calendar-more-events, [class*="more"]');
+                    // console.log('더보기 버튼 개수:', moreButtons.length); // 디버깅용
+
+                    moreButtons.forEach(btn => {
+                        if (!btn.hasAttribute('data-keyboard-enabled')) {
+                            btn.setAttribute('tabindex', '0');
+                            btn.setAttribute('role', 'button');
+                            btn.setAttribute('aria-label', '더 많은 일정 보기');
+                            btn.setAttribute('data-keyboard-enabled', 'true');
+
+                            // 클릭 이벤트 감지하여 팝업 포커스
+                            btn.addEventListener('click', function() {
+                                // console.log('더보기 버튼 클릭됨'); // 디버깅용
+                                // console.log('클릭 전 DOM:', document.body.innerHTML.length);
+
+                                // 팝업을 연 트리거 요소 저장
+                                _this._popupTrigger = this;
+
+                                setTimeout(() => {
+                                    // console.log('클릭 후 DOM:', document.body.innerHTML.length);
+                                    // console.log('body의 마지막 자식들:', Array.from(document.body.children).slice(-5));
+                                    _this.focusPopupItems();
+                                }, 200);
+                            });
+
+                            // Enter/Space 키로 더보기 열기
+                            btn.addEventListener('keydown', function(e) {
+                                if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32) {
+                                    e.preventDefault();
+                                    // console.log('더보기 키보드 이벤트'); // 디버깅용
+                                    // console.log('키 입력 전 DOM:', document.body.innerHTML.length);
+
+                                    // 팝업을 연 트리거 요소 저장
+                                    _this._popupTrigger = this;
+
+                                    this.click();
+
+                                    setTimeout(() => {
+                                        // console.log('키 입력 후 DOM:', document.body.innerHTML.length);
+                                        // console.log('body의 마지막 자식들:', Array.from(document.body.children).slice(-5));
+                                        _this.focusPopupItems();
+                                    }, 200);
+                                }
+                            });
+                        }
+                    });
+                }, 100);
+            });
+
+            // 더보기 버튼 키보드 이벤트 핸들러
+            function handleMoreButtonKeydown(e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                    this.click(); // 더보기 버튼 클릭 트리거
+                }
+            }
+
+            // 더보기 팝업 열림 감지 (MutationObserver)
+            const calendarContainer = document.getElementById('edu102_calendar');
+            const popupObserver = new MutationObserver(() => {
+                const popup = document.querySelector('.toastui-calendar-popup');
+                if (popup && popup.style.display !== 'none' && getComputedStyle(popup).visibility !== 'hidden') {
+                    // console.log('MutationObserver: 팝업 감지됨'); // 디버깅용
+                    setTimeout(() => {
+                        _this.focusPopupItems();
+                    }, 100);
+                }
+            });
+
+            if (calendarContainer) {
+                popupObserver.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['style', 'class']
+                });
+            }
+        },
+
+
+        /**
+         * 팝업 내 항목들에 포커스 (더보기 클릭 후)
+         */
+        focusPopupItems: function() {
+            // 여러 선택자로 팝업 찾기
+            let popup = document.querySelector('.toastui-calendar-popup');
+
+            if (!popup) {
+                popup = document.querySelector('[class*="popup"]');
+                // console.log('popup 클래스 포함 요소:', popup);
+            }
+
+            if (!popup) {
+                popup = document.querySelector('[class*="calendar"][class*="detail"]');
+                // console.log('calendar detail 요소:', popup);
+            }
+
+            if (!popup) {
+                popup = document.querySelector('[class*="more"][class*="view"]');
+                // console.log('more view 요소:', popup);
+            }
+
+            // 모든 가능한 팝업 요소 찾기
+            const allPopups = document.querySelectorAll('[class*="popup"], [class*="layer"], [class*="modal"], [class*="detail"]');
+            // console.log('모든 팝업/레이어 요소들:', allPopups);
+            // console.log('최종 팝업 찾기:', popup); // 디버깅용
+
+            if (!popup || popup.style.display === 'none' || getComputedStyle(popup).visibility === 'hidden') {
+                // console.log('팝업이 보이지 않음'); // 디버깅용
+
+                // 마지막 시도: 최근에 추가된 요소 중 보이는 것 찾기
+                for (let i = allPopups.length - 1; i >= 0; i--) {
+                    const elem = allPopups[i];
+                    const style = getComputedStyle(elem);
+                    if (style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0') {
+                        // console.log('보이는 요소 발견:', elem);
+                        popup = elem;
+                        break;
+                    }
+                }
+
+                if (!popup || popup.style.display === 'none' || getComputedStyle(popup).visibility === 'hidden') {
+                    return;
+                }
+            }
+
+            // 다양한 선택자로 팝업 내 항목 찾기
+            const popupItems = popup.querySelectorAll(
+                '.toastui-calendar-template-allday, ' +
+                '.toastui-calendar-popup-section-item, ' +
+                '[data-testid="popup-event"], ' +
+                '.toastui-calendar-popup-detail, ' +
+                '.toastui-calendar-event-title, ' +
+                '[class*="event"], ' +
+                '[class*="schedule"]'
+            );
+
+            // console.log('팝업 항목 개수:', popupItems.length); // 디버깅용
+
+            if (popupItems.length === 0) {
+                // 팝업 전체에 포커스
+                popup.setAttribute('tabindex', '0');
+                popup.focus();
+                return;
+            }
+
+            const _this = this;
+            const lastIndex = popupItems.length - 1;
+
+            popupItems.forEach((item, index) => {
+                if (item.getAttribute('tabindex') !== '0') {
+                    item.setAttribute('tabindex', '0');
+                    item.setAttribute('role', 'button');
+
+                    // 이벤트 ID 찾기
+                    const eventId = item.getAttribute('data-event-id') ||
+                                  item.closest('[data-event-id]')?.getAttribute('data-event-id') ||
+                                  item.getAttribute('data-schedule-id');
+
+                    if (eventId) {
+                        item.setAttribute('data-event-id', eventId);
+                    }
+
+                    // Enter 키 이벤트
+                    item.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter' || e.keyCode === 13) {
+                            const id = this.getAttribute('data-event-id');
+                            if (id) {
+                                window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(id);
+                            }
+                        }
+                    });
+
+                    // Tab 키 이벤트 - 경계에서 팝업 닫고 포커스 이동
+                    item.addEventListener('keydown', function(e) {
+                        if (e.key === 'Tab') {
+                            if (!e.shiftKey && index === lastIndex) {
+                                // 마지막 항목에서 Tab -> 다음 요소로
+                                e.preventDefault();
+                                _this.closePopupAndMoveNext(popup, true);
+                            } else if (e.shiftKey && index === 0) {
+                                // 첫 번째 항목에서 Shift+Tab -> 이전 요소로
+                                e.preventDefault();
+                                _this.closePopupAndMoveNext(popup, false);
+                            }
+                        }
+                    });
+
+                    // 클릭 이벤트 (키보드로 클릭했을 때도 작동)
+                    if (!item.hasAttribute('data-click-enabled')) {
+                        item.setAttribute('data-click-enabled', 'true');
+                        item.addEventListener('click', function(e) {
+                            const id = this.getAttribute('data-event-id');
+                            if (id) {
+                                window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(id);
+                            }
+                        });
+                    }
+                }
+            });
+
+            // 첫 번째 항목에 포커스
+            if (popupItems.length > 0) {
+                popupItems[0].focus();
+            }
+        },
+
+        /**
+         * 팝업 닫고 다음/이전 날짜로 포커스 이동
+         * @param {Element} popup - 팝업 요소
+         * @param {boolean} forward - true: 다음으로, false: 이전으로
+         */
+        closePopupAndMoveNext: function(popup, forward = true) {
+
+            // 팝업을 연 원래 버튼 찾기 (더보기 버튼 또는 일정)
+            const triggerElement = this._popupTrigger;
+
+            // 방법 1: 팝업 직접 숨기기
+            if (popup) {
+                popup.style.display = 'none';
+                popup.style.visibility = 'hidden';
+                popup.style.opacity = '0';
+                popup.style.pointerEvents = 'none';
+            }
+
+            // 방법 2: 팝업의 부모 요소나 오버레이도 숨기기
+            const allPopups = document.querySelectorAll('[class*="popup"], [class*="layer"], [class*="modal"]');
+            allPopups.forEach(p => {
+                if (getComputedStyle(p).display !== 'none') {
+                    p.style.display = 'none';
+                    p.style.visibility = 'hidden';
+                }
+            });
+
+            // 방법 3: body 클릭으로 팝업 닫기 시도
+            const clickEvent = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window
+            });
+            document.body.dispatchEvent(clickEvent);
+
+            // 방법 4: ESC 키 이벤트도 시도
+            const escEvent = new KeyboardEvent('keydown', {
+                key: 'Escape',
+                keyCode: 27,
+                code: 'Escape',
+                which: 27,
+                bubbles: true,
+                cancelable: true
+            });
+            document.dispatchEvent(escEvent);
+
+            // 약간의 딜레이 후 포커스 이동
+            setTimeout(() => {
+                this.moveToFocusable(triggerElement, forward);
+            }, 100);
+        },
+
+        /**
+         * 포커스 가능한 요소로 이동 (앞/뒤 방향 지원)
+         * @param {Element} triggerElement - 팝업을 연 원래 요소
+         * @param {boolean} forward - true: 다음으로, false: 이전으로
+         */
+        moveToFocusable: function(triggerElement, forward = true) {
+            // 캘린더 내 모든 포커스 가능한 요소 찾기
+            const focusableElements = document.querySelectorAll(
+                '#edu102_calendar [tabindex="0"]:not([style*="display: none"]), ' +
+                '#edu102_calendar button:not([disabled]), ' +
+                '#edu102_calendar a[href], ' +
+                '.toastui-calendar-template-allday, ' +
+                '[class*="more"][tabindex="0"]'
+            );
+
+            const visibleElements = Array.from(focusableElements).filter(el => {
+                const style = getComputedStyle(el);
+                return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+            });
+
+
+            if (visibleElements.length === 0) {
+                return;
+            }
+
+            // 트리거 요소의 인덱스 찾기
+            let currentIndex = triggerElement ? visibleElements.indexOf(triggerElement) : -1;
+
+            let targetIndex;
+            if (forward) {
+                // 다음 요소로
+                targetIndex = (currentIndex >= 0 && currentIndex < visibleElements.length - 1)
+                    ? currentIndex + 1
+                    : 0;
+            } else {
+                // 이전 요소로
+                targetIndex = (currentIndex > 0)
+                    ? currentIndex - 1
+                    : visibleElements.length - 1;
+            }
+
+            if (visibleElements[targetIndex]) {
+                visibleElements[targetIndex].focus();
+            }
+        },
+
+        /**
+         * 상단 년/월 텍스트 업데이트
+         */
+        updateCalendarHeader: function () {
+            const { year, month } = this.state;
+
+            document.getElementById('edu102_year').textContent = year + '년';
+            document.getElementById('edu102_month').textContent = month + '월';
+        },
+
+        /**
+         * 현재 월의 교육 목록 조회 (캘린더용)
+         */
+        fetchMonthLectures: async function () {
+            try {
+                const { year, month } = this.state;
+                const startDate = this.formatDate(year, month, 1);
+                const endDate   = this.formatDate(year, month, this.getLastDay(year, month));
+
+                const params = new URLSearchParams({
+                    pageNum: 1,
+                    pageSize: 999,
+                    startDate,
+                    endDate
+                });
+
+                const resp = await API.get('/api/common/lecture/list?' + params);
+
+                if (!resp) return;
+
+                this.state.monthLectures = resp.list || [];
+
+                this.renderCalendarEvents();
+            } catch (e) {
+                console.error('월간 교육일정 조회 실패', e);
+            }
+        },
+
+        /**
+         * 월 이동 (diff: -1 이전달, +1 다음달)
+         */
+        moveMonth: function (diff) {
+            let y = this.state.year;
+            let m = this.state.month + diff;
+
+            if (m < 1) {
+                m = 12;
+                y -= 1;
+            } else if (m > 12) {
+                m = 1;
+                y += 1;
+            }
+
+            this.state.year = y;
+            this.state.month = m;
+
+            // 기준 날짜 이동
+            if (this.state.calendar) {
+                this.state.calendar.setDate(new Date(y, m - 1, 1));
+            }
+
+            this.updateCalendarHeader();
+            this.fetchMonthLectures();     // 새 월 데이터로 다시 이벤트 생성
+        },
+
+        /**
+         * 월간 교육 데이터를 toast-ui 이벤트로 렌더링
+         * (교육 시작일 ~ 종료일 막대 형태)
+         */
+        renderCalendarEvents: function () {
+            const cal = this.state.calendar;
+            if (!cal) return;
+
+            const { year, month } = this.state;
+            cal.setDate(new Date(year, month - 1, 1));
+            this.updateCalendarHeader();
+
+            const list = this.state.monthLectures || [];
+            const events = [];
+
+            list.forEach(row => {
+                const crclmOid = row.crclmOid;
+                const title = row.crclmNm || '';
+                const startDateStr = (row.ednstBgngDt || '').substring(0, 10);
+                const endDateStr   = (row.ednstEndDt || '').substring(0, 10);
+
+                if (!startDateStr || !endDateStr) return;
+
+                // 종료일까지 포함되게 +1일
+                const endDate = new Date(endDateStr);
+                if (isNaN(endDate.getTime())) return;
+                endDate.setDate(endDate.getDate());
+
+                const end =
+                    endDate.getFullYear() + '-' +
+                    String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(endDate.getDate()).padStart(2, '0');
+
+                // eduTrgtCd 기반으로 색상/캘린더 결정
+                const targetCd = row.eduTrgtCd || 'DEFAULT';
+                const colorInfo = TARGET_COLOR_MAP[targetCd] || TARGET_COLOR_MAP.DEFAULT;
+                const calendarId = (TARGET_COLOR_MAP[targetCd] ? targetCd : 'DEFAULT');
+
+                events.push({
+                    id: String(crclmOid),
+                    calendarId: calendarId,
+                    title: title,
+                    category: 'allday',
+                    isAllday: true,
+                    start: startDateStr,
+                    end: end,
+                    backgroundColor: colorInfo.bg,
+                    borderColor: colorInfo.border,
+                    dragBackgroundColor: colorInfo.bg
+                });
+            });
+
+            // 기존 이벤트 제거
+            if (cal.clear) {
+                cal.clear();
+            } else if (cal.clearEvents) {
+                cal.clearEvents();
+            }
+
+            // 새 이벤트 등록
+            if (cal.createEvents) {
+                cal.createEvents(events);        // v2
+            } else if (cal.createSchedules) {
+                cal.createSchedules(events);     // v1
+            }
+        },
+
+        /**
+         * 유틸: 해당 월 마지막 일
+         */
+        getLastDay: function (year, month) {
+            // month: 1~12
+            return new Date(year, month, 0).getDate();
+        },
+
+        /**
+         * 유틸: YYYY-MM-DD 문자열
+         */
+        formatDate: function (year, month, day) {
+            const mm = (month < 10 ? '0' : '') + month;
+            const dd = (day < 10 ? '0' : '') + day;
+            return `${year}-${mm}-${dd}`;
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        edu102.init();
+    });
+</script>
+</body>
+</html>

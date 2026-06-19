@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin700.mapper.Admin704Mapper">
+
+	<!-- 공공데이터 통계 조회 -->
+	<select id="selectAdmin704List" resultType="egovframework.admin.admin700.domain.Admin704VO">
+		SELECT
+			c.crclm_oid AS crclmOid,
+			c.crclm_nm AS crclmNm,
+			c.ednst_bgng_dt AS ednstBgngDt,
+			c.ednst_end_dt AS ednstEndDt,
+			c.edu_plc AS eduPlc,
+			c.edu_trgt_cd AS eduTrgtCd,
+			cd.cd_nm AS eduTrgtNm, 
+			CONCAT(c.lrn_hr_vl, ' ', c.lrn_hr_unit) AS learnTime,
+			IFNULL(ca.ogdp_inst_nm, '미소속') AS ogdp_inst_nm,
+			COUNT(ca.crclm_aply_oid) AS applyCnt,
+			COUNT(CASE WHEN ca.fnsh_yn = 'Y' THEN 1 END) AS completionCnt
+		FROM
+			${schema}.crclm c
+		INNER JOIN
+			${schema}.crclm_aply ca ON c.crclm_oid = ca.crclm_oid
+  		LEFT JOIN ${schema}.grp_cd gc ON
+			gc.grp_cd = 'EDU_METHOD_TYPE'
+	     	AND gc.use_yn = 'Y'
+	    LEFT JOIN ${schema}.cd cd
+	      ON cd.grp_cd_oid = gc.grp_cd_oid
+	     AND cd.use_yn = 'Y'
+	     AND cd.cd_val = c.edu_mthd_cd   
+		WHERE
+			ca.aply_stts = '승인'
+			<if test="ednstBgngDt != null and ednstBgngDt != ''">
+				AND c.ednst_bgng_dt <![CDATA[>=]]> #{ednstBgngDt}
+			</if>
+			<if test="ednstEndDt != null and ednstEndDt != ''">
+				AND c.ednst_end_dt <![CDATA[<=]]> #{ednstEndDt}
+			</if>
+			<if test="eduTrgtCd != null and eduTrgtCd != ''">
+				AND c.edu_trgt_cd = #{eduTrgtCd}
+			</if>
+		GROUP BY
+			c.crclm_oid,
+			c.crclm_nm,
+			c.ednst_bgng_dt,
+			c.ednst_end_dt,
+			c.edu_plc,
+			c.edu_trgt_cd,
+			c.lrn_hr_vl,
+			c.lrn_hr_unit,
+			ca.ogdp_inst_nm
+		ORDER BY
+			c.crclm_oid DESC,
+			ca.ogdp_inst_nm ASC
+	</select>
+</mapper>

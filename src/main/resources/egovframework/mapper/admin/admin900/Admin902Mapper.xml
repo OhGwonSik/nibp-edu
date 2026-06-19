@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin900.mapper.Admin902Mapper">
+
+    <!--이메일 발송이력 목록 조회-->
+    <select id="selectAdmin902List" resultType="egovframework.admin.admin900.domain.Admin902VO">
+        SELECT
+            h.emll_sndng_hstry_oid,
+            ${schema}.fn_decrypt_aes(h.eml_lcal, #{aesKey}) AS eml_lcal,
+            h.eml_dmn,
+            h.user_id,
+            h.user_nm,
+            t.eml_tmplt_ttl,
+            t.eml_tmplt_cn,
+            h.sndng_dt,
+            h.sndng_rslt_cd,
+            h.fail_rsn
+        FROM ${schema}.emll_sndng_hstry h
+        LEFT JOIN ${schema}.eml_tmplt t
+          ON h.eml_tmplt_oid = t.eml_tmplt_oid
+        <where>
+            <if test="filter.keyword != null and filter.keyword != ''">
+                AND (
+                h.emll_sndng_hstry_oid LIKE CONCAT('%', #{filter.keyword}, '%')
+                OR t.eml_tmplt_ttl LIKE CONCAT('%', #{filter.keyword}, '%')
+                )
+            </if>
+            <if test="filter.startDt != null and filter.endDt != null">
+                AND DATE_FORMAT(h.sndng_dt, '%Y-%m-%d') <![CDATA[ >= ]]> #{filter.startDt}
+                AND DATE_FORMAT(h.sndng_dt, '%Y-%m-%d') <![CDATA[ <= ]]> #{filter.endDt}
+            </if>
+        </where>
+    </select>
+
+    <!--이메일 발송이력 단건 조회-->
+    <select id="selectAdmin902" resultType="egovframework.admin.admin900.domain.Admin902VO">
+        SELECT
+            h.emll_sndng_hstry_oid,
+            ${schema}.fn_decrypt_aes(h.eml_lcal, #{aesKey}) AS eml_lcal,
+            h.eml_dmn,
+            h.user_id,
+            h.user_nm,
+            t.eml_tmplt_ttl,
+            t.eml_tmplt_cn,
+            h.sndng_dt,
+            h.sndng_rslt_cd,
+            h.fail_rsn
+        FROM ${schema}.emll_sndng_hstry h
+        LEFT JOIN ${schema}.eml_tmplt t
+          ON h.eml_tmplt_oid = t.eml_tmplt_oid
+        WHERE h.emll_sndng_hstry_oid = #{emllSndngHstryOid}
+    </select>
+
+    <!-- 이메일 발송이력 엑셀 다운로드용 목록 조회 -->
+    <select id="selectAdmin902ExcelList" resultType="egovframework.admin.admin900.domain.Admin902ExcelDTO">
+        SELECT
+            h.emll_sndng_hstry_oid AS emailSendHistNo,
+            CONCAT(${schema}.fn_decrypt_aes(h.eml_lcal, #{aesKey}), h.eml_dmn) AS email,
+            h.user_id AS userId,
+            h.user_nm AS userNm,
+            t.eml_tmplt_ttl AS emlTmpltTtl,
+            DATE(h.sndng_dt) AS sendDt,
+            h.sndng_rslt_cd AS sendResultCd
+        FROM ${schema}.emll_sndng_hstry h
+        LEFT JOIN ${schema}.eml_tmplt t
+          ON h.eml_tmplt_oid = t.eml_tmplt_oid
+        <where>
+            <if test="cond.keyword != null and cond.keyword != ''">
+                AND (
+                    h.emll_sndng_hstry_oid LIKE CONCAT('%', #{cond.keyword}, '%')
+                    OR t.eml_tmplt_ttl LIKE CONCAT('%', #{cond.keyword}, '%')
+                )
+            </if>
+            <if test="cond.startDt != null and cond.endDt != null">
+                AND DATE_FORMAT(h.sndng_dt, '%Y-%m-%d') <![CDATA[ >= ]]> #{cond.startDt}
+                AND DATE_FORMAT(h.sndng_dt, '%Y-%m-%d') <![CDATA[ < ]]> DATE_ADD(#{cond.endDt}, INTERVAL 1 DAY)
+            </if>
+        </where>
+        ORDER BY h.emll_sndng_hstry_oid DESC
+    </select>
+</mapper>

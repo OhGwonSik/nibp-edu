@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin800.mapper.Admin811Mapper">
+
+    <select id="selectPersonalInfoProcLogWithFilter" resultType="egovframework.admin.admin800.domain.Admin811VO">
+        SELECT
+            ppplp.prvc_prcs_proc_log_past_oid,
+            DATE_FORMAT(ppplp.acs_dt, '%Y-%m-%d %H:%i:%s') AS acs_dt,
+            ppplp.acs_id,
+            u.user_id,
+            ${schema}.fn_decrypt_aes(ppplp.acs_ip, #{aesKey}) AS acs_ip,
+            ppplp.menu_nm,
+            ppplp.flfmt_task_dtl,
+            ${schema}.fn_decrypt_aes(ppplp.info_prcs_subj, #{aesKey}) AS info_prcs_subj,
+            ppplp.rsn,
+            DATE_FORMAT(ppplp.reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt
+        FROM
+            ${schema}.prvc_prcs_proc_log_past ppplp
+        INNER JOIN 
+            ${schema}.user u
+        ON
+            ppplp.acs_id = u.user_oid
+        <where>
+            <if test="filter.infoPrcsSubj != null and filter.infoPrcsSubj != ''">
+                AND UPPER(${schema}.fn_decrypt_aes(ppplp.info_prcs_subj, #{aesKey})) LIKE CAST(CONCAT('%', UPPER(#{filter.infoPrcsSubj}), '%') AS CHAR) collate utf8mb4_unicode_ci
+            </if>
+            <if test="filter.acsId != null and filter.acsId != ''">
+                AND (
+                    UPPER(u.user_id) LIKE CONCAT('%', UPPER(#{filter.acsId}), '%')
+                    OR UPPER(ppplp.acs_id) LIKE CONCAT('%', UPPER(#{filter.acsId}), '%')
+                )
+            </if>
+            <if test="filter.acsIp != null and filter.acsIp != ''">
+                AND UPPER(${schema}.fn_decrypt_aes(ppplp.acs_ip, #{aesKey})) LIKE CAST(CONCAT('%', UPPER(#{filter.acsIp}), '%') AS CHAR) collate utf8mb4_unicode_ci
+            </if>
+            <if test="filter.menuNm != null and filter.menuNm != ''">
+                AND ppplp.menu_nm LIKE CONCAT('%', #{filter.menuNm}, '%')
+            </if>
+            <if test="filter.flfmtTaskDtl != null and filter.flfmtTaskDtl != ''">
+                AND ppplp.flfmt_task_dtl = #{filter.flfmtTaskDtl}
+            </if>
+            <if test="filter.startDate != null and filter.startDate != ''">
+                AND ppplp.acs_dt <![CDATA[>=]]> #{filter.startDate}
+            </if>
+            <if test="filter.endDate != null and filter.endDate != ''">
+                AND ppplp.acs_dt <![CDATA[<]]> DATE_ADD(#{filter.endDate}, INTERVAL 1 DAY)
+            </if>
+			<if test="filter.excelExportYm != null and filter.excelExportYm != ''">
+			    AND ppplp.acs_dt <![CDATA[>=]]> STR_TO_DATE(CONCAT(REPLACE(#{filter.excelExportYm}, '-', ''), '01'), '%Y%m%d')
+			    AND ppplp.acs_dt <![CDATA[<]]> DATE_ADD(STR_TO_DATE(CONCAT(REPLACE(#{filter.excelExportYm}, '-', ''), '01'), '%Y%m%d'), INTERVAL 1 MONTH)
+			</if>
+        </where>
+    </select>
+
+</mapper>

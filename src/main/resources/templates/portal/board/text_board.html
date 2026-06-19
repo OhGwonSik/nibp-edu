@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>text_board</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">텍스트 게시판</h3>
+    <div class="board_search">
+        <strong>총 32건</strong>
+        <fieldset>
+            <select name="key02" title="검색 옵션 선택" class="wp100">
+                <option value="bbsall">전체</option>
+                <option value="bbstitle">제목</option>
+                <option value="bbsconts">내용</option>
+            </select>
+            <input type="text" name="keyword" value="" title="검색어를 입력해주세요." class="wp200">
+            <button class="btn_basic_ss">검색</button>
+        </fieldset>
+    </div>
+    <hr class="hr_line">
+    <div class="news_list_wrap">
+        <ul>
+            <li>
+                <a href="javascript:;">
+                    <span>[보도자료]</span>
+                    <strong>생명윤리법 시행 20주년 기념식, AI 등 생명윤리 영역 확대에 따른 정책의 공공성 위해 노력할 것</strong>
+                    <p>보건복지부(장관 정은경)와 국가생명윤리정책원(원장 홍창권)은 11월 19일 서울 마포구 서울가든호텔에서 생명윤리 및 안전에 관한 법률 시행 20주년을 맞아, 기념식 '한국의 생명윤리와 정책 20년, 성찰과 미래'를 개최했다.</p>
+                    <div class="desc_wrap">
+                        <em>2025.11.21</em>
+                        <em>조회수: 6</em>
+                    </div>
+
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[보건복지부]</span>
+                    <strong>국가생명윤리정책원 홍창권 신임 원장 임명</strong>
+                    <p>보건복지부(장관 조규홍)는 4월 8일(월) 국가생명윤리정책원 원장에 홍창권 전(前) 중앙대학교 의무부총장 겸 의료원장을 임명(임기 3년)했다고 밝혔다. </p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[BBS경제토크]</span>
+                    <strong>김명희 원장, “생명윤리 인식 개선돼야...함께 잘 살기 위해 반드시 필요한 것”</strong>
+                    <p>국가생명윤리정책원 김명희 원장이 불교방송 "BBS 경제토크-아름다운 사람들"에 출연하였습니다.</p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[BBS경제토크]</span>
+                    <strong>김명희 원장, “생명윤리 인식 개선돼야...함께 잘 살기 위해 반드시 필요한 것”</strong>
+                    <p>국가생명윤리정책원 김명희 원장이 불교방송 "BBS 경제토크-아름다운 사람들"에 출연하였습니다.</p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[후생신보]</span>
+                    <strong>국가생명윤리정책원 공익법인으로 지정</strong>
+                    <p>국가생명윤리정책원(원장 김명희)은 ‘2021년 2/4분기 공익법인 지정·변경에 관한 고시’에 따라 공익법인으로 지정되어, 국내 생명윤리 발전에 관심이 있는 개인, 법인‧단체로부터 기부금을 모집할 수 있게 되었다고 밝혔다.</p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[이화여자대학교 소식]</span>
+                    <strong>법학전문대학원, 국가생명윤리정책원과 업무협약 체결</strong>
+                    <p>이화여자대학교 법학전문대학원(원장 정현미)은 지난 8월 23일(월) 국가생명윤리정책원(원장 김명희)과 교류 협력 증진 및 인재 양성을 위한 업무협약(MOU)을 체결했다.</p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[뉴시스]</span>
+                    <strong>김부겸 총리, 백수진 부장에게 대통령표창 수여</strong>
+                    <p>2일 오전 서울 정부서울청사에서 열린 규제개혁 유공포상에서 백수진 국가생명윤리정책원 부장이 대통령표창을 수여했다.</p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <span>[파이낸셜뉴스]</span>
+                    <strong>사전연명의료 상담사로 노인 일자리 문제 해결</strong>
+                    <p>국가생명윤리정책원과 한국노인인력개발원은 노인 적합분야의 지속가능한 신규 노인일자리 창출을 위해 10일 업무협약을 체결했다고 밝혔다. </p>
+                    <div class="desc_wrap">
+                        <em>2025.12.03</em>
+                        <em>조회수: 6</em>
+                    </div>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div id="paging_wrap" class="paging_wrap">
+        <a href="javascript:" class="first page_first">첫 페이지</a>
+        <a href="javascript:" class="previous page_prev">전 페이지</a>
+        <div class="namber pagination_container"></div>
+        <a href="javascript:" class="next page_next">다음 페이지</a>
+        <a href="javascript:" class="last page_last">끝 페이지</a>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+</script>
+</body>
+</html>

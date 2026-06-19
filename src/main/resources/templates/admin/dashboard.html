@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html
+        lang="ko"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout/admin_layout}"
+>
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+
+        <!-- 바로가기 아이콘 영역 -->
+        <div class="icon_wrap">
+            <a href="/admin/page/admin101" class="ico_members">회원관리</a>
+            <a href="/admin/page/admin201" class="ico_registration">교육등록</a>
+            <a href="/admin/page/admin401" class="ico_information">교육생수강정보</a>
+        </div>
+
+        <!-- 교육신청관리 -->
+        <div class="table_desc">
+            <h3 class="stit">교육신청관리</h3>
+            <a href="/admin/page/admin202" class="add_bt">더보기</a>
+        </div>
+        <div class="table_layout02 list_type mb50">
+            <table>
+                <caption>교육신청관리 목록</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: 14%;">
+                    <col style="width: auto;">
+                    <col style="width: 11%;">
+                    <col style="width: 10%;">
+                    <col style="width: 6%;">
+                    <col style="width: 8%;">
+                    <col style="width: 8%;">
+                    <col style="width: 5%;">
+                    <col style="width: 5%;">
+                    <col style="width: 8%;">
+                    <col style="width: 100px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">교육대상</th>
+                    <th scope="col">교육명</th>
+                    <th scope="col">주최기관</th>
+                    <th scope="col">교육장소</th>
+                    <th scope="col">학습시간</th>
+                    <th scope="col">교육기간</th>
+                    <th scope="col">교육인원<br>(신청/승인/정원)</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">접수기간</th>
+                    <th scope="col">진행상태</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(eduList)}">
+                    <td colspan="12" class="no_data">등록된 교육 내역이 없습니다.</td>
+                </tr>
+                <tr th:each="item, stat : ${eduList}">
+                    <td th:text="${stat.count}">1</td>
+                    <td th:text="${item.eduTrgtNm}">대상</td>
+                    <td><a th:href="@{/admin/page/admin202-1(crclmOid=${item.crclmOid})}" class="a_link" th:text="${item.crclmNm}">교육명</a></td>
+                    <td th:text="${item.hstInstNm != null ? item.hstInstNm : '-'}">주최기관</td>
+                    <td th:text="${item.eduPlc != null ? item.eduPlc : '-'}">교육장소</td>
+                    <td th:text="${item.learnTime != null ? item.learnTime : '-'}">학습시간</td>
+                    <td>
+                        <span th:text="${item.eduOrgDt}"></span>
+                    </td>
+                    <td th:text="${item.applySummary}">0/0/0</td>
+                    <td th:text="${item.completionCnt != null ? item.completionCnt : '0'}">0</td>
+                    <td th:text="${item.uncompletionCnt != null ? item.uncompletionCnt : '0'}">0</td>
+                    <td>
+                        <span th:if="${item.rcptDt != null}" th:text="${item.rcptDt}"></span>
+                        <span th:if="${item.rcptDt == null}">-</span>
+                    </td>
+                    <td th:text="${item.progressStatus}">접수완료</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 2단 레이아웃: 안내메일 & 설문결과 -->
+        <div class="divide_wrap flex_row">
+            <!-- 안내 메일 발송 -->
+            <div class="left_content02">
+                <div class="table_desc">
+                    <h3 class="stit">안내 메일 발송</h3>
+                    <a href="/admin/page/admin901" class="add_bt">더보기</a>
+                </div>
+                <div class="table_layout02 list_type mb50 s_table">
+                    <table>
+                        <caption>안내 메일 발송 목록</caption>
+                        <colgroup>
+                            <col style="width: auto;">
+                            <col style="width: 30%;">
+                            <col style="width: 30%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">제목</th>
+                            <th scope="col">등록일</th>
+                            <th scope="col">수정일</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(mailList)}">
+                            <td colspan="3" class="no_data">데이터가 없습니다.</td>
+                        </tr>
+                        <tr th:each="item : ${mailList}">
+                            <td class="tal"><a th:href="@{/admin/page/admin901-2(emlTmpltOid=${item.emlTmpltOid})}" class="a_link" th:text="${item.emlTmpltTtl}">메일 제목</a></td>
+                            <td th:text="${item.regDt != null ? #temporals.format(item.regDt, 'yyyy-MM-dd') : '-'}"></td>
+                            <td th:text="${item.mdfcnDt != null ? #temporals.format(item.mdfcnDt, 'yyyy-MM-dd') : '-'}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 설문 결과 -->
+            <div class="right_content02">
+                <div class="table_desc">
+                    <h3 class="stit">설문결과</h3>
+                    <a href="/admin/page/admin502" class="add_bt">더보기</a>
+                </div>
+                <div class="table_layout02 list_type mb50 s_table">
+                    <table>
+                        <caption>설문결과 목록</caption>
+                        <colgroup>
+                            <col style="width: auto;">
+                            <col style="width: auto;">
+                            <col style="width: 16%;">
+                            <col style="width: 16%;">
+                            <col style="width: 9%;">
+                            <col style="width: 9%;">
+                            <col style="width: 10%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">설문명</th>
+                            <th scope="col">교육명</th>
+                            <th scope="col">조사시작일</th>
+                            <th scope="col">조사종료일</th>
+                            <th scope="col">조사대상</th>
+                            <th scope="col">조사참여</th>
+                            <th scope="col">진행상태</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(surveyList)}">
+                            <td colspan="7" class="no_data">데이터가 없습니다.</td>
+                        </tr>
+                        <tr th:each="item : ${surveyList}">
+                            <td>
+                                <a th:href="${item.crclmOid != null ? '/admin/page/admin502-1?srvyOid=' + item.srvyOid + '&crclmOid=' + item.crclmOid : '/admin/page/admin502-1?srvyOid=' + item.srvyOid}"
+                                   class="a_link" th:text="${item.srvyTtl}">설문명</a>
+                            </td>
+                            <td>
+                                <a th:if="${item.crclmOid != null}"
+                                   th:href="@{/admin/page/admin502-1(srvyOid=${item.srvyOid}, crclmOid=${item.crclmOid})}"
+                                   class="a_link" th:text="${item.crclmNm}">교육명</a>
+                                <span th:if="${item.crclmOid == null}" th:text="'-'">-</span>
+                            </td>
+                            <td th:text="${item.srvyBgngDt != null ? item.srvyBgngDt : '-'}"></td>
+                            <td th:text="${item.srvyEndDt != null ? item.srvyEndDt : '-'}"></td>
+                            <td th:text="${item.eduPscpVl != null ? item.eduPscpVl + '명' : '0명'}"></td>
+                            <td th:text="${item.surveyCmplCnt != null ? item.surveyCmplCnt + '명' : '0명'}"></td>
+                            <td th:text="${item.surveyStatus}">조사중</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2단 레이아웃: 공지사항 & Q&A -->
+        <div class="divide_wrap flex_row">
+            <!-- 공지사항 -->
+            <div class="left_content02">
+                <div class="table_desc">
+                    <h3 class="stit">공지사항</h3>
+                    <a href="/admin/page/admin601" class="add_bt">더보기</a>
+                </div>
+                <div class="table_layout02 list_type s_table">
+                    <table>
+                        <caption>공지사항 목록</caption>
+                        <colgroup>
+                            <col style="width: auto;">
+                            <col style="width: 30%;">
+                            <col style="width: 15%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">제목</th>
+                            <th scope="col">등록일</th>
+                            <th scope="col">조회수</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(noticeList)}">
+                            <td colspan="3" class="no_data">데이터가 없습니다.</td>
+                        </tr>
+                        <tr th:each="item : ${noticeList}">
+                            <td class="tal"><a th:href="@{/admin/page/admin601-2(ntcOid=${item.ntcOid})}" class="a_link" th:text="${item.ntcNm}">공지 제목</a></td>
+                            <td th:text="${item.regDt != null ? #temporals.format(item.regDt, 'yyyy-MM-dd') : '-'}">2025-10-30</td>
+                            <td th:text="${item.inqCnt}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Q&A -->
+            <div class="right_content02">
+                <div class="table_desc">
+                    <h3 class="stit">Q&A</h3>
+                    <a href="/admin/page/admin610" class="add_bt">더보기</a>
+                </div>
+                <div class="table_layout02 list_type s_table">
+                    <table>
+                        <caption>Q&A</caption>
+                        <colgroup>
+                            <col style="width: 8%;">
+                            <col style="width: auto;">
+                            <col style="width: 17%;">
+                            <col style="width: 17%;">
+                            <col style="width: 11%;">
+                            <col style="width: 11%;">
+                            <col style="width: 8%;">
+                            <col style="width: 8%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">분류</th>
+                            <th scope="col">제목</th>
+                            <th scope="col">등록일</th>
+                            <th scope="col">답변일</th>
+                            <th scope="col">답변여부</th>
+                            <th scope="col">답변자</th>
+                            <th scope="col">공개여부</th>
+                            <th scope="col">조회수</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(qnaList)}">
+                            <td colspan="8" class="no_data">데이터가 없습니다.</td>
+                        </tr>
+                        <tr th:each="item : ${qnaList}">
+                            <td th:text="${item.ctgry != null ? item.ctgry : '-'}">-</td>
+                            <td class="tal"><a th:href="@{/admin/page/admin610-1(qnaOid=${item.qnaOid})}" class="a_link" th:text="${item.qnaTtl}">질문 제목</a></td>
+                            <td th:text="${item.regDt != null ? #temporals.format(item.regDt, 'yyyy-MM-dd') : '-'}">2025-03-04</td>
+                            <td th:text="${item.answers != null and !#lists.isEmpty(item.answers) and item.answers[0].regDt != null ? #temporals.format(item.answers[0].regDt, 'yyyy-MM-dd') : '-'}">-</td>
+                            <td th:text="${item.ansYn == 'Y' ? '답변완료' : '미답변'}">미답변</td>
+                            <td th:text="${item.answers != null and !#lists.isEmpty(item.answers) and item.answers[0].wrtNm != null ? item.answers[0].wrtNm : '-'}">-</td>
+                            <td th:text="${item.prvtPstYn == 'N' ? '공개' : '비공개'}">공개</td>
+                            <td th:text="${item.inqCnt}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

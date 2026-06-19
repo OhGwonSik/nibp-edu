@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin600.mapper.Admin618Mapper">
+	
+	<!--비디오 목록 조회-->
+	<select id="selectAdmin618List" parameterType="egovframework.admin.admin600.domain.Admin618FilterDTO" resultType="egovframework.admin.admin600.domain.Admin618VO">
+		SELECT
+			vdo_oid
+			, vdo_ttl
+			, vdo_expln
+			, vdo_url
+			, thmb_path
+			, inq_cnt
+			, open_yn
+			, use_yn
+			, reg_id
+			, reg_dt
+			, mdfcn_id
+			, mdfcn_dt
+		FROM ${schema}.vdo
+		<where>
+			use_yn = 'Y'
+			<if test="keyword != null and keyword != ''">
+				AND (
+				vdo_oid LIKE CONCAT('%', #{keyword}, '%')
+				OR vdo_ttl LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+			<if test="openYn != null and openYn != ''">
+				AND open_yn = #{openYn}
+			</if>
+			<if test="startDt != null and endDt != null">
+				AND DATE_FORMAT(reg_dt, '%Y-%m-%d') <![CDATA[ >= ]]> #{startDt}
+				AND DATE_FORMAT(reg_dt, '%Y-%m-%d') <![CDATA[ <= ]]> #{endDt}
+			</if>
+		</where>
+	</select>
+
+	<!--비디오 단건 조회-->
+	<select id="selectAdmin618" parameterType="Long" resultType="egovframework.admin.admin600.domain.Admin618VO">
+		SELECT
+			vdo_oid
+			, vdo_ttl
+			, vdo_expln
+			, vdo_url
+			, thmb_path
+			, inq_cnt
+			, open_yn
+			, use_yn
+			, reg_id
+			, reg_dt
+			, mdfcn_id
+			, mdfcn_dt
+		FROM ${schema}.vdo
+		WHERE vdo_oid = #{vdoOid}
+		ORDER BY vdo_oid
+	</select>
+
+	<!-- 비디오 등록 -->
+	<insert id="insertAdmin618" parameterType="egovframework.admin.admin600.domain.Admin618DTO" useGeneratedKeys="true" keyProperty="vdoOid">
+		INSERT INTO ${schema}.vdo (
+			 vdo_oid
+			, vdo_ttl
+			, vdo_expln
+			, vdo_url
+			, thmb_path
+			, inq_cnt
+			, open_yn
+			, use_yn
+			, reg_id
+			, reg_dt
+			, mdfcn_id
+			, mdfcn_dt
+		) VALUES (
+			#{vdoOid}
+			, #{vdoTtl}
+			, #{vdoExpln}
+			, #{vdoUrl}
+			, #{thmbPath}
+			, 0
+			, #{openYn}
+			, 'Y'
+			, #{regId}
+			, NOW()
+			, #{mdfcnId}
+			, NOW()
+		)
+	</insert>
+
+	<!-- 비디오 수정 -->
+	<update id="updateAdmin618" parameterType="egovframework.admin.admin600.domain.Admin618DTO">
+		UPDATE ${schema}.vdo
+		<set>
+			<if test="vdoTtl != null">
+				vdo_ttl = #{vdoTtl},
+			</if>
+			<if test="vdoExpln != null">
+				vdo_expln = #{vdoExpln},
+			</if>
+			<if test="vdoUrl != null">
+				vdo_url = #{vdoUrl},
+			</if>
+			<if test="thmbPath != null">
+				thmb_path = #{thmbPath},
+			</if>
+			<if test="openYn != null">
+				open_yn = #{openYn},
+			</if>
+			<if test="mdfcnId != null">
+				mdfcn_id = #{mdfcnId},
+			</if>
+			mdfcn_dt = NOW(),
+			use_yn = 'Y'
+		</set>
+		WHERE
+		vdo_oid = #{vdoOid}
+	</update>
+
+	<!-- 비디오 일괄 삭제 -->
+	<update id="deleteAdmin618" parameterType="egovframework.admin.admin600.domain.Admin618DeleteDTO">
+		UPDATE ${schema}.vdo
+		SET
+			use_yn = 'N'
+			, mdfcn_id = #{mdfcnId}
+			, mdfcn_dt = NOW()
+		WHERE
+			vdo_oid IN
+			<foreach collection="videoNos" item="vdoOid" open="(" separator="," close=")">
+				#{vdoOid}
+			</foreach>
+	</update>
+
+	<!-- 비디오 엑셀 다운로드용 목록 조회 -->
+	<select id="selectAdmin618ExcelList" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin600.domain.Admin618ExcelDTO">
+		SELECT
+			vdo_oid AS vdoOid,
+			vdo_ttl AS vdoTtl,
+			DATE_FORMAT(reg_dt, '%Y-%m-%d') AS regDt,
+			CASE
+				WHEN open_yn = 'Y' THEN '공개'
+				WHEN open_yn = 'N' THEN '비공개'
+			ELSE ''
+			END AS openState,
+			open_yn AS openYn,
+			inq_cnt AS inqCnt
+		FROM ${schema}.vdo
+		<where>
+			use_yn = 'Y'
+			<if test="keyword != null and keyword != ''">
+				AND (
+				vdo_oid LIKE CONCAT('%', #{keyword}, '%')
+				OR vdo_ttl LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+			<if test="openYn != null and openYn != ''">
+				AND open_yn = #{openYn}
+			</if>
+			<if test="startDt != null and endDt != null">
+				AND DATE_FORMAT(reg_dt, '%Y-%m-%d') <![CDATA[ >= ]]> #{startDt}
+				AND DATE_FORMAT(reg_dt, '%Y-%m-%d') <![CDATA[ <= ]]> #{endDt}
+			</if>
+		</where>
+		ORDER BY vdo_oid DESC
+	</select>
+
+	<!-- 비디오 조회수 증가 -->
+	<update id="updateAdmin618HitCnt" parameterType="Long">
+		UPDATE ${schema}.vdo
+		SET inq_cnt = inq_cnt + 1
+		WHERE vdo_oid = #{vdoOid}
+	</update>
+</mapper>

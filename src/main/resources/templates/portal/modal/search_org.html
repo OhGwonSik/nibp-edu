@@ -1,0 +1,380 @@
+<th:block th:fragment="search_org" xmlns:th="http://www.thymeleaf.org">
+    <div id="search_org" class="layer_popup">
+        <div class="layer_popup_wrap">
+            <div class="popup_wrap wp700" tabindex="-1">
+                <h1 class="p_tit">기관검색</h1>
+                <div class="popup_inner">
+                    <h2 class="sstit pt0 pb10">기관검색</h2>
+                    <div class="popup_cont_wrap">
+                        <div class="popup_cont_inner">
+                            <p class="mb10">
+                                기관명을 검색하여 검색결과에서 해당 기관명을 더블클릭하여 선택해주세요.
+                            </p>
+
+                            <!-- 키보드 안내(공통 hidden 클래스 사용) -->
+                            <p id="org_result_help" class="hidden">
+                                검색 결과에서 기관명 링크로 이동한 뒤 Enter 키로 기관을 선택할 수 있습니다.
+                            </p>
+
+                            <!-- 검색 조건 -->
+                            <div class="table_layout pop mb10">
+                                <table>
+                                    <caption>기관검색 테이블</caption>
+                                    <colgroup>
+                                        <col style="width: 80px;">
+                                        <col style="width: auto;">
+                                        <col style="width: 140px;">
+                                    </colgroup>
+                                    <tbody>
+                                    <tr>
+                                        <th scope="row"><label for="search_org_kw">기관명</label></th>
+                                        <td>
+                                            <div class="flex_col">
+                                                <input type="text" title="기관명" id="search_org_kw">
+                                                <button id="search_org_btn" class="btn_basic_s" type="button">검색</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="text_box">
+                                <div class="help_text02">
+                                    <ul>
+                                        <li>
+                                            검색결과 소속기관이 없을 경우 메일로 관리자에게 요청해주세요.( <a href="mailto:edu_research@nibp.kr" title="메일로 소속기관 등록 요청">edu_research@nibp.kr</a> )<br>
+                                            (반드시 기관검색을 먼저 하여 소속기관이 없는 경우에만 요청해주시기 바랍니다.)
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- 검색 결과 테이블 -->
+                            <div class="table_layout pop mb10">
+                                <table>
+                                    <caption>기관 검색 결과</caption>
+                                    <colgroup>
+                                        <col style="width: 80px;">
+                                        <col style="width: auto;">
+                                        <col style="width: 250px;">
+                                    </colgroup>
+                                    <thead>
+                                    <tr>
+                                        <th scope="col">번호</th>
+                                        <th scope="col">기관명</th>
+                                        <th scope="col">사업자등록번호</th>
+                                    </tr>
+                                    </thead>
+
+                                    <!-- aria-describedby로 키보드 안내 연결 -->
+                                    <tbody id="search_org_result_body" aria-describedby="org_result_help">
+                                    <!-- JS로 주입 -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- 페이징 -->
+                            <div id="paging_wrap" class="paging_wrap">
+                                <a href="#" class="first page_first">첫 페이지</a>
+                                <a href="#" class="previous page_prev">전 페이지</a>
+                                <div class="namber pagination_container"></div>
+                                <a href="#" class="next page_next">다음 페이지</a>
+                                <a href="#" class="last page_last">끝 페이지</a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 닫기 -->
+                <a href="#" id="btn_close_org_pop" class="pop_close">팝업 닫기</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const search_org = {
+
+            /**
+             * 상태
+             */
+            state: {
+                page: 1,
+                size: 5,
+                keyword: '',
+                totalPages: 0
+            },
+
+            /**
+             * 모달 show
+             */
+            initModal: function () {
+                uiCommon.fnShowModal('search_org');
+                this.init();
+
+                // 렌더 + 애니메이션 이후 포커스 (보수적)
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        const input = document.getElementById('search_org_kw');
+                        if (input) {
+                            input.focus();
+                        }
+                    }, 150); // fadeIn 100~200ms 기준
+                });
+            },
+
+            /**
+             * 초기 로드
+             */
+            init: function () {
+                this.initEvent();
+            },
+
+            /**
+             * <a>를 버튼처럼 쓸 때 Space 키 보정(Enter는 기본으로 click 처리되는 경우가 많음)
+             */
+            bindAnchorAsButton: function (aEl, onClick) {
+                if (!aEl) return;
+
+                aEl.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    onClick();
+                });
+
+                aEl.addEventListener('keydown', function (e) {
+                    if (e.key === ' ' || e.key === 'Spacebar') {
+                        e.preventDefault();
+                        onClick();
+                    }
+                });
+            },
+
+            /**
+             * 이벤트 바인딩
+             */
+            initEvent: function () {
+                const _this = this;
+
+                // 닫기 버튼
+                const closeBtn = document.getElementById('btn_close_org_pop');
+                if (closeBtn) {
+                    _this.bindAnchorAsButton(closeBtn, () => {
+                        uiCommon.fnHideModal('search_org');
+                        setTimeout(() => {
+                            document.getElementById('user_org_nm')?.focus();
+                        }, 0);
+                    });
+                }
+
+                const kwInput = document.getElementById('search_org_kw');
+                const searchBtn = document.getElementById('search_org_btn');
+
+                if (searchBtn) {
+                    searchBtn.addEventListener('click', function () {
+                        _this.state.keyword = (kwInput?.value || '').trim();
+                        _this.fetchList(1);
+                    });
+                }
+
+                // 엔터로 검색
+                if (kwInput) {
+                    kwInput.addEventListener('keyup', function (e) {
+                        if (e.key === 'Enter') {
+                            _this.state.keyword = (kwInput.value || '').trim();
+                            _this.fetchList(1);
+                        }
+                    });
+                }
+
+                // 결과 테이블: 이벤트 위임(동적 row 대응)
+                const tbody = document.getElementById('search_org_result_body');
+                if (tbody) {
+                    tbody.addEventListener('click', function (e) {
+                        const a = e.target.closest('a.org_select_link');
+                        if (!a) return;
+
+                        e.preventDefault();
+                        const instOid = a.getAttribute('data-org-no');
+                        const instNm = a.getAttribute('data-org-nm');
+                        const bizNo = a.getAttribute('data-biz-no');
+
+                        _this.selectOrg({ instOid, instNm, brno: bizNo });
+                    });
+
+                    // 더블클릭(요구사항 유지): 행 더블클릭 시도 선택
+                    tbody.addEventListener('dblclick', function (e) {
+                        const tr = e.target.closest('tr[data-org-no]');
+                        if (!tr) return;
+
+                        const instOid = tr.getAttribute('data-org-no');
+                        const instNm = tr.getAttribute('data-org-nm');
+                        const bizNo = tr.getAttribute('data-biz-no');
+
+                        _this.selectOrg({ instOid, instNm, brno: bizNo });
+                    });
+
+                    // Space 키 보정: 링크에만 적용(위임)
+                    tbody.addEventListener('keydown', function (e) {
+                        const a = e.target.closest('a.org_select_link');
+                        if (!a) return;
+
+                        if (e.key === ' ' || e.key === 'Spacebar') {
+                            e.preventDefault();
+                            a.click();
+                        }
+                    });
+                }
+
+                // paging href="#" 기본 이동 방지(공통 pagination이 이미 처리해도 안전하게)
+                const pagingWrap = document.getElementById('paging_wrap');
+                if (pagingWrap) {
+                    pagingWrap.addEventListener('click', function (e) {
+                        const a = e.target.closest('a[href="#"]');
+                        if (!a) return;
+                        e.preventDefault();
+                    });
+                }
+            },
+
+            /**
+             * 기관 목록 조회
+             */
+            fetchList: function (page) {
+                const _this = this;
+                _this.state.page = page;
+
+                const params = new URLSearchParams();
+                if (_this.state.keyword) {
+                    params.append('instNm', _this.state.keyword);
+                }
+                params.append('page', _this.state.page);
+                params.append('size', _this.state.size);
+
+                fetch('/api/common/portal/org/search?' + params.toString())
+                    .then(res => res.json())
+                    .then(data => {
+                        const list = data.list || [];
+                        const pageNum = data.pageNum || 1;
+                        const totalPages = data.pages || 0;
+
+                        _this.renderList(list, pageNum, totalPages);
+                        _this.renderPagination(pageNum, totalPages);
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        uiCommon.fnShowAlertModal('기관 목록 조회 중 오류가 발생했습니다.');
+                    });
+            },
+
+            /**
+             * 기관 선택 공통 처리(마우스/키보드 공용)
+             */
+            selectOrg: function (org) {
+                const orgNameInput = document.getElementById('user_org_nm');
+                const orgNoHidden  = document.getElementById('user_org_no');
+                const orgNmHidden  = document.getElementById('instNm');
+
+                if (orgNameInput) orgNameInput.value = org.instNm || '';
+                if (orgNoHidden)  orgNoHidden.value  = org.instOid || '';
+                if (orgNmHidden)  orgNmHidden.value  = org.instNm || '';
+
+                uiCommon.fnHideModal('search_org');
+
+                setTimeout(() => {
+                    orgNameInput?.focus();
+                }, 0);
+            },
+
+            /**
+             * 결과 렌더링
+             */
+            renderList: function (list, pageNum, totalPages) {
+                const _this = this;
+                const tbody = document.getElementById('search_org_result_body');
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                if (!list || list.length === 0) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 3;
+                    td.textContent = '검색 결과가 없습니다.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                list.forEach((org, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-org-no', org.instOid || '');
+                    tr.setAttribute('data-org-nm', org.instNm || '');
+                    tr.setAttribute('data-biz-no', org.brno || '');
+
+                    const tdNo = document.createElement('td');
+                    tdNo.textContent = ((pageNum - 1) * _this.state.size) + (idx + 1);
+
+                    const tdNm = document.createElement('td');
+
+                    // “클릭 유도는 <a>”를 충족시키는 핵심: 기관명 자체를 링크로 제공
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.className = 'org_select_link';
+                    a.textContent = org.instNm || '';
+                    a.setAttribute('data-org-no', org.instOid || '');
+                    a.setAttribute('data-org-nm', org.instNm || '');
+                    a.setAttribute('data-biz-no', org.brno || '');
+
+                    // 스크린리더에게 선택 행위임을 명확히
+                    const biz = _this.formatBizNo(org.brno);
+                    a.setAttribute('aria-label', (org.instNm || '') + ' 선택' + (biz ? (', 사업자등록번호 ' + biz) : ''));
+
+                    tdNm.appendChild(a);
+
+                    const tdBiz = document.createElement('td');
+                    tdBiz.textContent = biz;
+
+                    tr.appendChild(tdNo);
+                    tr.appendChild(tdNm);
+                    tr.appendChild(tdBiz);
+
+                    tbody.appendChild(tr);
+                });
+
+                // 렌더 후 첫 결과 링크로 포커스
+                const firstLink = tbody.querySelector('a.org_select_link');
+                if (firstLink) firstLink.focus();
+            },
+
+            formatBizNo: function (brno) {
+                if (!brno) return '';
+                const onlyNum = String(brno).replace(/[^0-9]/g, '');
+                if (onlyNum.length === 10) {
+                    return onlyNum.replace(/(\d{3})(\d{2})(\d{5})/, '$1-$2-$3');
+                }
+                return brno;
+            },
+
+            renderPagination: function (pageNum, totalPages) {
+                const wrap = document.getElementById('paging_wrap');
+                if (!wrap) return;
+
+                if (!totalPages || totalPages <= 1) {
+                    wrap.style.display = 'none';
+                    return;
+                } else {
+                    wrap.style.display = '';
+                }
+
+                uiCommon.pagination.render({
+                    currentPage: pageNum,
+                    totalPages: totalPages,
+                    onPageChange: (page) => {
+                        this.fetchList(page);
+                    }
+                });
+            }
+        };
+    </script>
+</th:block>

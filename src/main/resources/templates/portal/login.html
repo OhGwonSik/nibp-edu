@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>유저 로그인 - NIBP Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">로그인</h3>
+    <div class="login_wrap">
+        <div class="login_tab_bg">
+            <div class="login_tab_wrap">
+                <div class="login_tab_inner w_small">
+                    <div class="login_form">
+                        <div class="login_form_inner">
+                            <fieldset>
+                                <legend>아이디 로그인</legend>
+                                <div>
+                                    <ul>
+                                        <li><span id="error_message" class="none"></span></li>
+                                        <li><input type="text" name="" id="portal_user_id" title="아이디 입력" placeholder="아이디 입력"></li>
+                                        <li><input type="password" name="" id="portal_user_pw" title="비밀번호 입력" placeholder="비밀번호 입력"></li>
+                                    </ul>
+                                    <div class="checkbox_id">
+                                        <input type="checkbox" id="portal_save_id">
+                                        <label for="portal_save_id">아이디 저장</label>
+                                    </div>
+                                </div>
+                                <button id="btn_portal_login" class="btn_login">로그인</button>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="join_link_wrap">
+                <ul>
+                    <li><a th:href="@{/signup/terms}">회원가입</a></li>
+                    <li><a th:href="@{/find_id_pwd}">아이디·비밀번호 찾기</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+        portal_login.init();
+    });
+</script>
+</body>
+</html>

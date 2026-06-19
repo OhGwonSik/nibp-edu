@@ -1,0 +1,379 @@
+<th:block th:fragment="add_org" xmlns:th="http://www.thymeleaf.org">
+    <div id="add_org" class="layer_popup">
+        <div class="layer_popup_wrap">
+            <div class="popup_wrap wp700">
+                <h1 class="p_tit">기관정보등록</h1>
+                <div class="popup_inner">
+                    <h2 class="sstit pt0 pb10">기관등록</h2>
+                    <div class="popup_cont_wrap">
+                        <div class="popup_cont_inner">
+                            <div class="table_layout pop mb10">
+                                <table>
+                                    <caption>기관등록 테이블</caption>
+                                    <colgroup>
+                                        <col style="width: 120px;">
+                                        <col style="width: auto;">
+                                    </colgroup>
+                                    <tbody>
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="org_nm_input">기관명</label>
+                                        </th>
+                                        <td>
+                                            <input type="text" id="org_nm_input" title="기관명">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="biz_reg_no_input">사업자등록번호</label>
+                                        </th>
+                                        <td>
+                                            <div class="flex_col">
+                                                <input type="text" id="biz_reg_no_input" title="사업자등록번호">
+                                                <button type="button" class="btn_basic_s" id="btn_check_biz">중복확인</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="rep_nm_input">대표자명</label>
+                                        </th>
+                                        <td>
+                                            <input type="text" id="rep_nm_input" title="대표자명">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row" class="point">
+                                            <label for="tel_pfx_input">전화번호</label>
+                                        </th>
+                                        <td>
+                                            <div class="flex_col">
+                                                <input type="text" title="전화번호 국번" class="wp100" id="tel_pfx_input"> -
+                                                <input type="text" title="전화번호 앞자리" class="wp100" id="tel_mid_input"> -
+                                                <input type="text" title="전화번호 뒷자리" class="wp100" id="tel_sfx_input">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">
+                                            <label for="fax_pfx_input">팩스번호</label>
+                                        </th>
+                                        <td>
+                                            <div class="flex_col">
+                                                <input type="text" title="팩스 국번" class="wp100" id="fax_pfx_input"> -
+                                                <input type="text" title="팩스 앞자리" class="wp100" id="fax_mid_input"> -
+                                                <input type="text" title="팩스 뒷자리" class="wp100" id="fax_sfx_input">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">
+                                            <label for="zip_cd_input">주소</label>
+                                        </th>
+                                        <td>
+                                            <div class="flex_col mb10">
+                                                <input type="text" title="우편번호" class="wp100" id="zip_cd_input">
+<!--                                                <button type="button" class="btn_basic_s" id="btn_search_zip">우편번호</button>-->
+                                            </div>
+                                            <div class="flex_col">
+                                                <input type="text" title="주소" id="addr_input">
+                                                <input type="text" title="나머지 주소" id="addr_dtl_input">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn_wrap mt30">
+                        <a href="javascript:;" class="btn_basic bg_green02 wp100" id="btn_add_org_save">등록</a>
+                        <a href="javascript:;" class="btn_basic bg_gray wp100 btn_close_add_org_pop">닫기</a>
+                    </div>
+                </div>
+                <a href="javascript:;" class="pop_close btn_close_add_org_pop">팝업 닫기</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const add_org = {
+
+            /**
+             * 상태
+             */
+            state: {
+                initialized: false
+            },
+
+            /**
+             * 모달 show
+             */
+            initModal: function () {
+                uiCommon.fnShowModal('add_org');
+
+                if (!this.state.initialized) {
+                    this.init();
+                    this.state.initialized = true;
+                } else {
+                    this.resetForm();
+                }
+            },
+
+            /**
+             * 초기 로드
+             */
+            init: function () {
+                this.initEvent();
+            },
+
+            /**
+             * 이벤트 바인딩
+             */
+            initEvent: function (){
+                const _this = this;
+
+                // 닫기 버튼 클릭 (상단 X, 하단 닫기)
+                $('.btn_close_add_org_pop').on('click', function (e) {
+                    e.preventDefault();
+                    uiCommon.fnHideModal('add_org');
+                });
+
+                // 등록 버튼
+                const btnSave = document.getElementById('btn_add_org_save');
+                if (btnSave) {
+                    btnSave.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        _this.handleSave();
+                    });
+                }
+
+                // 사업자번호 중복확인 (백엔드 URL은 프로젝트에 맞게 수정 필요)
+                const btnCheckBiz = document.getElementById('btn_check_biz');
+                if (btnCheckBiz) {
+                    btnCheckBiz.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        _this.checkBizNo();
+                    });
+                }
+
+                // 우편번호 버튼 (추후 다음/공공API 연동 시 여기에 연결)
+                // const btnZip = document.getElementById('btn_search_zip');
+                // if (btnZip) {
+                //     btnZip.addEventListener('click', function (e) {
+                //         e.preventDefault();
+                //         // TODO: 우편번호 검색 팝업 연동
+                //         uiCommon.fnShowAlertModal('우편번호 검색 기능은 추후 연동 예정입니다.');
+                //     });
+                // }
+            },
+
+            /**
+             * 폼 초기화
+             */
+            resetForm: function () {
+                document.getElementById('org_nm_input').value      = '';
+                document.getElementById('biz_reg_no_input').value  = '';
+                document.getElementById('rep_nm_input').value      = '';
+
+                document.getElementById('tel_pfx_input').value     = '';
+                document.getElementById('tel_mid_input').value     = '';
+                document.getElementById('tel_sfx_input').value     = '';
+
+                document.getElementById('fax_pfx_input').value     = '';
+                document.getElementById('fax_mid_input').value     = '';
+                document.getElementById('fax_sfx_input').value     = '';
+
+                document.getElementById('zip_cd_input').value      = '';
+                document.getElementById('addr_input').value        = '';
+                document.getElementById('addr_dtl_input').value    = '';
+            },
+
+            /**
+             * 필드 값 수집
+             */
+            collectFormData: function () {
+                const instNm     = document.getElementById('org_nm_input').value.trim();
+                const brno  = document.getElementById('biz_reg_no_input').value.trim();
+                const rprsvNm     = document.getElementById('rep_nm_input').value.trim();
+
+                const telnoPfx    = document.getElementById('tel_pfx_input').value.trim();
+                const telnoMid    = document.getElementById('tel_mid_input').value.trim();
+                const telnoSfx    = document.getElementById('tel_sfx_input').value.trim();
+
+                const faxPfx    = document.getElementById('fax_pfx_input').value.trim();
+                const faxMid    = document.getElementById('fax_mid_input').value.trim();
+                const faxSfx    = document.getElementById('fax_sfx_input').value.trim();
+
+                const zip     = document.getElementById('zip_cd_input').value.trim();
+                const addr      = document.getElementById('addr_input').value.trim();
+                const daddr   = document.getElementById('addr_dtl_input').value.trim();
+
+                return {
+                    instOid: null,
+                    instNm: instNm,
+                    brno: brno,
+                    rprsvNm: rprsvNm,
+                    telnoPfx: telnoPfx,
+                    telnoMid: telnoMid,
+                    telnoSfx: telnoSfx,
+                    faxPfx: faxPfx,
+                    faxMid: faxMid,
+                    faxSfx: faxSfx,
+                    zip: zip,
+                    addr: addr,
+                    daddr: daddr,
+                    // regId, useYn 등은 서버에서 세팅
+                };
+            },
+
+            /**
+             * 필수값 검증
+             */
+            validate: function (data) {
+                if (!data.instNm) {
+                    uiCommon.fnShowAlertModal('기관명을 입력해 주세요.');
+                    document.getElementById('org_nm_input').focus();
+                    return false;
+                }
+
+                if (!data.brno) {
+                    uiCommon.fnShowAlertModal('사업자등록번호를 입력해 주세요.');
+                    document.getElementById('biz_reg_no_input').focus();
+                    return false;
+                }
+
+                // 숫자 10자리 체크 (형식은 프로젝트 규칙에 맞게 변경 가능)
+                const bizDigits = data.brno.replace(/[^0-9]/g, '');
+                if (bizDigits.length !== 10) {
+                    uiCommon.fnShowAlertModal('사업자등록번호는 숫자 10자리로 입력해 주세요.');
+                    document.getElementById('biz_reg_no_input').focus();
+                    return false;
+                }
+
+                if (!data.rprsvNm) {
+                    uiCommon.fnShowAlertModal('대표자명을 입력해 주세요.');
+                    document.getElementById('rep_nm_input').focus();
+                    return false;
+                }
+
+                if (!data.telnoPfx || !data.telnoMid || !data.telnoSfx) {
+                    uiCommon.fnShowAlertModal('전화번호를 모두 입력해 주세요.');
+                    if (!data.telnoPfx) {
+                        document.getElementById('tel_pfx_input').focus();
+                    } else if (!data.telnoMid) {
+                        document.getElementById('tel_mid_input').focus();
+                    } else {
+                        document.getElementById('tel_sfx_input').focus();
+                    }
+                    return false;
+                }
+
+                return true;
+            },
+
+            /**
+             * 등록 처리
+             */
+            /**
+             * 등록 처리
+             */
+            handleSave: function () {
+                const _this = this;
+                const data = this.collectFormData();
+
+                if (!this.validate(data)) {
+                    return;
+                }
+
+                fetch('/api/common/portal/org/insert', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
+                    .then(async (res) => {
+                        if (!res.ok) {
+                            throw new Error('서버 오류');
+                        }
+                        return res.json();
+                    })
+                    .then((resp) => {
+                        // ApiResponse 형태: { code, message, data }
+                        if (resp.code === 200) {
+                            const org = resp.data; // 서버에서 내려준 OrgDTO
+
+                            if (!org || !org.instOid || !org.instNm) {
+                                uiCommon.fnShowAlertModal('기관 등록은 성공했지만, 기관 정보가 정상적으로 반환되지 않았습니다.');
+                                return;
+                            }
+
+                            uiCommon.fnShowAlertModal('기관이 등록되었습니다.', function () {
+                                // 1) 모달 닫기
+                                uiCommon.fnHideModal('add_org');
+
+                                // 2) 회원가입 폼에 값 세팅
+                                const orgNameInput = document.getElementById('user_org_nm'); // 화면 표시용
+                                const orgNoHidden  = document.getElementById('user_org_no'); // orgCd로 전송될 PK
+                                const orgNmHidden  = document.getElementById('instNm');       // DB org_nm
+
+                                if (orgNameInput) orgNameInput.value = org.instNm;
+                                if (orgNoHidden)  orgNoHidden.value  = org.instOid;
+                                if (orgNmHidden)  orgNmHidden.value  = org.instNm;
+                            });
+                        } else {
+                            uiCommon.fnShowAlertModal(resp.message || '기관 등록 중 오류가 발생했습니다.');
+                        }
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                        uiCommon.fnShowAlertModal('기관 등록 중 오류가 발생했습니다.');
+                    });
+            },
+
+
+            /**
+             * 사업자등록번호 중복확인
+             * - 실제 백엔드 URL/응답 포맷에 맞게 수정 필요
+             */
+            checkBizNo: function () {
+                const bizInput = document.getElementById('biz_reg_no_input');
+                const raw = bizInput.value.trim();
+
+                if (!raw) {
+                    uiCommon.fnShowAlertModal('사업자등록번호를 입력해 주세요.');
+                    bizInput.focus();
+                    return;
+                }
+
+                const bizDigits = raw.replace(/[^0-9]/g, '');
+                if (bizDigits.length !== 10) {
+                    uiCommon.fnShowAlertModal('사업자등록번호는 숫자 10자리로 입력해 주세요.');
+                    bizInput.focus();
+                    return;
+                }
+
+                // 예시: /api/common/portal/org/checkBizRegNo?brno=...
+                fetch('/api/common/portal/org/checkBizRegNo?brno=' + encodeURIComponent(bizDigits))
+                    .then(async (res) => {
+                        if (!res.ok) {
+                            throw new Error('서버 오류');
+                        }
+                        return res.json();
+                    })
+                    .then((resp) => {
+                        // { code: 200, data: true/false } 라고 가정
+                        const available = resp.data === true;
+                        uiCommon.fnShowAlertModal(
+                            available ? '사용 가능한 사업자등록번호입니다.' : '이미 등록된 사업자등록번호입니다.'
+                        );
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                        uiCommon.fnShowAlertModal('사업자등록번호 중복확인 중 오류가 발생했습니다.');
+                    });
+            }
+        };
+    </script>
+</th:block>

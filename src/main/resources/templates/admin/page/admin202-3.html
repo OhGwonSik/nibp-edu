@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육관리 > 수강관리 > 수강 상세정보 > 수강신청자 상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">수강신청자 상세정보</h3>
+        <div class="table_layout02">
+            <table>
+                <caption>수강신청자 상세정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody id="list_applicants_detail_tbody"></tbody>
+            </table>
+        </div>
+        <h4 class="sstit">제출서류</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>제출서류</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: auto;">
+                    <col style="width: 17%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">첨부파일명</th>
+                    <th scope="col">등록일</th>
+                </tr>
+                </thead>
+                <tbody id="list_documents_tbody"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <!-- <h4 class="sstit">제출과제</h4>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>제출과제</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: auto;">
+                    <col style="width: 17%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">첨부파일명</th>
+                    <th scope="col">등록일</th>
+                </tr>
+                </thead>
+                <tbody id="list_materials_tbody"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div> -->
+        <div class="btn_wrap">
+            <a href="javascript:;" class="btn_basic bg_type01" id="btn_approve">승인</a>
+            <a href="javascript:;" class="btn_basic bg_type02" id="btn_reject">미승인</a>
+            <a href="javascript:;" class="btn_basic bg_type02" id="btn_back">이전</a>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="admin_modal">
+    <th:block th:replace="~{admin/modal/print_certificate :: print_certificate}"></th:block>
+</th:block>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin202_3 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],        // 전체 목록
+            filePath: /*[[${basicFilePath}]]*/''
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+        	//수강 상세정보 페이지에서 이름 클릭해서 온 userId 값 가져오기
+        	const params = new URLSearchParams(window.location.search);
+        	const userId = params.get("userId");
+        	const crclmOid = params.get("crclmOid");
+        	
+        	const data = await API.get(`/api/admin/admin202/course/user/detail?crclmOid=${crclmOid}&userId=${userId}`);
+        	
+            // 더미 데이터
+            this.state.all = data;
+
+            // 첫 렌더
+            this.renderTable();
+            this.renderSideTables();
+
+            // 이벤트 바인딩
+            this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+            
+            // 이전 버튼 클릭
+            document.querySelector('#btn_back').addEventListener('click', function(e){
+                e.preventDefault();
+
+                // 뒤로갈 페이지가 없는 경우 안전 처리
+                if (document.referrer) {
+                    window.history.back();
+                } else {
+                    window.location.href = contextPath + '/admin/page/admin202';
+                }
+            });
+            
+            // 승인 버튼 클릭
+            document.querySelector('#btn_approve').addEventListener('click', async function(e){
+            	e.preventDefault();
+            	uiCommon.fnShowConfirmModal('승인하시겠습니까?', async function () {
+            		await _this.updateApplyStatus('승인');
+            	}, function () {
+            		uiCommon.fnHideConfirmModal();
+            	});
+            	
+            });
+            
+            // 미승인 버튼 클릭
+            document.querySelector('#btn_reject').addEventListener('click', async function(e){
+            	e.preventDefault();
+            	uiCommon.fnShowConfirmModal('미승인하시겠습니까?', async function () {
+            		await _this.updateApplyStatus('미승인');
+            	}, function () {
+            		uiCommon.fnHideConfirmModal();
+            	});
+            });
+        },
+        
+        /**
+         * 승인 / 미승인 저장
+         */
+        updateApplyStatus: async function(statusNm){
+        	uiCommon.fnHideConfirmModal();
+        	try{
+     
+                const target = this.state.all; 
+                if (!target || !target.userId || !target.crclmOid) {
+            		uiCommon.fnShowAlertModal("신청자 정보를 찾을 수 없습니다.", function () {
+            			uiCommon.fnHideAlertModal();
+            			return;
+            		});
+                }
+				const params = [{
+					userId: target.userId,
+					crclmOid: target.crclmOid,
+					crclmAplyOid: target.crclmAplyOid,
+					aplyStts: statusNm
+				}];
+				await API.patch('/api/admin/admin202/course/user/apply-status', params);
+				
+				uiCommon.fnShowAlertModal(statusNm + '이/가 완료되었습니다.', function() {
+				    window.location.reload();
+				});
+				
+        	}catch(error){
+        		uiCommon.fnShowAlertModal("[error]: " + error, function () {
+        			uiCommon.fnHideAlertModal();
+        		});
+        	}
+        	
+        	
+        	
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const tbody = document.querySelector("#list_applicants_detail_tbody");
+            tbody.innerHTML = "";
+
+            const d = this.state.all;
+
+            if (!d) {
+                tbody.insertAdjacentHTML(
+                    "beforeend",
+                    `<tr><td colspan="4" class="tac">조회된 결과가 없습니다.</td></tr>`
+                );
+                return;
+            }
+
+            const html = `
+                <tr>
+                    <th>성명</th><td>${d.userNm}</td>
+                    <th>사용자유형</th><td>${d.userType}</td>
+                </tr>
+                <tr>
+                    <th>아이디</th><td>${d.userId}</td>
+                    <th class="bl">생년월일</th><td>${d.brdt}</td>
+                </tr>
+                <tr>
+                    <th>휴대폰</th><td>${d.mpno}</td>
+                    <th class="bl">E-mail</th><td>${d.email}</td>
+                </tr>
+                <tr>
+                    <th>주소</th><td colspan="3">${d.addr}</td>
+                </tr>
+                <tr>
+                    <th>소속기관</th><td colspan="3">${d.instNm}</td>
+                </tr>
+                <tr>
+                    <th>부서</th><td>${d.deptNm}</td>
+                    <th class="bl">직위</th><td>${d.jbpsNm}</td>
+                </tr>
+                <tr>
+                    <th>승인상태</th><td>${d.aplyStts}</td>
+                    <th class="bl">수료여부</th>
+                    <td>
+                        ${d.fnshYn}
+                        <a href="javascript:;" 
+                           class="s_btn_basic bg_type02 ml5 ${d.completedYn === '수료' ? '' : 'din'}" 
+                           data-popup="print_certificate">
+                           수료증출력
+                        </a>
+                    </td>
+                </tr>
+            `;
+
+            tbody.insertAdjacentHTML("beforeend", html);
+        },
+
+        /**
+         * 하위 테이블 렌더링 - 세부 프로그램, 관련자료, 교육교재
+         */
+        renderSideTables: function () {
+            const data = this.state.all;
+            const filePath = this.state.filePath;
+
+            const docTbody = document.querySelector("#list_documents_tbody");
+            // 제출과제 주석
+            // const matTbody = document.querySelector("#list_materials_tbody");
+
+         	// 제출과제 주석
+            // matTbody.innerHTML = "";
+
+            const certList = Array.isArray(data.certificateList) ? data.certificateList : [];
+            if (certList.length === 0){
+                docTbody.innerHTML = `<tr><td colspan="3" class="tac">조회된 결과가 없습니다.</td></tr>`;
+            } else {
+                let html = '';
+                certList.forEach((file, index) => {
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td class="tal a_link">
+                                <a href="${filePath}${file.strgFilePath}/${file.strgFileNm}" class="file_link" download = '${file.orgnlFileNm}'>
+                                    <i class="icon_file"></i>
+                                    <span>${file.orgnlFileNm}</span>
+                                </a>
+                            </td>
+                            <td>${common.formatDate(file.regDt)}</td>
+                        </tr>
+                        `;
+                });
+                docTbody.innerHTML = html;
+            }
+         	// 제출과제 주석
+            /* if (data.assignmentList.length === 0) {
+                matTbody.insertAdjacentHTML(
+                    "beforeend",
+                    `<tr><td colspan="3" class="tac">조회된 결과가 없습니다.</td></tr>`
+                );
+            } else {
+                data.assignmentList.forEach((file) => {
+                    matTbody.insertAdjacentHTML(
+                        "beforeend",
+                        `
+                        <tr>
+                            <td>${file.fileNo}</td>
+                            <td class="tal a_link">
+                                <a href="${filePath}${file.filePath}/${file.fileName}" download>
+                                    <i class="icon_file"></i>
+                                    <span>${file.originFileName}</span>
+                                </a>
+                            </td>
+                            <td>${common.formatDate(file.regDt)}</td>
+                        </tr>
+                        `
+                    );
+                });
+            } */
+        }
+    }
+
+    $(document).ready(function () {
+        admin202_3.init();
+    });
+</script>
+</body>
+</html>

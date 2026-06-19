@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko"
+      layout:decorate="~{layout/main_layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>교육신청 > 교육목록</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+</head>
+<body>
+<div class="content_wrap" layout:fragment="main_content">
+    <h3 class="stit">교육신청</h3>
+
+    <!-- 교육대상 탭 (공통코드 기반으로 동적 렌더링) -->
+    <div class="sub_tab_menu">
+        <ul id="edu_target_tab">
+            <!-- JS에서 ALL + 공통코드로 렌더링 -->
+        </ul>
+    </div>
+
+    <!-- 검색 영역 -->
+    <div class="board_search">
+        <strong>총 <span id="total_count">0</span>건</strong>
+        <fieldset>
+            <input class="wp200" id="keyword" title="검색어를 입력해주세요." type="text" value="">
+            <button class="btn_basic_ss" type="button">검색</button>
+        </fieldset>
+    </div>
+
+    <hr class="hr_line">
+
+    <!-- 카드 리스트 영역 -->
+    <div class="thumbnail_wrap" id="edu_list_container">
+        <!-- JS로 카드 렌더링 -->
+    </div>
+
+    <!-- 페이징 -->
+    <div class="paging_wrap" id="paging_wrap">
+        <a class="first page_first" href="javascript:">첫 페이지</a>
+        <a class="previous page_prev" href="javascript:">전 페이지</a>
+        <div class="namber pagination_container"></div>
+        <a class="next page_next" href="javascript:">다음 페이지</a>
+        <a class="last page_last" href="javascript:">끝 페이지</a>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const edu201 = {
+
+        /**
+         * 상수
+         */
+        LIST_API_URL: '/api/common/lecture/list',
+        THUMBNAIL_BY_TARGET: {
+            GEN: '/portal/images/s_img.png',
+            EMB: '/portal/images/s_img01.png',
+            BIO: '/portal/images/s_img02.png',
+            ETC: '/portal/images/s_img03.png'
+        },
+        DEFAULT_THUMBNAIL: '/portal/images/s_img04.png',
+
+        /**
+         * 상태
+         */
+        state: {
+            list: [],
+            pageNum: 1,
+            pageSize: 8,      // 노출 카드 갯수
+            pages: 1,
+            total: 0,
+            keyword: '',
+            selectedGcode: 'EDU_CATEGORY_TYPE',
+            eduTrgtCd: /*[[${param.eduTrgtCd != null ? param.eduTrgtCd[0] : 'ALL'}]]*/ 'ALL',
+            eduTargetCodes: [], // 공통코드 (GEN/EMB/BIO/ETC)
+            strgFilePath: /*[[${basicFilePath}]]*/ '' // 업로드 디렉토리 경로
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            const _this = this;
+
+            // 검색조건 복원
+            _this.fnRestoreState();
+
+            // 1) 교육대상 공통코드 먼저 로딩 → 탭 렌더링
+            _this.getCodeData()
+                .then(function () {
+                    _this.renderTabs();
+                    _this.initEvent();
+                    // 2) 기본 목록 조회
+                    return _this.fetchList({pageNum: _this.state.pageNum});
+                })
+                .then(function () {
+                    _this.renderList();
+                    _this.renderPagination();
+                })
+                .catch(function (err) {
+                    console.error(err);
+                    uiCommon.fnShowAlertModal('교육목록 초기화 중 오류가 발생했습니다.');
+                });
+
+            // 탭 접근성 속성 업데이트
+            uiCommon.updateTabAccessibility('#edu_target_tab');
+        },
+
+        /**
+         * 교육대상 공통코드 조회
+         */
+        getCodeData: async function () {
+            const param = {
+                grpCd: this.state.selectedGcode
+            };
+            try {
+                const list = await API.get('/api/common/code/grpCd/list', param);
+                this.state.eduTargetCodes = Array.isArray(list) ? list : [];
+                return this.state.eduTargetCodes;
+            } catch (e) {
+                console.error('교육대상 코드 조회 실패:', e);
+                this.state.eduTargetCodes = [];
+                throw e;
+            }
+        },
+
+        /**
+         * 탭 렌더링
+         */
+        renderTabs: function () {
+            const ul = document.getElementById('edu_target_tab');
+            if (!ul) return;
+
+            const current = this.state.eduTrgtCd || 'ALL';
+            let tabHtml = '';
+
+            // 전체 탭
+            tabHtml += `
+                <li class="${current === 'ALL' ? 'on' : ''}">
+                    <a href="javascript:;" data-target="ALL">전체</a>
+                </li>
+            `;
+
+            // 공통코드 탭 (GEN/EMB/BIO/ETC)
+            this.state.eduTargetCodes.forEach(code => {
+                const onClass = code.cdVal === current ? 'on' : '';
+                let label;
+                if (code.cdVal === 'ETC' || code.cdNm === '기타') {
+                    label = '기타';
+                } else {
+                    label = `${code.cdNm} 종사자 교육`;
+                }
+
+                tabHtml += `
+                    <li class="${onClass}">
+                        <a href="javascript:;" data-target="${code.cdVal}">
+                            ${label}
+                        </a>
+                    </li>
+                `;
+            });
+
+            ul.innerHTML = tabHtml;
+
+            // 탭 접근성 속성 업데이트
+            uiCommon.updateTabAccessibility('#edu_target_tab');
+        },
+
+        updateUrlEduTarget: function () {
+            try {
+                const url = new URL(window.location.href);
+                const cd = this.state.eduTrgtCd || 'ALL';
+
+                if (cd === 'ALL') {
+                    // 전체 선택이면 파라미터 제거
+                    url.searchParams.delete('eduTrgtCd');
+                } else {
+                    url.searchParams.set('eduTrgtCd', cd);
+                }
+
+                // 페이지 리로드 & 주소 교체
+                window.location.href = url.toString();
+            } catch (e) {
+                console.error('updateUrlEduTarget error', e);
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 탭 클릭 → eduTrgtCd 변경 후 재조회
+            document.querySelector('.sub_tab_menu').addEventListener('click', function (e) {
+                const a = e.target.closest('a[data-target]');
+                if (!a) return;
+
+                const targetCd = a.dataset.target || 'ALL';
+                _this.state.eduTrgtCd = targetCd;
+
+                // 탭 on 클래스 변경
+                document.querySelectorAll('#edu_target_tab li').forEach(function (li) {
+                    li.classList.remove('on');
+                });
+                a.parentElement.classList.add('on');
+
+                // 탭 접근성 속성 업데이트
+                uiCommon.updateTabAccessibility('#edu_target_tab');
+
+                // URL 파라미터 동기화
+                _this.updateUrlEduTarget();
+                return;
+            });
+
+            // 검색 버튼
+            const searchBtn = document.querySelector('.board_search .btn_basic_ss');
+            if (searchBtn) {
+                searchBtn.addEventListener('click', function () {
+                    _this.state.keyword = document.getElementById('keyword').value.trim();
+                    _this.fetchList({pageNum: 1})
+                        .then(function () {
+                            _this.renderList();
+                            _this.renderPagination();
+                        })
+                        .catch(function (err) {
+                            console.error(err);
+                            uiCommon.fnShowAlertModal('검색 중 오류가 발생했습니다.');
+                        });
+                });
+            }
+
+            // Enter 로 검색
+            const keywordInput = document.getElementById('keyword');
+            if (keywordInput) {
+                keywordInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (searchBtn) {
+                            searchBtn.click();
+                        }
+                    }
+                });
+            }
+
+            // 카드 영역에서 신청/상세 버튼 클릭 처리 (이벤트 위임)
+            document.getElementById('edu_list_container')
+                .addEventListener('click', function (e) {
+                    const btnApply = e.target.closest('.e_app');
+                    const btnView = e.target.closest('.e_view');
+                    if (!btnApply && !btnView) return;
+
+                    const wrap = e.target.closest('.thumbnail_inner');
+                    if (!wrap) return;
+
+                    const crclmOid = wrap.dataset.id;
+                    if (!crclmOid) {
+                        uiCommon.fnShowAlertModal('교육 정보를 찾을 수 없습니다.');
+                        return;
+                    }
+
+                    if (btnApply) {
+                        window.location.href = contextPath + '/page/edu201-2?crclmOid=' + encodeURIComponent(crclmOid);
+                    } else if (btnView) {
+                        window.location.href = contextPath + '/page/edu201-1?crclmOid=' + encodeURIComponent(crclmOid);
+                    }
+                });
+
+            // 탭 접근성 속성 업데이트
+            uiCommon.updateTabAccessibility('#edu_target_tab');
+        },
+
+        /**
+         * 목록 조회 API 호출
+         */
+        fetchList: async function (params = {}) {
+            const pageNum = params.pageNum ?? this.state.pageNum;
+            const pageSize = params.pageSize ?? this.state.pageSize;
+            const keyword = this.state.keyword || '';
+            const eduTrgtCd = this.state.eduTrgtCd || 'ALL';
+
+            SearchState.saveForm('portal_edu201', '.board_search', { pageNum: pageNum });
+
+            const query = new URLSearchParams({
+                pageNum,
+                pageSize,
+                keyword
+            });
+
+            if (eduTrgtCd !== 'ALL') {
+                query.append('eduTrgtCd', eduTrgtCd);
+            }
+
+            SearchState.updateUrl(query);
+
+            try {
+                const resp = await API.get(`${this.LIST_API_URL}?${query.toString()}`);
+                const page = resp || {};
+                const list = Array.isArray(page.list) ? page.list : [];
+
+                this.state.list = list.map(this.mapApiToUi.bind(this));
+                this.state.pageNum = page.pageNum || pageNum;
+                this.state.pageSize = page.pageSize || pageSize;
+                this.state.pages = page.pages || 1;
+                this.state.total = page.total || 0;
+
+                return page;
+            } catch (e) {
+                let fileExpln = '교육 목록을 불러오지 못했습니다.';
+
+                // 1) API 유틸에서 던진 커스텀 에러(APIError) 형태 우선
+                if (e && (e.status || e.code || e.message)) {
+                    // 429 - 너무 많은 요청
+                    if (e.status === 429 || e.code === 'RATE_LIMIT_EXCEEDED') {
+                        fileExpln = '너무 많은 요청을 보냈습니다. 잠시 후 다시 시도해 주세요.';
+                    } else if (e.details) {
+                        // BusinessException 등이 details 내려줄 때
+                        fileExpln = e.details;
+                    } else if (e.message) {
+                        // 그 외 일반적인 메시지
+                        fileExpln = e.message;
+                    }
+                }
+
+                // 2) axios/fetch 래핑된 형태: e.response.data / e.data 등에 들어오는 경우도 커버
+                const res = e && (e.response?.data || e.data || e.errorData);
+                if (res) {
+                    if (res.details) {
+                        fileExpln = res.details;
+                    } else if (res.message) {
+                        fileExpln = res.message;
+                    } else if (res.fileExpln) {
+                        fileExpln = res.fileExpln;
+                    }
+                }
+
+                uiCommon.fnShowAlertModal(fileExpln);
+
+                this.state.list = [];
+                this.state.total = 0;
+            }
+        },
+
+        /**
+         * API → 화면용 데이터 매핑
+         * - progressStatusCd: 코드 (WRC / RCV / RCF / ING / END)
+         * - progressStatusNm: 한글명 (모집 예정 / 모집중 / 모집 마감 / 교육진행 / 교육종료)
+         */
+        mapApiToUi: function (vo) {
+            const fmt = function (d) {
+                if (!d) return '';
+                return ('' + d).substring(0, 10);
+            };
+
+            const eduPeriod = [fmt(vo.ednstBgngDt), fmt(vo.ednstEndDt)].filter(Boolean).join(' ~ ');
+            const rcptPeriod = [fmt(vo.rcptBgngDt), fmt(vo.rcptEndDt)].filter(Boolean).join(' ~ ');
+
+            let thumbnailUrl = '';
+            if (vo.strgFilePath && vo.fileNm) {
+                const baseFilePath = edu201.state.strgFilePath || '';
+                const strgFilePath = vo.strgFilePath.startsWith('/') ? vo.strgFilePath.substring(1) : vo.strgFilePath;
+                const fileNm = vo.fileNm;
+                thumbnailUrl = baseFilePath + strgFilePath + '/' + fileNm;
+            } else if (vo.thumbnailUrl) {
+                thumbnailUrl = vo.thumbnailUrl;
+            }
+
+            // 백엔드가 progressStatusCd / progressStatusNm 둘 다 내려준다는 가정 + 호환용 fallback
+            const statusCd = vo.progressStatus;
+            const statusNm = this.getStatusLabel(statusCd);
+
+            return {
+                id: vo.crclmOid,
+                eduTrgtCd: vo.eduTrgtCd || '-',
+                target: vo.eduTrgtNm || '-',          // 유전자검사기관 종사자 등
+                title: vo.crclmNm || '',
+                eduMthdCd: vo.eduMthdCd || '',          // ONLINE/OFFLINE/ELN
+                eduMthdNm: vo.eduMthdNm || '',      // 비대면, 대면, 이러닝
+                progressStatusCd: statusCd,
+                progressStatusNm: statusNm,
+                eduPeriod: eduPeriod,
+                rcptPeriod: rcptPeriod,
+                learnTime: vo.lrnHrVl ?? '',
+                applyCnt: vo.applyCnt ?? 0,
+                capacity: vo.eduPscpVl ?? 0,
+                thumbnailUrl: thumbnailUrl
+            };
+        },
+
+        /**
+         * 교육방법 → 클래스 매핑
+         */
+        getEduMethodClass(methodCode) {
+            switch (methodCode) {
+                case 'ONLINE':   // 비대면
+                    return 'face_n';
+                case 'OFFLINE':  // 대면
+                    return 'face';
+                case 'ELN':      // 이러닝
+                    return 'face_n'; // 추후 고도화때 css 색상 추가필요
+                default:
+                    return '';
+            }
+        },
+
+        /**
+         * 진행상태 코드 → 한글명 매핑
+         */
+        getStatusLabel(code) {
+            switch (code) {
+                case 'WRC':
+                    return '모집 예정';
+                case 'RCV':
+                    return '모집중';
+                case 'RCF':
+                    return '모집 마감';
+                case 'ING':
+                    return '교육진행';
+                case 'END':
+                    return '교육종료';
+                default:
+                    return '';
+            }
+        },
+
+        /**
+         * 교육상태 → CSS 클래스 매핑 (코드 기준)
+         */
+        getStatusClass(statusCode) {
+            switch (statusCode) {
+                case 'WRC':
+                    return 'recr01';
+                case 'RCV':
+                    return 'recr03';
+                case 'RCF':
+                case 'ING':
+                case 'END':
+                    return 'recr02';
+                default:
+                    return '';
+            }
+        },
+
+        /**
+         * 카드 리스트 렌더링
+         */
+        renderList: function () {
+            const container = document.getElementById('edu_list_container');
+            container.innerHTML = '';
+
+            if (!this.state.list.length) {
+                container.innerHTML = `<div style="width:100%"><p class="tac">조회된 교육이 없습니다.</p></div>`;
+                document.getElementById('total_count').innerText = 0;
+                return;
+            }
+
+            let html = '';
+            this.state.list.forEach(item => {
+                const eduClass = this.getEduMethodClass(item.eduMthdCd);
+                const statusClass = this.getStatusClass(item.progressStatusCd);
+                const statusLabel = item.progressStatusNm || this.getStatusLabel(item.progressStatusCd);
+
+                const url = (item.thumbnailUrl ?? '').trim();
+                const baseFilePath = this.state.strgFilePath || '';
+                let thumbSrc = '';
+
+                if (url) {
+                    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
+                    if (url.includes('/course_thumb/')) {
+                        thumbSrc = baseFilePath + (baseFilePath.endsWith('/') ? '' : '/') + common.changeToThumbnailPath(cleanUrl);
+                    } else {
+                        const thumbnailPath = common.changeToThumbnailPath(url) || url;
+                        const finalPath = thumbnailPath.startsWith('/') ? thumbnailPath.substring(1) : thumbnailPath;
+                        thumbSrc = baseFilePath + (baseFilePath.endsWith('/') ? '' : '/') + finalPath;
+                    }
+                } else {
+                    thumbSrc = this.THUMBNAIL_BY_TARGET[item.eduTrgtCd] || this.DEFAULT_THUMBNAIL;
+                }
+
+
+                // 교육신청 가능 여부: 모집중(RCV)일 때만
+                const canApply = (item.progressStatusCd === 'RCV' || item.progressStatusCd === 'RCF' || item.progressStatusCd === 'ING');
+
+                html += `
+                    <div class="thumbnail_inner inner02" data-id="${item.id}">
+                        <p class="thumbnail_img img02">
+                            <img src="${thumbSrc}" alt="${item.title} || 교육 썸네일">
+                        </p>
+
+                        <div class="thumbnail_btn">
+                            <strong href="javascript:;" class="${eduClass}">${item.eduMthdNm} 교육</strong>
+                            <strong href="javascript:;" class="${statusClass}">${statusLabel}</strong>
+                        </div>
+
+                        <p class="thumbnail_text">
+                            <em>${item.target}</em>
+                            <span>${item.title}</span>
+                        </p>
+
+                        <ul class="thumbnail_list">
+                            <li>신청기간: <em class="f_m">${item.rcptPeriod}</em></li>
+                            <li>교육기간: <em class="f_m">${item.eduPeriod}</em></li>
+                            <li>교육시간: <em class="f_m">${item.learnTime}</em>분</li>
+                            <li>신청인원/정원: <em class="f_m">${item.applyCnt}</em> / <em class="f_m">${item.capacity}</em>명</li>
+                        </ul>
+
+                        <div class="thumbnail_btn02">
+                            ${canApply ? `<a href="javascript:;" class="e_app">교육신청</a>` : ``}
+                            <a href="javascript:;" class="e_view">교육상세</a>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+
+            document.getElementById('total_count').innerText = this.state.total;
+        },
+
+        /**
+         * 페이징 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+
+            uiCommon.pagination.render({
+                currentPage: _this.state.pageNum,
+                totalPages: _this.state.pages,
+                onPageChange: function (page) {
+                    _this.fetchList({pageNum: page})
+                        .then(function () {
+                            _this.renderList();
+                            _this.renderPagination();
+                        })
+                        .catch(function (err) {
+                            console.error(err);
+                            uiCommon.fnShowAlertModal('페이지 이동 중 오류가 발생했습니다.');
+                        });
+                }
+            });
+        },
+
+        /**
+         * 탭 UI를 현재 state.eduTrgtCd에 맞게 동기화
+         */
+        syncTabUi: function () {
+            const current = this.state.eduTrgtCd || 'ALL';
+            document.querySelectorAll('#edu_target_tab li').forEach(function (li) {
+                const a = li.querySelector('a');
+                if (!a) return;
+                const cd = a.dataset.target || 'ALL';
+                if (cd === current) {
+                    li.classList.add('on');
+                } else {
+                    li.classList.remove('on');
+                }
+            });
+            uiCommon.updateTabAccessibility('#edu_target_tab');
+        },
+
+        /**
+         * URL에서 eduTrgtCd를 읽어 state에 반영
+         */
+        _syncEduTrgtCdFromUrl: function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            this.state.eduTrgtCd = urlParams.get('eduTrgtCd') || 'ALL';
+        },
+
+        /**
+         * DOM keyword input을 state에 반영
+         */
+        _syncKeywordFromDom: function () {
+            const el = document.getElementById('keyword');
+            if (el) this.state.keyword = el.value || '';
+        },
+
+        /**
+         * 검색조건 복원
+         */
+        fnRestoreState: function() {
+            const _this = this;
+            const _fieldMap = { keyword: 'keyword' };
+            const urlPage = SearchState.restoreFromUrl(_fieldMap, 'pageNum');
+            if (urlPage !== null) {
+                _this.state.pageNum = urlPage;
+                _this._syncKeywordFromDom();
+                _this._syncEduTrgtCdFromUrl();
+            } else {
+                const saved = SearchState.restoreForm('portal_edu201', '.board_search');
+                if (saved) {
+                    _this.state.pageNum = saved._extra.pageNum || 1;
+                }
+            }
+            SearchState.handlePopState(_fieldMap, 'pageNum', function(page) {
+                _this._syncKeywordFromDom();
+                _this._syncEduTrgtCdFromUrl();
+                _this.syncTabUi();
+                _this.state.pageNum = page;
+                _this.fetchList({pageNum: page}).then(function() {
+                    _this.renderList();
+                    _this.renderPagination();
+                });
+            });
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        edu201.init();
+    });
+</script>
+</body>
+</html>

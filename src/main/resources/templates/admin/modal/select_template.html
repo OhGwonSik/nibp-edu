@@ -1,0 +1,397 @@
+<th:block th:fragment="select_template" xmlns:th="http://www.thymeleaf.org">
+    <div id="select_template" class="layer_popup">
+        <div class="layer_popup_wrap">
+            <div class="popup_wrap wp700">
+                <h1 class="p_tit">이메일 템플릿 검색</h1>
+                <div class="popup_inner">
+                    <div class="popup_cont_wrap">
+                        <div class="popup_cont_inner">
+                            <div class="table_layout02 mb10">
+                                <div class="search_wrap" style="flex-direction: row; padding-top: 0;">
+                                    <ul style="flex-wrap: nowrap">
+                                        <li>
+                                            <label for="select_template_keyword">제목</label>
+                                            <input type="text" id="select_template_keyword" placeholder="제목" value="" title="제목 입력">
+                                        </li>
+                                    </ul>
+                                    <div class="s_wrap"><a id="select_template_btn_search" class="btn_search" href="javascript:;"><span>검색</span></a></div>
+                                </div>
+                                <hr class="h_bg_type">
+                            </div>
+
+                            <div class="table_layout02 mb10">
+                                <table>
+                                    <caption>발송 대상</caption>
+                                    <tbody>
+                                    <tr>
+                                        <th scope="row" style="width: 150px;">수신자</th>
+                                        <td>
+                                            <span id="selected_recipients_count">0</span>명
+                                            <a href="javascript:;" id="view_recipients_detail" class="btn_basic line_type01 ml10">상세보기</a>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="recipients_detail_area" style="display: none;" class="mb10">
+                                <div class="table_layout02 list_type o_h_200">
+                                    <table>
+                                        <caption>수신자 목록</caption>
+                                        <colgroup>
+                                            <col style="width: 80px;">
+                                            <col style="width: auto;">
+                                        </colgroup>
+                                        <thead>
+                                        <tr>
+                                            <th scope="col">번호</th>
+                                            <th scope="col">이메일</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="recipients_list_container"></tbody>
+                                    </table>
+                                    <span class="scroll_img">스크롤</span>
+                                </div>
+                            </div>
+
+                            <div class="table_desc mt10">
+                                <p>총 <strong id="select_template_total_count">0</strong>건</p>
+                            </div>
+                            <div class="table_layout02 list_type mb20 o_h_300">
+                                <table>
+                                    <caption>이메일 템플릿 목록</caption>
+                                    <colgroup>
+                                        <col style="width: 60px;">
+                                        <col style="width: 60px;">
+                                        <col style="width: auto;">
+                                        <col style="width: 160px;">
+                                        <col style="width: 160px;">
+                                    </colgroup>
+                                    <thead>
+                                    <tr>
+                                        <th scope="col"></th>
+                                        <th scope="col">번호</th>
+                                        <th scope="col">제목</th>
+                                        <th scope="col">등록일시</th>
+                                        <th scope="col">수정일시</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="select_template_list_container"></tbody>
+                                </table>
+                                <span class="scroll_img">스크롤</span>
+                            </div>
+
+                            <div id="template_preview_area" style="display: none;" class="mt20">
+                                <div class="table_layout02">
+                                    <table>
+                                        <caption>템플릿 미리보기</caption>
+                                        <colgroup>
+                                            <col style="width: 150px;">
+                                            <col style="width: auto;">
+                                        </colgroup>
+                                        <tbody>
+                                        <tr>
+                                            <th scope="row">제목</th>
+                                            <td id="preview_title"></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">내용</th>
+                                            <td id="preview_content" class="has_editor"></td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div id="paging_wrap_s" class="paging_wrap">
+                                <a href="javascript:" class="first page_first">첫 페이지</a>
+                                <a href="javascript:" class="previous page_prev">전 페이지</a>
+                                <div class="namber pagination_container"></div>
+                                <a href="javascript:" class="next page_next">다음 페이지</a>
+                                <a href="javascript:" class="last page_last">끝 페이지</a>
+                            </div>
+
+                            <div class="btn_wrap mt30">
+                                <a href="javascript:;" id="select_template_btn_send" class="btn_basic bg_type01">메일 발송</a>
+                                <a href="javascript:;" class="btn_basic bg_type02 select_template_btn_close">닫기</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="javascript:;" class="pop_close select_template_btn_close">팝업 닫기</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const selectTemplate = {
+
+            /**
+             * 상태
+             */
+            state: {
+                all: [],               // 이메일 템플릿 목록
+                recipients: [],        // 수신자 정보 목록 (userId, email 포함)
+                pageIndex: 1,
+                pageSize: 10
+            },
+
+            /**
+             * 모달 열기
+             */
+            initModal: function (recipients) {
+                this.state.recipients = recipients;
+                uiCommon.fnShowModal('select_template');
+
+                this.init();
+            },
+
+            /**
+             * 초기 로드
+             */
+            init: function () {
+                this.initEvent();
+                this.fnGetData();
+                this.renderRecipients();
+            },
+
+            /**
+             * 이벤트 바인딩
+             */
+            initEvent: function () {
+                const _this = this;
+                
+                $('#select_template_btn_search').off('click').on('click', function(e){
+                	e.preventDefault();
+                	_this.state.pageIndex = 1;
+                	_this.fnGetData();
+                });
+
+                // 닫기 버튼 클릭 (상단 X, 하단 취소)
+                $('.select_template_btn_close').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    _this.closeModal();
+                });
+
+                // 수신자 상세보기 버튼 클릭
+                $('#view_recipients_detail').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    _this.toggleRecipientsDetail();
+                });
+
+                // 템플릿 라디오 선택 시
+                $(document).off('change.selectTemplate', 'input[name="template_select"]').on('change.selectTemplate', 'input[name="template_select"]', function () {
+                    const emlTmpltOid = $(this).val();
+                    _this.renderTemplatePreview(emlTmpltOid);
+                });
+
+                // 메일 발송 버튼 클릭
+                $('#select_template_btn_send').off('click').on('click', function (e) {
+                    e.preventDefault();
+
+                    const selectedTemplate = $('input[name="template_select"]:checked');
+                    if (!selectedTemplate.length) {
+                        uiCommon.fnShowAlertModal('템플릿을 선택해주세요.');
+                        return;
+                    }
+
+                    if (_this.state.recipients.length === 0) {
+                        uiCommon.fnShowAlertModal('수신 대상이 없습니다.');
+                        return;
+                    }
+
+                    // 최종 확인
+                    const confirmMessage = `
+                        템플릿: ${selectedTemplate.data('title')}\n
+                        수신자: ${_this.state.recipients.length}명\n
+                        메일을 발송하시겠습니까?
+                    `;
+
+                    uiCommon.fnShowConfirmModal(confirmMessage, async () => {
+                        uiCommon.fnHideConfirmModal();
+                        await _this.fnSendEmail(selectedTemplate.val());
+                    });
+                });
+            },
+
+            /**
+             * 데이터 조회 - 이메일 템플릿
+             */
+            fnGetData: async function () {
+                const param = {
+                    page: this.state.pageIndex,
+                    size: this.state.pageSize,
+                    keyword: document.getElementById('select_template_keyword').value.trim() || '',
+                    useYn: 'Y'
+                }
+                try {
+                    const response = await API.post('/api/admin/email-template/select-email-list', param);
+
+                    // 페이지 데이터에 저장
+                    this.state.all = response;
+                    this.renderTable();
+                    this.renderPagination();
+                } catch (error) {
+                    console.error('목록 조회 실패:', error);
+                }
+            },
+
+            /**
+             * 페이지네이션 렌더링
+             */
+            renderPagination: function () {
+                const _this = this;
+
+                if (!_this.state.all) {
+                    return;
+                }
+
+                const totalPages = _this.state.all.pages;
+
+                // 공통 페이지네이션 함수 호출
+                uiCommon.pagination.render({
+                    currentPage: _this.state.pageIndex,
+                    totalPages: totalPages,
+                    containerSelector: '#paging_wrap_s',
+                    onPageChange: function(page) {
+                        _this.state.pageIndex = page;
+                        _this.getListData();
+                    }
+                });
+            },
+
+            /**
+             * 메인 테이블 렌더링
+             */
+            renderTable: function () {
+                const tbody = document.getElementById("select_template_list_container");
+                tbody.innerHTML = '';
+
+                if (!this.state.all || !this.state.all.list || this.state.all.list.length === 0) {
+                    tbody.innerHTML = '<tr><td class="tac" colspan="5">조회된 결과가 없습니다.</td></tr>';
+                    document.getElementById('select_template_total_count').textContent = '0';
+                    return;
+                }
+
+                const list = this.state.all.list;
+                let rowHtml = '';
+                list.forEach(function (item) {
+                    rowHtml += `
+                    <tr>
+                        <td class="tac">
+                            <input type="radio" name="template_select" class="template_radio" value="${item.emlTmpltOid || ''}" data-title="${item.emlTmpltTtl || ''}">
+                        </td>
+                        <td class="tac">${item.emlTmpltOid || ''}</td>
+                        <td class="tal">${item.emlTmpltTtl || ''}</td>
+                        <td class="tac">${common.formatDateTime(item.regDt)}</td>
+                        <td class="tac">${common.formatDateTime(item.mdfcnDt)}</td>
+                    </tr>
+                `;
+                });
+                tbody.innerHTML = rowHtml;
+
+                document.getElementById('select_template_total_count').textContent = this.state.all.total;
+            },
+
+            /**
+             * 템플릿 미리보기 렌더링
+             */
+            renderTemplatePreview: function (emlTmpltOid) {
+                const template = this.state.all.list.find(item => String(item.emlTmpltOid) === String(emlTmpltOid));
+                if (!template) {
+                    return;
+                }
+
+                $('#preview_title').text(template.emlTmpltTtl || '');
+                $('#preview_content').html(template.emlTmpltCn || '');
+                $('#template_preview_area').slideDown();
+            },
+
+            /**
+             * 수신자 상세 영역 토글
+             */
+            toggleRecipientsDetail: function () {
+                const area = $('#recipients_detail_area');
+                const isVisible = area.is(':visible');
+
+                if (isVisible) {
+                    area.slideUp();
+                    $('#view_recipients_detail').text('상세보기');
+                } else {
+                    this.renderRecipients();
+                    area.slideDown();
+                    $('#view_recipients_detail').text('닫기');
+                }
+            },
+
+            /**
+             * 수신자 테이블 렌더링
+             */
+            renderRecipients: function () {
+                document.getElementById('selected_recipients_count').textContent = this.state.recipients.length;
+
+                const tbody = $('#recipients_list_container');
+                tbody.empty();
+
+                if (!this.state.recipients || this.state.recipients.length === 0) {
+                    tbody.html('<tr><td class="tac" colspan="2">수신자가 없습니다.</td></tr>');
+                    return;
+                }
+
+                let recipientHtml = '';
+                this.state.recipients.forEach(function (recipient, index) {
+                    recipientHtml += `
+                        <tr>
+                            <td class="tac">${index + 1}</td>
+                            <td class="tal">${recipient.email || '-'}</td>
+                        </tr>
+                    `;
+                });
+                tbody.html(recipientHtml);
+            },
+
+            /**
+             * 메일 발송
+             */
+            fnSendEmail: async function (emlTmpltOid) {
+                try {
+                    const param = {
+                        userIds: this.state.recipients.map(r => r.userId),
+                        emlTmpltOid: emlTmpltOid
+                    };
+
+                    await API.post('/api/admin/email-template/send-email', param);
+
+                    uiCommon.fnShowAlertModal('메일 발송이 완료되었습니다.', () => {
+                        this.closeModal();
+                    });
+                } catch (error) {
+                    console.error('메일 발송 실패:', error);
+                    uiCommon.fnShowAlertModal('메일 발송에 실패했습니다.');
+                }
+            },
+
+            /**
+             * 영역 초기화
+             */
+            fnReset: function () {
+                // 미리보기 영역 초기화
+                $('#template_preview_area').hide();
+                $('#preview_title').text('');
+                $('#preview_content').html('');
+
+                // 수신자 상세 영역 초기화
+                $('#recipients_detail_area').hide();
+                $('#view_recipients_detail').text('상세보기');
+            },
+
+            /**
+             * 모달 닫기
+             */
+            closeModal: function () {
+                this.fnReset();
+                uiCommon.fnHideModal('select_template');
+            }
+        };
+    </script>
+</th:block>

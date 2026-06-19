@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>통계 > 사용자 이용 통계</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin703SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="datepicker1">기간</label>
+                <div class="flex_col">
+                    <span class="datepicker">
+                        <input type="text" value="" id="datepicker1" class="datepick" placeholder="시작일">
+                        <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                    </span>
+                    ~
+                    <span class="datepicker">
+                        <input type="text" value="" id="datepicker2" class="datepick" placeholder="종료일">
+                        <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택">
+                    </span>
+                </div>
+            </li>
+        </ul>
+        <div class="s_wrap"><a class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>조회기간 : <strong id="search_period">-</strong></p>
+            <div class="table_top_btn">
+                <a href="javascript:;" id="btn_exl_down" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>사용자 이용 통계</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: 15%;">
+                    <col style="width: 15%;">
+                    <col style="width: auto;">
+                    <col style="width: auto;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">년도</th>
+                    <th scope="col">월</th>
+                    <th scope="col">월 페이지뷰 수</th>
+                    <th scope="col">월 이용자 수</th>
+                </tr>
+                </thead>
+                <tbody id="user_stats_list_container"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin703 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            page: {},       // PageInfo 객체
+            searchParams: {}
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // 이벤트 바인딩 먼저 실행하여 datepicker 등 초기화
+            this.initEvent();
+
+            // 첫 페이지 데이터 로드
+            this.loadData(1);
+        },
+
+        /**
+         * 데이터 로드
+         */
+        loadData: async function(page) {
+            const _this = this;
+            const pageSize = 10;
+
+            const params = {
+                ..._this.state.searchParams,
+                page: page,
+                size: pageSize
+            };
+
+            try {
+                // API.get은 ApiResponse의 data 필드를 자동으로 반환합니다
+                const pageInfo = await API.get('/api/admin/admin703/list', params, {showLoading: true});
+
+                if (pageInfo) {
+                    _this.state.page = pageInfo;
+                    _this.renderTable();
+                    _this.renderPagination();
+                } else {
+                    _this.state.page = {};
+                    _this.renderTable();
+                    _this.renderPagination();
+                }
+            } catch (error) {
+                console.error('데이터 조회 오류:', error);
+                _this.state.page = {};
+                _this.renderTable();
+                _this.renderPagination();
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            uiCommon.datepicker.init('#datepicker1', {
+                onSelect: function(selected) {
+                    $('#datepicker2').datepicker('option', 'minDate', selected);
+                    const currentEndDate = $('#datepicker2').val();
+                    if (currentEndDate && new Date(selected) > new Date(currentEndDate)) {
+                        $('#datepicker2').datepicker('setDate', selected);
+                    }
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+            uiCommon.datepicker.init('#datepicker2', {
+                onSelect: function(selected) {
+                    $('#datepicker1').datepicker('option', 'maxDate', selected);
+                    const currentStartDate = $('#datepicker1').val();
+                    if (currentStartDate && new Date(selected) < new Date(currentStartDate)) {
+                        $('#datepicker1').datepicker('setDate', selected);
+                    }
+                    _this.setSearchParams();
+                    _this.loadData(1);
+                }
+            });
+
+            // Set default date range
+            const today = new Date();
+            const yearAgo = new Date();
+            yearAgo.setFullYear(today.getFullYear() - 1);
+            $('#datepicker1').datepicker('setDate', yearAgo);
+            $('#datepicker2').datepicker('setDate', today);
+
+            // 초기 조회기간 표시 및 파라미터 설정
+            const startDateStr = $('#datepicker1').val();
+            const endDateStr = $('#datepicker2').val();
+            $("#search_period").text((startDateStr ? startDateStr : '') + ((startDateStr || endDateStr) ? " ~ " : '전체기간') + (endDateStr ? endDateStr : ''));
+            
+            _this.state.searchParams.startDate = startDateStr;
+            _this.state.searchParams.endDate = endDateStr;
+
+
+            // 검색 버튼 클릭
+            $(".btn_search").on("click", function (e) {
+                e.preventDefault();
+                _this.setSearchParams();
+                _this.loadData(1);
+            });
+
+            // 엑셀 다운로드 버튼 클릭
+            $("#btn_exl_down").off("click").on("click", async function (e) {
+                e.preventDefault();
+                await _this.fnExcelDownload();
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+            const pageInfo = _this.state.page;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: pageInfo.pageNum || 1,
+                totalPages: pageInfo.pages || 1,
+                onPageChange: function(page) {
+                    _this.loadData(page);
+                }
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const _this = this;
+            const $tbody = $("#user_stats_list_container");
+            $tbody.empty();
+
+            const pageInfo = _this.state.page;
+            const list = pageInfo.list || [];
+
+            if (list.length === 0) {
+                $tbody.append(
+                        '<tr><td class="tac" colspan="5">조회된 결과가 없습니다.</td></tr>'
+                );
+                return;
+            }
+
+            let rowNum = pageInfo.startRow || 1;
+            $.each(list, function (_, item) {
+                const rowHtml = `
+                    <tr>
+                        <td class="tac">${rowNum++}</td>
+                        <td class="tac">${item.year || ''}</td>
+                        <td class="tac">${item.month || ''}</td>
+                        <td class="tac">${_this.formatNumber(item.monthlyPageViews)}</td>
+                        <td class="tac">${_this.formatNumber(item.monthlyUniqueUsers)}</td>
+                    </tr>
+                `;
+                $tbody.append(rowHtml);
+            });
+        },
+
+        /**
+         * 숫자 포맷 (천단위 콤마)
+         */
+        formatNumber: function(num) {
+            if (!num) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        },
+
+        /**
+         * 엑셀 다운로드
+         */
+        fnExcelDownload: async function() {
+            const _this = this;
+
+            const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                title: '엑셀 다운로드 요청',
+                defaultValue: '',
+                placeholder: '사유 입력',
+            });
+
+            
+            // 취소 시 조용히 종료
+            if (reason === null) {
+                return;
+            }
+
+            // 빈 값 체크
+            if (reason.trim() === '') {
+                uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                return;
+            }
+
+            // 2자 미만 체크
+            if (reason.trim().length < 2) {
+                uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                return;
+            }
+            try {
+                const params = {
+                    ..._this.state.searchParams,
+                    pageId: 'admin703',
+                    reason: reason.trim()
+                };
+                const response = await API.excelDownload('/api/admin/admin703/excel/export', params, {showLoading: true});
+            }  catch(err) {
+                console.error(err);
+                uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+            }
+        },
+        setSearchParams: function(){
+            const _this = this;
+            const startDate = $("#datepicker1").val();
+            const endDate = $("#datepicker2").val();
+
+            const searchParams = {};
+            if (startDate) searchParams.startDate = startDate;
+            if (endDate) searchParams.endDate = endDate;
+            _this.state.searchParams = searchParams;
+
+            // 조회기간 표시
+            $("#search_period").text((startDate ? startDate : '') + ((startDate || endDate) ? ' ~ ' : '전체기간') + (endDate ? endDate : ''));
+        }
+    };
+
+    $(document).ready(function () {
+        admin703.init();
+    });
+</script>
+</body>
+</html>

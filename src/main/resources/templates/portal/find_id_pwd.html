@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>아이디/비밀번호 찾기</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        .sr_only_focusable {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">아이디/비밀번호 찾기</h3>
+    <div class="tab_menu" role="tablist" aria-label="아이디/비밀번호 찾기">
+        <ul id="find_tab_list">
+            <li class="on" data-target="find_id_area">
+                <a href="javascript:;"
+                   id="tab_find_id"
+                   role="tab"
+                   aria-controls="find_id_area"
+                   tabindex="0"
+                   title="선택됨">아이디 찾기</a>
+            </li>
+            <li data-target="find_pwd_area">
+                <a href="javascript:;"
+                   id="tab_find_pwd"
+                   role="tab"
+                   aria-controls="find_pwd_area"
+                   tabindex="-1">비밀번호 찾기</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="login_wrap" style="background: #fff">
+        <div class="login_tab_wrap">
+
+            <!--아이디 찾기-->
+            <div class="input_form02 mb30 find_panel"
+                 id="find_id_area"
+                 role="tabpanel"
+                 aria-labelledby="tab_find_id">
+                <ul>
+                    <li>
+                        <label for="find_id_name">성명</label><i class="hidden">필수 입력</i>
+                        <div class="input_form_wrap">
+                            <input type="text" id="find_id_name" title="성명입력">
+                        </div>
+                    </li>
+                    <li>
+                        <label for="find_id_tel2">연락처</label><i class="hidden">필수 입력</i>
+                        <div class="flex_col">
+                            <select title="연락처 앞자리" id="find_id_tel1">
+                                <option value="">선택</option>
+                                <option value="010">010</option>
+                                <option value="011">011</option>
+                                <option value="016">016</option>
+                                <option value="017">017</option>
+                                <option value="018">018</option>
+                                <option value="019">019</option>
+                            </select>
+                            -
+                            <input type="text" id="find_id_tel2" title="연락처 중간자리">
+                            -
+                            <input type="text" id="find_id_tel3" title="연락처 뒷자리">
+                        </div>
+                    </li>
+                    <li>
+                        <label for="find_id_email_local">이메일</label><i class="hidden">필수 입력</i>
+                        <div class="flex_col">
+                            <input type="text" title="이메일 아이디 입력" id="find_id_email_local">
+                            @
+                            <input type="text" title="이메일 주소 입력" id="find_id_email_domain" class="wp150">
+                            <select title="이메일도메인" id="find_id_email_domain_select">
+                                <option value="direct">직접입력</option>
+                                <option value="naver.com">naver.com</option>
+                                <option value="daum.net">daum.net</option>
+                                <option value="gmail.com">gmail.com</option>
+                                <option value="hanmail.net">hanmail.net</option>
+                            </select>
+                        </div>
+                    </li>
+                </ul>
+                <p class="code_no c_red">* 입력한 연락처, 이메일이 회원정보와 일치하여야 합니다.</p>
+
+                <!-- 확인 / 취소 버튼 영역 -->
+                <div class="btn_wrap mt20" id="find_id_btn_area">
+                    <a href="javascript:;" class="btn_basic bg_green02" id="btn_find_id_confirm">확인</a>
+                    <a href="javascript:;" class="btn_basic bg_gray" id="btn_find_id_cancel">취소</a>
+                </div>
+
+                <!-- 아이디 패널 끝에서 Tab → 비밀번호 탭으로 보내는 센티넬 -->
+                <button type="button" id="sentinel_to_pwd_tab" class="sr_only_focusable">
+                    비밀번호 찾기 탭으로 이동
+                </button>
+
+                <!-- 결과 텍스트 영역 (초기 숨김) -->
+                <div class="text_box tac" id="find_id_result_area" style="display:none;">
+                    회원님의 아이디는 <b id="find_id_result_text"></b>입니다.
+                </div>
+
+                <!-- 로그인 버튼 영역 (초기 숨김) -->
+                <div class="btn_wrap mt20" id="find_id_login_area" style="display:none;">
+                    <a href="javascript:;" class="btn_basic bg_green02" id="btn_find_id_login">로그인</a>
+                </div>
+            </div>
+
+            <!--비밀번호 찾기-->
+            <div class="input_form02 mb30 find_panel"
+                 id="find_pwd_area"
+                 role="tabpanel"
+                 aria-labelledby="tab_find_pwd"
+                 style="display:none;"
+                 aria-hidden="true"
+                 hidden>
+                <ul>
+                    <li>
+                        <label for="find_pwd_user_id">아이디</label><i class="hidden">필수 입력</i>
+                        <div class="input_form_wrap">
+                            <input type="text" id="find_pwd_user_id" title="아이디입력">
+                        </div>
+                    </li>
+                    <li>
+                        <label for="find_pwd_name">성명</label><i class="hidden">필수 입력</i>
+                        <div class="input_form_wrap">
+                            <input type="text" id="find_pwd_name" title="성명입력">
+                        </div>
+                    </li>
+                    <li>
+                        <label for="find_pwd_tel2">연락처</label><i class="hidden">필수 입력</i>
+                        <div class="flex_col">
+                            <select title="연락처 앞자리" id="find_pwd_tel1">
+                                <option value="">선택</option>
+                                <option value="010">010</option>
+                                <option value="011">011</option>
+                                <option value="016">016</option>
+                                <option value="017">017</option>
+                                <option value="018">018</option>
+                                <option value="019">019</option>
+                            </select>
+                            -
+                            <input type="text" id="find_pwd_tel2" title="연락처 중간자리">
+                            -
+                            <input type="text" id="find_pwd_tel3" title="연락처 뒷자리">
+                        </div>
+                    </li>
+                    <li>
+                        <label for="find_pwd_email_local">이메일</label><i class="hidden">필수 입력</i>
+                        <div class="flex_col">
+                            <input type="text" title="이메일 아이디 입력" id="find_pwd_email_local">
+                            @
+                            <input type="text" title="이메일 주소 입력" id="find_pwd_email_domain" class="wp150">
+                            <select title="이메일도메인" id="find_pwd_email_domain_select">
+                                <option value="direct">직접입력</option>
+                                <option value="naver.com">naver.com</option>
+                                <option value="daum.net">daum.net</option>
+                                <option value="gmail.com">gmail.com</option>
+                                <option value="hanmail.net">hanmail.net</option>
+                            </select>
+                        </div>
+                    </li>
+                </ul>
+                <p class="code_no c_red">* 입력한 정보가 회원정보와 일치하여야 이메일로 임시 비밀번호가 전송됩니다.</p>
+
+                <!-- 확인 / 취소 버튼 영역 -->
+                <div class="btn_wrap mt20" id="find_pwd_btn_area">
+                    <a href="javascript:;" class="btn_basic bg_green02" id="btn_find_pwd_confirm">확인</a>
+                    <a href="javascript:;" class="btn_basic bg_gray" id="btn_find_pwd_cancel">취소</a>
+                </div>
+
+                <!-- 결과 텍스트 영역 (초기 숨김) -->
+                <div class="text_box" id="find_pwd_result_area" style="display:none;">
+                    <div class="help_text02">
+                        <ul>
+                            <li>이메일로 임시 비밀번호가 전송되었습니다.</li>
+                            <li>임시 비밀번호로 로그인 후 비밀번호를 변경해 주세요.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 로그인 버튼 영역 (초기 숨김) -->
+                <div class="btn_wrap mt20" id="find_pwd_login_area" style="display:none;">
+                    <a href="javascript:;" class="btn_basic bg_green02" id="btn_find_pwd_login">로그인</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const find_id_pwd = {
+
+        state: {
+            verified: false,
+            verifyData: null
+        },
+
+        init: function () {
+            this.initEvent();
+            this.initEmailDomainSelect();
+            this.initTabsA11y(); // 탭키 흐름(아이디 끝 → 비번 탭) 처리
+        },
+
+        initEmailDomainSelect: function () {
+            const findIdDomainInput = document.getElementById('find_id_email_domain');
+            const findIdDomainSelect = document.getElementById('find_id_email_domain_select');
+
+            if (findIdDomainInput && findIdDomainSelect) {
+                findIdDomainSelect.addEventListener('change', function () {
+                    const val = this.value;
+                    if (val === 'direct') {
+                        findIdDomainInput.value = '';
+                        findIdDomainInput.readOnly = false;
+                        findIdDomainInput.focus();
+                    } else {
+                        findIdDomainInput.value = val;
+                        findIdDomainInput.readOnly = true;
+                    }
+                });
+            }
+
+            const findPwdDomainInput = document.getElementById('find_pwd_email_domain');
+            const findPwdDomainSelect = document.getElementById('find_pwd_email_domain_select');
+
+            if (findPwdDomainInput && findPwdDomainSelect) {
+                findPwdDomainSelect.addEventListener('change', function () {
+                    const val = this.value;
+                    if (val === 'direct') {
+                        findPwdDomainInput.value = '';
+                        findPwdDomainInput.readOnly = false;
+                        findPwdDomainInput.focus();
+                    } else {
+                        findPwdDomainInput.value = val;
+                        findPwdDomainInput.readOnly = true;
+                    }
+                });
+            }
+        },
+
+        // 탭 역할/상태/포커스 흐름 제어
+        initTabsA11y: function () {
+            const _this = this;
+
+            const tabList = document.getElementById('find_tab_list');
+            const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+            const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+            // 아이디 패널 마지막 Tab → 비밀번호 탭으로 점프
+            const sentinel = document.getElementById('sentinel_to_pwd_tab');
+            const pwdTab = document.getElementById('tab_find_pwd');
+            if (sentinel && pwdTab) {
+                sentinel.addEventListener('focus', function () {
+                    pwdTab.focus();
+                });
+            }
+
+            // 방향키로 탭 전환(접근성 권장)
+            tabs.forEach(function (tab) {
+                tab.addEventListener('keydown', function (e) {
+                    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                    e.preventDefault();
+
+                    const idx = tabs.indexOf(tab);
+                    const next = (e.key === 'ArrowRight')
+                        ? tabs[(idx + 1) % tabs.length]
+                        : tabs[(idx - 1 + tabs.length) % tabs.length];
+
+                    next.focus();
+                });
+
+                // Enter/Space로 패널 전환
+                tab.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    e.preventDefault();
+                    const targetId = tab.getAttribute('aria-controls');
+                    if (targetId) _this.switchPanel(targetId);
+                });
+            });
+
+            // 클릭으로도 전환(기존 로직 대체)
+            if (tabList) {
+                tabList.addEventListener('click', function (e) {
+                    const a = e.target.closest('a[role="tab"]');
+                    if (!a) return;
+                    const targetId = a.getAttribute('aria-controls');
+                    if (!targetId) return;
+                    _this.switchPanel(targetId);
+                });
+            }
+
+            // 초기 상태 정리(혹시 마크업 상태와 다를 수 있으니)
+            _this.switchPanel('find_id_area', false, true);
+        },
+
+        // 탭/패널 전환(표시/숨김 + aria + tabindex)
+        // 탭/패널 전환(표시/숨김 + aria + tabindex)
+        switchPanel: function (targetId, keepFocusOnTab, isInitial) {
+            const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+            const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+            tabs.forEach(function (tab) {
+                const selected = tab.getAttribute('aria-controls') === targetId;
+                tab.setAttribute('title', selected ? '선택됨' : '');
+                tab.setAttribute('tabindex', selected ? '0' : '-1');
+
+                const li = tab.closest('li');
+                if (li) {
+                    li.classList.toggle('on', selected);
+                    if (selected) tab.setAttribute('title', '선택됨');
+                    else tab.removeAttribute('title');
+                    li.setAttribute('data-target', tab.getAttribute('aria-controls'));
+                }
+            });
+
+            panels.forEach(function (panel) {
+                const active = panel.id === targetId;
+                if (active) {
+                    panel.style.display = '';
+                    panel.hidden = false;
+                    panel.setAttribute('aria-hidden', 'false');
+                } else {
+                    panel.style.display = 'none';
+                    panel.hidden = true;
+                    panel.setAttribute('aria-hidden', 'true');
+                }
+            });
+
+            // 초기 진입이면 포커스 제어 금지
+            if (isInitial) return;
+
+            // 포커스 정책(사용자 액션으로 전환된 경우만)
+            const activeTab = tabs.find(t => t.getAttribute('aria-controls') === targetId);
+            if (keepFocusOnTab && activeTab) {
+                activeTab.focus();
+                return;
+            }
+
+            const activePanel = document.getElementById(targetId);
+            const firstFocusable = activePanel?.querySelector('input, select, textarea, button, a[href]');
+            if (firstFocusable) firstFocusable.focus();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // --- 아이디 찾기 버튼 이벤트 ---
+            const btnFindIdConfirm = document.getElementById('btn_find_id_confirm');
+            const btnFindIdCancel  = document.getElementById('btn_find_id_cancel');
+            const btnFindIdLogin   = document.getElementById('btn_find_id_login');
+
+            if (btnFindIdConfirm) {
+                btnFindIdConfirm.addEventListener('click', function () {
+                    _this.handleFindId();
+                });
+            }
+
+            if (btnFindIdCancel) {
+                btnFindIdCancel.addEventListener('click', function () {
+                    _this.resetFindIdForm();
+                });
+            }
+
+            if (btnFindIdLogin) {
+                btnFindIdLogin.addEventListener('click', function () {
+                    location.href = '/login';
+                });
+            }
+
+            // --- 비밀번호 찾기 버튼 이벤트 ---
+            const btnFindPwdConfirm = document.getElementById('btn_find_pwd_confirm');
+            const btnFindPwdCancel  = document.getElementById('btn_find_pwd_cancel');
+            const btnFindPwdLogin   = document.getElementById('btn_find_pwd_login');
+
+            if (btnFindPwdConfirm) {
+                btnFindPwdConfirm.addEventListener('click', function () {
+                    _this.handleFindPassword();
+                });
+            }
+
+            if (btnFindPwdCancel) {
+                btnFindPwdCancel.addEventListener('click', function () {
+                    _this.resetFindPwdForm();
+                });
+            }
+
+            if (btnFindPwdLogin) {
+                btnFindPwdLogin.addEventListener('click', function () {
+                    location.href = '/login';
+                });
+            }
+        },
+
+        /**
+         * 아이디 찾기 요청 처리
+         */
+        handleFindId: async function () {
+            const name   = (document.getElementById('find_id_name')?.value || '').trim();
+            const tel1   = (document.getElementById('find_id_tel1')?.value || '').trim();
+            const tel2   = (document.getElementById('find_id_tel2')?.value || '').trim();
+            const tel3   = (document.getElementById('find_id_tel3')?.value || '').trim();
+            const emailLocal  = (document.getElementById('find_id_email_local')?.value || '').trim();
+            const emailDomain = (document.getElementById('find_id_email_domain')?.value || '').trim();
+
+            if (!name) { uiCommon.fnShowAlertModal("성명을 입력해 주세요."); return; }
+            if (!tel1 || !tel2 || !tel3) { uiCommon.fnShowAlertModal("연락처를 모두 입력해 주세요."); return; }
+            if (!emailLocal || !emailDomain) { uiCommon.fnShowAlertModal("이메일을 정확히 입력해 주세요."); return; }
+
+            const data = {
+                userName:  name,
+                emlLcal:  emailLocal,
+                emlDmn:    emailDomain,
+                mpnoPfx:   tel1,
+                mpnoMid:   tel2,
+                mpnoSfx:   tel3
+            };
+
+            try {
+                const result = await API.post("/auth/find/id", data, {showLoading: true});
+                const userId = typeof result === "string" ? result : null;
+
+                if (!userId) {
+                    uiCommon.fnShowAlertModal("일치하는 회원 정보가 없습니다.");
+                    return;
+                }
+
+                const resultTextEl  = document.getElementById("find_id_result_text");
+                const btnArea       = document.getElementById("find_id_btn_area");
+                const resultArea    = document.getElementById("find_id_result_area");
+                const loginArea     = document.getElementById("find_id_login_area");
+
+                if (!resultTextEl || !btnArea || !resultArea || !loginArea) {
+                    console.error("[FindId] 필요한 DOM 요소가 없습니다. id를 다시 확인해 주세요.");
+                    uiCommon.fnShowAlertModal("아이디 찾기 화면 구성이 올바르지 않습니다.");
+                    return;
+                }
+
+                resultTextEl.textContent = userId;
+                btnArea.style.display    = "none";
+                resultArea.style.display = "";
+                loginArea.style.display  = "";
+
+                // 결과 노출 후 키보드 흐름 개선(선택): 로그인 버튼으로 포커스
+                document.getElementById('btn_find_id_login')?.focus();
+
+            } catch (err) {
+                if (err?.response?.data?.message) {
+                    uiCommon.fnShowAlertModal(err.response.data.message);
+                }
+            }
+        },
+
+        resetFindIdForm: function () {
+            const name   = document.getElementById('find_id_name');
+            const tel1   = document.getElementById('find_id_tel1');
+            const tel2   = document.getElementById('find_id_tel2');
+            const tel3   = document.getElementById('find_id_tel3');
+            const emailLocal  = document.getElementById('find_id_email_local');
+            const emailDomain = document.getElementById('find_id_email_domain');
+            const emailDomainSelect = document.getElementById('find_id_email_domain_select');
+
+            if (name) name.value = '';
+            if (tel1) tel1.value = '';
+            if (tel2) tel2.value = '';
+            if (tel3) tel3.value = '';
+            if (emailLocal) emailLocal.value = '';
+            if (emailDomain) {
+                emailDomain.value = '';
+                emailDomain.readOnly = false;
+            }
+            if (emailDomainSelect) {
+                emailDomainSelect.value = 'direct';
+            }
+
+            const btnArea    = document.getElementById('find_id_btn_area');
+            const resultArea = document.getElementById('find_id_result_area');
+            const loginArea  = document.getElementById('find_id_login_area');
+            const resultText = document.getElementById('find_id_result_text');
+
+            if (btnArea)    btnArea.style.display = '';
+            if (resultArea) resultArea.style.display = 'none';
+            if (loginArea)  loginArea.style.display = 'none';
+            if (resultText) resultText.textContent = '';
+
+            document.getElementById('find_id_name')?.focus();
+        },
+
+        /**
+         * 비밀번호 찾기 요청 처리
+         */
+        handleFindPassword: async function () {
+            const _this = this;
+            const userId  = (document.getElementById('find_pwd_user_id')?.value || '').trim();
+            const name    = (document.getElementById('find_pwd_name')?.value || '').trim();
+            const tel1    = (document.getElementById('find_pwd_tel1')?.value || '').trim();
+            const tel2    = (document.getElementById('find_pwd_tel2')?.value || '').trim();
+            const tel3    = (document.getElementById('find_pwd_tel3')?.value || '').trim();
+            const emailLocal  = (document.getElementById('find_pwd_email_local')?.value || '').trim();
+            const emailDomain = (document.getElementById('find_pwd_email_domain')?.value || '').trim();
+
+            if (!userId) { uiCommon.fnShowAlertModal("아이디를 입력해 주세요."); return; }
+            if (!name) { uiCommon.fnShowAlertModal("성명을 입력해 주세요."); return; }
+            if (!tel1 || !tel2 || !tel3) { uiCommon.fnShowAlertModal("연락처를 모두 입력해 주세요."); return; }
+            if (!emailLocal || !emailDomain) { uiCommon.fnShowAlertModal("이메일을 정확히 입력해 주세요."); return; }
+
+            const data = {
+                userId:    userId,
+                userName:  name,
+                emlLcal:  emailLocal,
+                emlDmn:    emailDomain,
+                mpnoPfx:   tel1,
+                mpnoMid:   tel2,
+                mpnoSfx:   tel3
+            };
+            
+            const niceResult = await this.startNiceAuth();
+            // niceResult가 false이면 본인인증이 실패한 것으로 판단(promise resolve(false))
+            if (!niceResult) {
+                return;
+            }   
+
+            if (!this.state.verified) {
+                uiCommon.fnShowAlertModal("본인인증을 먼저 완료해 주세요.", function () {
+                    document.getElementById("btn_find_pwd_confirm")?.focus();
+                });
+                return;
+            }
+
+            try {
+                await API.post("/auth/find/password", data, {showLoading: true});
+
+                const btnArea    = document.getElementById("find_pwd_btn_area");
+                const resultArea = document.getElementById("find_pwd_result_area");
+                const loginArea  = document.getElementById("find_pwd_login_area");
+
+                if (!btnArea || !resultArea || !loginArea) {
+                    console.error("[FindPwd] 필요한 DOM 요소가 없습니다. id를 다시 확인해 주세요.");
+                    uiCommon.fnShowAlertModal("비밀번호 찾기 화면 구성이 올바르지 않습니다.", function () {
+                        document.getElementById("btn_find_pwd_confirm")?.focus();
+                    });
+                    return;
+                }
+
+                btnArea.style.display    = "none";
+                resultArea.style.display = "";
+                loginArea.style.display  = "";
+
+                document.getElementById('btn_find_pwd_login')?.focus();
+
+            } catch (err) {
+                if (err?.response?.data?.message) {
+                    uiCommon.fnShowAlertModal(err.response.data.message, function () {
+                        document.getElementById("btn_find_pwd_confirm")?.focus();
+                    });
+                }
+            }
+            _this.state.resetState();
+        },
+
+        resetState: function () {
+            this.state.verified = false;
+            this.state.verifyData = null;
+        },
+        startNiceAuth: function () {
+            const _this = this;
+
+            // 요청을 기다리기 위한 Promise 반환
+            return new Promise(function (resolve) {
+                try {
+                    const userId = (document.getElementById('find_pwd_user_id')?.value || '').trim();
+                    const popupUrl = contextPath + "/api/common/portal/checkplus/main?purpose=RESET_PWD&userId=" + encodeURIComponent(userId);
+
+                    window.changePwdNiceAuthCallback = function (result) {
+                        _this.state.verified = true;
+                        _this.state.verifyData = {
+                            name: result.name,
+                            birth: result.birth,
+                            mobileNo: result.mobileNo
+                        };
+                        uiCommon.fnShowAlertModal("본인인증이 완료되었습니다.", function () {
+                            resolve(true);
+                        });
+                    };
+
+                    window.changePwdNiceAuthErrorCallback = function (result) {
+                        uiCommon.fnShowAlertModal(result.message || "본인인증에 실패했습니다.", function () {
+                            document.getElementById("btn_find_pwd_confirm")?.focus();
+                            resolve(false);
+                        });
+                    };
+
+                    const popup = window.open(
+                        popupUrl,
+                        "changePwdNiceAuthPopup",
+                        "width=430,height=640,scrollbars=yes,resizable=no"
+                    );
+
+                    if (!popup) {
+                        uiCommon.fnShowAlertModal("팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해 주세요.", function () {
+                            document.getElementById("btn_find_pwd_confirm")?.focus();
+                            resolve(false);
+                        });
+                        return;
+                    }
+
+                    // 팝업이 콜백 없이 닫힌 경우 처리
+                    var pollTimer = setInterval(function () {
+                        if (popup.closed) {
+                            clearInterval(pollTimer);
+                            if (!_this.state.verified) {
+                                uiCommon.fnShowAlertModal("본인인증이 완료되지 않았습니다.", function () {
+                                    document.getElementById("btn_find_pwd_confirm")?.focus();
+                                    resolve(false);
+                                });
+                            }
+                        }
+                    }, 500);
+                } catch (e) {
+                    console.error("본인인증 시작 중 오류:", e);
+                    uiCommon.fnShowAlertModal("본인인증 시작 중 오류가 발생했습니다.", function () {
+                        document.getElementById("btn_find_pwd_confirm")?.focus();
+                        resolve(false);
+                    });
+                }
+            });
+        },
+        /**
+         * 비밀번호 찾기 폼 초기화
+         */
+        resetFindPwdForm: function () {
+            const userId  = document.getElementById('find_pwd_user_id');
+            const name    = document.getElementById('find_pwd_name');
+            const tel1    = document.getElementById('find_pwd_tel1');
+            const tel2    = document.getElementById('find_pwd_tel2');
+            const tel3    = document.getElementById('find_pwd_tel3');
+            const emailLocal  = document.getElementById('find_pwd_email_local');
+            const emailDomain = document.getElementById('find_pwd_email_domain');
+            const emailDomainSelect = document.getElementById('find_pwd_email_domain_select');
+
+            if (userId) userId.value = '';
+            if (name) name.value = '';
+            if (tel1) tel1.value = '';
+            if (tel2) tel2.value = '';
+            if (tel3) tel3.value = '';
+            if (emailLocal) emailLocal.value = '';
+            if (emailDomain) {
+                emailDomain.value = '';
+                emailDomain.readOnly = false;
+            }
+            if (emailDomainSelect) {
+                emailDomainSelect.value = 'direct';
+            }
+
+            const btnArea    = document.getElementById('find_pwd_btn_area');
+            const resultArea = document.getElementById('find_pwd_result_area');
+            const loginArea  = document.getElementById('find_pwd_login_area');
+
+            if (btnArea)    btnArea.style.display = '';
+            if (resultArea) resultArea.style.display = 'none';
+            if (loginArea)  loginArea.style.display = 'none';
+
+            document.getElementById('find_pwd_user_id')?.focus();
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        find_id_pwd.init();
+    });
+</script>
+</body>
+</html>

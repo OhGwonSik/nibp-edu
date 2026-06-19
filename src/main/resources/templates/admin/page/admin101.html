@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>회원관리 > 회원목록</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin101SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="lab_01">성명/아이디</label>
+                <input type="text" name="" id="admin101Keyword" placeholder="" value="" title="성명">
+            </li>
+            <li>
+                <label for="lab_02">소속</label>
+                <input type="text" name="" id="admin101OrgNm" placeholder="" value="" title="소속">
+            </li>
+            <li>
+                <label for="lab_03">휴대폰</label>
+                <input type="text" name="" id="admin101Mpno" placeholder="" value="" title="통신사">
+            </li>
+            <li>
+                <label for="lab_04">이메일</label>
+                <input type="text" name="" id="admin101EmlLocal" placeholder="" value="" title="이메일 아이디">
+                @
+                <input type="text" name="" id="admin101EmlDmn" placeholder="" value="" title="이메일 주소">
+                <select id="admin101EmlInpTyp" title="이메일 직접입력">
+                    <option>직접입력</option>
+                    <option>naver.com</option>
+                    <option>gmail.com</option>
+                    <option>hanmail.net</option>
+                    <option>yahoo.co.kr</option>
+                    <option>daum.net</option>
+                </select>
+            </li>
+        </ul>
+        <div class="s_wrap"><a id="admin101SearchBtn" class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>총 <strong id="total_count"></strong>건</p>
+        </div>
+        <div class="table_layout02 list_type mb20">
+            <table>
+                <caption>회원목록</caption>
+                <colgroup>
+                    <!-- <col style="width: 40px;"> -->
+                    <col style="width: 140px;">
+                    <col style="width: 101px;">
+                    <col>
+                    <col style="width: 140px;">
+                    <col style="width: 280px;">
+                    <col style="width: 101px">
+                    <col style="width: 70px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <!-- <th scope="col">번호</th> -->
+                    <th scope="col">아이디</th>
+                    <th scope="col">성명</th>
+                    <th scope="col">소속기관</th>
+                    <th scope="col">휴대폰</th>
+                    <th scope="col">이메일</th>
+                    <th scope="col">가입일</th>
+                    <th scope="col">사용유무</th>
+                </tr>
+                </thead>
+                <tbody id="admin101UserListContainer"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    const admin101 = {
+        /**
+         * 상태
+         */
+        state: {
+            all: [],
+            totalCount: 0,
+            pageIndex: 1,
+            pageSize: 10,
+            filter:{
+                sortBy: "reg_dt DESC"
+            }
+        },
+        infoSelectors : {
+            // userNmKorn : "admin101UserNmKr",
+            keyword: "admin101Keyword",
+            instNm : "admin101OrgNm",
+            userId : "admin101UserId",
+            emlLcal : "admin101EmlLocal",
+            emlDmn : "admin101EmlDmn",
+            mpno : "admin101Mpno",
+        },
+        eventSelectors : {
+            admin101EmlInpTyp : "admin101EmlInpTyp",
+            admin101SearchBtn : "admin101SearchBtn"
+        },
+        
+        fetchList: async function(data = {}) {
+            SearchState.saveForm('admin101', '#admin101SearchWrap', { pageIndex: this.state.pageIndex });
+            const _this = this;
+
+            // 페이지네이션 파라미터 추가
+            data.page = _this.state.pageIndex; // 현재 페이지 번호
+            data.size = _this.state.pageSize; // 페이지 크기
+            data.sortBy = _this.state.filter.sortBy;
+
+            try {
+                const apiResponse = await API.post("/api/admin/admin101/user/list/filter", data, {showLoading: true});
+
+                _this.state.all = apiResponse.list;
+                _this.state.totalCount = apiResponse.total;
+                _this.state.pageIndex = apiResponse.pageNum;
+                _this.state.pageSize = apiResponse.pageSize;
+
+            } catch (error) {
+                console.error("Error fetching list:", error);
+            }
+        },
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+            const saved = SearchState.restoreForm('admin101', '#admin101SearchWrap');
+            if (saved) {
+                this.state.pageIndex = saved._extra.pageIndex || 1;
+            }
+            await _this.searchEvent(_this.getFetchData());
+            _this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+            const searchBtn = document.getElementById(_this.eventSelectors.admin101SearchBtn);
+            const emailCombo = document.getElementById(_this.eventSelectors.admin101EmlInpTyp);
+            const today = new Date();
+            const now = new Date(today);
+            // 검색 버튼 클릭
+            searchBtn.addEventListener("click", async function(e){
+                _this.state.pageIndex = 1;
+                await _this.searchEvent();
+            });
+            
+            // 이메일 도메인 콤보
+            emailCombo.addEventListener("change", function(e){
+                _this.emailComboEvent();
+            });
+
+
+            // 검색영역 전체 엔터 이벤트
+            document.getElementById("admin101SearchWrap").addEventListener('keydown', e => {
+                if(e.key !== 'Enter') {
+                    return;
+                }
+                if (e.target.matches('input[type="text"], select')) {
+                    e.preventDefault();
+                    _this.state.pageIndex = 1;
+                    _this.searchEvent();
+                }
+            });
+            // 검색영역 변경 이벤트
+            document.getElementById("admin101SearchWrap").addEventListener('change', e => {
+                if (e.target.matches('select, input[type="radio"]')) {
+                    e.preventDefault();
+                    _this.state.pageIndex = 1;
+                    _this.searchEvent();
+                }
+            });
+        },
+        emailComboEvent: function() {
+            const _this = this;
+            const value = document.getElementById(_this.eventSelectors.admin101EmlInpTyp).value;
+
+            if("직접입력" === value) {
+                document.getElementById(_this.infoSelectors.emlDmn).value = "";
+                document.getElementById(_this.infoSelectors.emlDmn).readOnly = false;
+                document.getElementById(_this.infoSelectors.emlDmn).removeAttribute("disabled");
+            } else {
+                document.getElementById(_this.infoSelectors.emlDmn).value = value;
+                document.getElementById(_this.infoSelectors.emlDmn).readOnly = true;
+                document.getElementById(_this.infoSelectors.emlDmn).setAttribute("disabled", "disabled");
+            }
+        },
+
+        searchEvent: async function(pageIndex, pageSize) {
+            const _this = this;
+
+            const data = _this.getFetchData();
+            try {
+                await _this.fetchList(data);
+                _this.renderTable();
+                _this.renderPagination();
+            } catch (error) {
+                console.error("Error fetching list:", error);
+            }
+        },
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function() {
+            const _this = this;
+            const totalCount = _this.state.totalCount;
+            const totalPages = Math.ceil(totalCount / _this.state.pageSize);
+            const firstPage = 1;
+            
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: _this.state.pageIndex,
+                totalPages: totalPages,
+                onPageChange: function(page) {
+                    _this.state.pageIndex = page;
+                    _this.searchEvent(page, _this.state.pageSize); 
+                }
+            });
+            document.getElementById("total_count").textContent = totalCount;
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function() {
+            const _this = this;
+            const tbody = document.getElementById("admin101UserListContainer");
+            tbody.innerHTML = "";
+
+            const list = (this.state.all.length > 0)
+                ? this.state.all
+                : [];
+
+            const pageItems = list; // Use the list directly
+
+
+            if (pageItems.length === 0) {
+                const row = document.createElement("tr");
+                const col = document.createElement("td")
+                col.setAttribute("colspan", "8")
+                col.setAttribute("class", "tac")
+                col.textContent = "조회된 결과가 없습니다.";
+                row.appendChild(col);
+                tbody.appendChild(row);
+
+                return;
+            }
+
+            // const colNames = ["userOid", "userId", "userNmKorn", "instNm", "mpno", "email", "regDt", "useYn"];
+            const colNames = ["userId", "userNmKorn", "instNm", "mpno", "email", "regDt", "useYn"];
+            for(let pageItemIdx = 0; pageItemIdx < pageItems.length; pageItemIdx++) {
+                const pageItem = pageItems[pageItemIdx];
+                const row = document.createElement("tr");
+                for(let colNameIdx = 0; colNameIdx < colNames.length; colNameIdx++) {
+                    const colName = colNames[colNameIdx];
+                    const col = document.createElement("td")
+                    col.classList.add("tac")
+                    // if('userOid' === colName) {
+                    //     const rowNumber = (_this.state.pageIndex - 1) * _this.state.pageSize + pageItemIdx + 1;
+                    //     col.textContent = rowNumber;
+                    // } else 
+                    if('userNmKorn' === colName || 'userId' === colName) {
+                        const anchor = document.createElement("a")
+                        anchor.textContent = pageItem[colName];
+                        anchor.setAttribute("href", "#");
+                        anchor.classList.add("a_link");
+                        anchor.classList.add("user_link");
+                        anchor.setAttribute("data-userId", pageItem.userId);
+                        anchor.setAttribute("data-userOid", pageItem.userOid);
+                        anchor.addEventListener("click", function(e){
+                            _this.fnGoToDetail(anchor.getAttribute("data-userOid"), anchor.getAttribute("data-userId"));
+                        });
+                        col.appendChild(anchor);
+                    } else {
+                        col.textContent = pageItem[colName];
+                    }
+                    row.appendChild(col);
+                }
+                tbody.appendChild(row);
+            }
+        },
+
+        /**
+         * 페이지 이동 - 회원 상세 정보
+         */
+        fnGoToDetail: function (userOid, userId) {
+            const target = this.state.all.find(u => {
+                return (u.userOid === Number(userOid) && u.userId === userId);
+            });
+            if (!target) {
+                uiCommon.fnShowAlertModal("상세 정보를 찾을 수 없습니다.");
+                return;
+            }
+
+            // sessionStorage에 userId 저장
+            sessionStorage.setItem('admin101_userId', userId);
+            sessionStorage.setItem('admin101_userOid', userOid);
+
+            // 상세 페이지로 이동
+            window.location.href = contextPath + '/admin/page/admin101-1';
+        },
+
+        getFetchData: function() {
+            const _this = this;
+            // 입력값 수집
+            // const nameVal = document.getElementById(_this.infoSelectors.userNmKorn).value.trim(); // 성명
+            const keywordVal = document.getElementById(_this.infoSelectors.keyword).value.trim(); // 성명/아이디
+            const orgVal  = document.getElementById(_this.infoSelectors.instNm).value.trim(); // 소속기관
+            const emailLocalVal = document.getElementById(_this.infoSelectors.emlLcal).value.trim(); // 이메일 로컬
+            const emailDmnVal = document.getElementById(_this.infoSelectors.emlDmn).value.trim(); // 이메일 도메인
+            const mpnoVal = document.getElementById(_this.infoSelectors.mpno).value.trim(); // 휴대폰
+
+            const data = {
+                // userNmKorn: nameVal,
+                keyword: keywordVal,
+                instNm: orgVal,
+                emlLcal: emailLocalVal,
+                emlDmn: emailDmnVal,
+                mpno: mpnoVal,
+                page: _this.state.pageIndex,
+                size: _this.state.pageSize,
+                sortBy: _this.state.filter.sortBy
+            }
+
+            return data;
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+       admin101.init(); 
+    });
+</script>
+</body>
+</html>
+

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title id="page_title">알림관리 > 동영상목록 > 동영상 등록/수정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="sub_cont_wrap">
+    <div class="table_layout02 mb10">
+        <table>
+            <caption>동영상 등록/수정</caption>
+            <colgroup>
+                <col style="width: 100px;">
+                <col style="width: auto;">
+            </colgroup>
+            <tbody>
+            <tr>
+                <th scope="row"><label for="admin618_1_video_nm">제목</label></th>
+                <td><input type="text" id="admin618_1_video_nm" class="w100" placeholder="제목을 입력하세요"></td>
+            </tr>
+            <tr>
+                <th scope="row">공개여부</th>
+                <td>
+                    <span class="radio-box"><input type="radio" id="admin618_1_open_yn_y" name="admin618_1_open_yn" value="Y" checked><label for="admin618_1_open_yn_y">공개</label></span>
+                    <span class="radio-box"><input type="radio" id="admin618_1_open_yn_n" name="admin618_1_open_yn" value="N"><label for="admin618_1_open_yn_n">비공개</label></span>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="admin618_1_video_url">동영상 링크</label></th>
+                <td><input type="text" id="admin618_1_video_url" class="w100" placeholder="유투브 주소를 입력해주세요"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="admin618_1_description">동영상 설명 (이미지 대체 텍스트) <span class="essential">*</span></label></th>
+                <td><textarea id="admin618_1_description" class="w100" placeholder="이미지 태그에 들어갈 대체 텍스트를 입력해주세요" rows="4"></textarea></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="btn_wrap mt20">
+        <a id="admin618_1_btn_save" href="javascript:;" class="btn_basic bg_type01">저장</a>
+        <a id="admin618_1_btn_cancel" href="javascript:;" class="btn_basic line_type02">취소</a>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin618_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            isEdit: false,      // 수정 여부
+            vdoOid: null,      // 동영상번호
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // URL 파라미터로 수정 여부 판단
+            const urlParams = new URLSearchParams(window.location.search);
+            this.state.vdoOid = urlParams.get('vdoOid');
+            this.state.isEdit = !!this.state.vdoOid;
+
+            // 이벤트 바인딩
+            this.initEvent();
+
+            this.state.isEdit
+                ? this.fnLoadData(this.state.vdoOid)  // 수정이면 데이터 로드
+                : this.initFormData();                  // 등록이면 폼 초기화
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 저장 버튼 클릭
+            document.getElementById("admin618_1_btn_save").addEventListener("click", function (e) {
+                e.preventDefault();
+                if (_this.state.isEdit) {
+                    _this.fnUpdateData();
+                } else {
+                    _this.fnCreateData();
+                }
+            });
+
+            // 취소 버튼 클릭
+            document.getElementById("admin618_1_btn_cancel").addEventListener("click", function (e) {
+                e.preventDefault();
+                uiCommon.fnShowConfirmModal('목록으로 이동하시겠습니까?', async function () {
+                    _this.fnGoToListPage();
+                })
+            });
+        },
+
+        /**
+         * 폼 입력값 초기화 - 등록
+         */
+        initFormData: function () {
+            document.getElementById('admin618_1_video_nm').value = '';
+            document.getElementById('admin618_1_open_yn_y').checked = true;
+            document.getElementById('admin618_1_video_url').value = '';
+            document.getElementById('admin618_1_description').value = '';
+        },
+
+        /**
+         * 폼 데이터 로드 - 수정
+         */
+        fnLoadData: async function (vdoOid) {
+            try {
+                const data = await API.get('/api/admin/admin618/select?vdoOid=' + vdoOid);
+
+                document.getElementById('admin618_1_video_nm').value = data.vdoTtl || '';
+                document.getElementById('admin618_1_video_url').value = data.vdoUrl || '';
+                document.getElementById('admin618_1_description').value = data.vdoExpln || '';
+
+                // 공개여부
+                if (data.openYn === 'Y') {
+                    document.getElementById('admin618_1_open_yn_y').checked = true;
+                } else {
+                    document.getElementById('admin618_1_open_yn_n').checked = true;
+                }
+
+            } catch (error) {
+                console.error(error);
+                uiCommon.fnShowAlertModal('데이터를 불러오는데 실패했습니다.', () => this.fnGoToListPage());
+            }
+        },
+
+        /**
+         * 파라미터 생성
+         * videoUrl은 유튜브 공유하기 링크를 저장합니다.
+         */
+        fnBuildParam: function () {
+            return {
+                vdoTtl: document.getElementById('admin618_1_video_nm').value.trim(),
+                vdoUrl: document.getElementById('admin618_1_video_url').value.trim(),
+                vdoExpln: document.getElementById('admin618_1_description').value.trim(),
+                openYn: document.querySelector('input[name="admin618_1_open_yn"]:checked').value
+            };
+        },
+
+        /**
+         * 동영상 등록
+         */
+        fnCreateData: async function () {
+            const formData = this.fnBuildParam();
+
+            try {
+                await API.put('/api/admin/admin618/insert', formData);
+                uiCommon.fnShowAlertModal('등록되었습니다.', () => this.fnGoToListPage());
+            } catch (error) {
+                console.error('등록 실패:', error);
+
+                let errorMessage = '등록에 실패했습니다.';
+                if (error instanceof APIError) {
+                    if (error.isValidationError()) {
+                        errorMessage = error.getUserMessage();
+                    }
+                }
+                uiCommon.fnShowAlertModal(errorMessage);
+            }
+        },
+
+        /**
+         * 동영상 수정
+         */
+        fnUpdateData: async function () {
+            const formData = this.fnBuildParam();
+            formData.vdoOid = parseInt(this.state.vdoOid);
+
+            try {
+                await API.patch('/api/admin/admin618/update', formData);
+                uiCommon.fnShowAlertModal('수정되었습니다.', () => this.fnGoToListPage());
+            } catch (error) {
+                console.error('수정 실패:', error);
+
+                let errorMessage = '수정에 실패했습니다.';
+                if (error instanceof APIError) {
+                    if (error.isValidationError()) {
+                        errorMessage = error.getUserMessage();
+                    }
+                }
+                uiCommon.fnShowAlertModal(errorMessage);
+            }
+        },
+
+        /**
+         * 페이지 이동 - 동영상 목록
+         */
+        fnGoToListPage: function () {
+            window.location.href = contextPath + '/admin/page/admin618';
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        admin618_1.init();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Sensitive files
+src/main/resources/application.yml
+src/main/resources/application-prod.yml
+src/main/resources/keystore.p12
+
+# CI/CD (서버 정보 노출)
+Jenkinsfile
+
+# Internal docs
+NIBP_EDU_프로젝트정리.md
+commits_detail.txt
+
+# Build
+target/
+*.class
+*.jar
+
+# IDE
+.idea/
+*.iml
+.gradle/
+
+# Logs
+logs/
+*.log

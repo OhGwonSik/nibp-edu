@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin600.mapper.Admin602Mapper">
+    <!-- admin602 : 교육자료 -->
+    <select id="selectEduDataList" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin600.domain.Admin602VO">
+        SELECT
+            edu_data_oid,
+            edu_data_nm,
+            ctgry,
+            edu_data_cn,
+            edu_data_cn_txt,
+            bgng_dt,
+            end_dt,
+            upend_fix_yn,
+            upend_fix_bgng_dt,
+            upend_fix_end_dt,
+            open_yn,
+            use_yn,
+            inq_cnt,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM
+        ${schema}.edu_data
+        <where>
+        	use_yn = 'Y'
+            <if test='eduDataOid != null and eduDataOid != ""'>
+                AND edu_data_oid = #{eduDataOid}
+            </if>
+            <if test='keyword != null and keyword != ""'>
+                AND edu_data_nm LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test='ctgry != null and ctgry != ""'>
+                AND ctgry = #{ctgry}
+            </if>
+            <if test='regDtFrom != null and regDtTo != ""'>
+                <![CDATA[
+                AND reg_dt >= #{regDtFrom}
+                AND reg_dt < DATE_ADD(#{regDtTo}, INTERVAL 1 DAY)
+                ]]>
+            </if>
+            <if test='openYn != null and openYn != ""'>
+                AND open_yn = #{openYn}
+            </if>
+        </where>
+        ORDER BY
+        reg_dt DESC
+    </select>
+
+    <!-- admin602 : 교육 자료 상세 -->
+    <select id="selectEduData" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin600.domain.Admin602VO">
+        SELECT edu_data_oid,
+               edu_data_nm,
+               ctgry,
+               edu_data_cn,
+               edu_data_cn_txt,
+               bgng_dt,
+               end_dt,
+               upend_fix_yn,
+               upend_fix_bgng_dt,
+               upend_fix_end_dt,
+               open_yn,
+               use_yn,
+               inq_cnt,
+               reg_id,
+               reg_dt,
+               mdfcn_id,
+               mdfcn_dt
+        FROM ${schema}.edu_data
+        WHERE edu_data_oid = #{eduDataOid}
+    </select>
+
+    <!-- admin602 : 검색 할 때 사용 할 분류 목록 -->
+    <select id="selectEduDataCategoryList" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="String">
+        SELECT DISTINCT ctgry FROM ${schema}.edu_data
+    </select>
+
+    <insert id="insertEduData" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        INSERT INTO ${schema}.edu_data(
+        edu_data_nm, edu_data_cn, edu_data_cn_txt, ctgry, bgng_dt,
+        <if test="endDt != null and endDt != ''">
+            end_dt,
+        </if>
+        upend_fix_yn,
+        <if test="upendFixBgngDt != null and upendFixBgngDt != ''">
+            upend_fix_bgng_dt,
+        </if>
+        <if test="upendFixEndDt != null and upendFixEndDt != ''">
+            upend_fix_end_dt,
+        </if>
+        open_yn, use_yn, inq_cnt,
+        reg_id, mdfcn_id
+        )
+        VALUES(
+        #{eduDataNm}, #{eduDataCn}, #{eduDataCnTxt}, #{ctgry}, #{bgngDt},
+        <if test="endDt != null and endDt != ''">
+            #{endDt},
+        </if>
+        #{upendFixYn},
+        <if test="upendFixBgngDt != null and upendFixBgngDt != ''">
+            #{upendFixBgngDt},
+        </if>
+        <if test="upendFixEndDt != null and upendFixEndDt != ''">
+            #{upendFixEndDt},
+        </if>
+        #{openYn}, 'Y', 0,
+        #{regId}, #{mdfcnId}
+        )
+        <selectKey keyProperty="eduDataOid" resultType="long" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+    </insert>
+
+    <update id="updateEduData" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        UPDATE ${schema}.edu_data
+        <set>
+            <if test="eduDataNm != null">edu_data_nm = #{eduDataNm},</if>
+            <if test="ctgry != null and ctgry != ''">ctgry = #{ctgry},</if>
+            <if test="eduDataCn != null and eduDataCn != ''">edu_data_cn = #{eduDataCn},</if>
+            <if test="eduDataCnTxt != null and eduDataCnTxt != ''">edu_data_cn_txt = #{eduDataCnTxt},</if>
+            <if test="bgngDt != null and bgngDt != ''">bgng_dt = #{bgngDt},</if>
+            <if test="endDt != null and endDt != ''">end_dt = #{endDt},</if>
+            <if test="upendFixYn != null and upendFixYn != ''">upend_fix_yn = #{upendFixYn},</if>
+            <if test="upendFixBgngDt != null and upendFixBgngDt != ''">upend_fix_bgng_dt = #{upendFixBgngDt},</if>
+            <if test="upendFixEndDt != null and upendFixEndDt != ''">upend_fix_end_dt = #{upendFixEndDt},</if>
+            <if test="openYn != null and openYn != ''">open_yn = #{openYn},</if>
+            mdfcn_id = #{mdfcnId},
+            use_yn = 'Y'
+        </set>
+        WHERE edu_data_oid = #{eduDataOid}
+    </update>
+
+    <update id="updateEduDataInqCnt" parameterType="Long">
+        UPDATE ${schema}.edu_data
+        SET inq_cnt = inq_cnt + 1
+        WHERE edu_data_oid = #{eduDataOid}
+    </update>
+
+    <update id="deleteEduData" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+        UPDATE ${schema}.edu_data
+        SET use_yn = 'N',
+            mdfcn_id = #{mdfcnId}
+        WHERE edu_data_oid = #{eduDataOid}
+    </update>
+
+    <select id="selectAllEduDataContents" resultType="egovframework.admin.admin600.domain.Admin602ContentDTO">
+        SELECT edu_data_oid, edu_data_cn
+        FROM ${schema}.edu_data
+    </select>
+</mapper>

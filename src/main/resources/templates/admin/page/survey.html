@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>설문조사 > 설문생성</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">설문조사 생성</h3>
+
+        <!-- 설문 기본 정보 -->
+        <div class="table_layout02 mb20">
+            <table>
+                <caption>설문 기본 정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+                <tr>
+                    <th scope="row"><label for="surveyTitle">설문 제목</label></th>
+                    <td>
+                        <input type="text" name="surveyTitle" id="surveyTitle" placeholder="설문 제목을 입력하세요" class="w100">
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="surveyStartDate">설문 기간</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <span class="datepicker">
+                                <input type="text" value="시작일" id="surveyStartDate" class="datepick">
+                                <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="시작일시">
+                            </span>
+                            <select name="start_time" class="wp100">
+                                <option value="00" selected="">00시</option>
+                                <option value="01">01시</option>
+                                <option value="02">02시</option>
+                                <option value="03">03시</option>
+                                <option value="04">04시</option>
+                                <option value="05">05시</option>
+                                <option value="06">06시</option>
+                                <option value="07">07시</option>
+                                <option value="08">08시</option>
+                                <option value="09">09시</option>
+                                <option value="10">10시</option>
+                                <option value="11">11시</option>
+                                <option value="12">12시</option>
+                                <option value="13">13시</option>
+                                <option value="14">14시</option>
+                                <option value="15">15시</option>
+                                <option value="16">16시</option>
+                                <option value="17">17시</option>
+                                <option value="18">18시</option>
+                                <option value="19">19시</option>
+                                <option value="20">20시</option>
+                                <option value="21">21시</option>
+                                <option value="22">22시</option>
+                                <option value="23">23시</option>
+                            </select>
+                            <span>~</span>
+                            <span class="datepicker">
+                                <input type="text" value="시작일" id="surveyEndDate" class="datepick">
+                                <img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="종료일시">
+                            </span>
+                            <select name="end_time" class="wp100">
+                                <option value="00" selected="">00시</option>
+                                <option value="01">01시</option>
+                                <option value="02">02시</option>
+                                <option value="03">03시</option>
+                                <option value="04">04시</option>
+                                <option value="05">05시</option>
+                                <option value="06">06시</option>
+                                <option value="07">07시</option>
+                                <option value="08">08시</option>
+                                <option value="09">09시</option>
+                                <option value="10">10시</option>
+                                <option value="11">11시</option>
+                                <option value="12">12시</option>
+                                <option value="13">13시</option>
+                                <option value="14">14시</option>
+                                <option value="15">15시</option>
+                                <option value="16">16시</option>
+                                <option value="17">17시</option>
+                                <option value="18">18시</option>
+                                <option value="19">19시</option>
+                                <option value="20">20시</option>
+                                <option value="21">21시</option>
+                                <option value="22">22시</option>
+                                <option value="23">23시</option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="maxParticipants">인원수 제한</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <input type="text" name="maxParticipants" id="maxParticipants" placeholder="0" min="0" style="width: 150px;">
+                            <span>명</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label>사용자 결과보기</label></th>
+                    <td>
+                        <span class="radio-box"><input type="radio" id="resultView_yes" name="resultView" value="Y" checked><label for="resultView_yes">예</label></span>
+                        <span class="radio-box"><input type="radio" id="resultView_no" name="resultView" value="N"><label for="resultView_no">아니오</label></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label>연령 제한</label></th>
+                    <td>
+                        <div class="mb10">
+                            <div class="flex_col mb10">
+                                <input type="text" name="ageMin1" id="ageMin1" placeholder="0" min="0" max="150" style="width: 80px;">
+                                <span>세 ~</span>
+                                <input type="text" name="ageMax1" id="ageMax1" placeholder="0" min="0" max="150" style="width: 80px;">
+                                <span>세</span>
+                                <span class="radio-box"><input type="radio" id="ageInclude1" name="ageAction1" value="include"><label for="ageInclude1">참여</label></span>
+                                <span class="radio-box"><input type="radio" id="ageExclude1" name="ageAction1" value="exclude"><label for="ageExclude1">제외</label></span>
+                                <input type="checkbox" id="useAgeLimit1" name="useAgeLimit1">
+                                <label for="useAgeLimit1">사용하기</label>
+                            </div>
+                            <div class="flex_col">
+                                <input type="text" name="ageMin2" id="ageMin2" placeholder="0" min="0" max="150" style="width: 80px;">
+                                <span>세 ~</span>
+                                <input type="text" name="ageMax2" id="ageMax2" placeholder="0" min="0" max="150" style="width: 80px;">
+                                <span>세</span>
+                                <span class="radio-box"><input type="radio" id="ageInclude2" name="ageAction2" value="include"><label for="ageInclude2">참여</label></span>
+                                <span class="radio-box"><input type="radio" id="ageExclude2" name="ageAction2" value="exclude"><label for="ageExclude2">제외</label></span>
+                                <input type="checkbox" id="useAgeLimit2" name="useAgeLimit2">
+                                <label for="useAgeLimit2">사용하기</label>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label>일반적 사항</label></th>
+                    <td>
+                        <div class="flex_col mb10">
+                            <div class="wp80">
+                                <input type="checkbox" id="use_gender" name="use_gender">
+                                <label for="use_gender">성별</label>
+                            </div>
+                            <span class="radio-box">
+                                <input type="radio" id="gender_required" name="gender_type" value="required">
+                                <label for="gender_required">필수</label>
+                            </span>
+                            <span class="radio-box">
+                                <input type="radio" id="gender_optional" name="gender_type" value="optional">
+                                <label for="gender_optional">선택</label>
+                            </span>
+                        </div>
+                        <div class="flex_col mb10">
+                            <div class="wp80">
+                                <input type="checkbox" id="use_age" name="use_age">
+                                <label for="use_age">연령</label>
+                            </div>
+                            <span class="radio-box">
+                                <input type="radio" id="age_required" name="age_type" value="required">
+                                <label for="age_required">필수</label>
+                            </span>
+                            <span class="radio-box">
+                                <input type="radio" id="age_optional" name="age_type" value="optional">
+                                <label for="age_optional">선택</label>
+                            </span>
+                        </div>
+                        <div class="flex_col mb10">
+                            <div class="wp80">
+                                <input type="checkbox" id="use_education" name="use_education">
+                                <label for="use_education">학력</label>
+                            </div>
+                            <span class="radio-box">
+                                <input type="radio" id="education_required" name="education_type" value="required">
+                                <label for="education_required">필수</label>
+                            </span>
+                            <span class="radio-box">
+                                <input type="radio" id="education_optional" name="education_type" value="optional">
+                                <label for="education_optional">선택</label>
+                            </span>
+                        </div>
+                        <div class="flex_col mb10">
+                            <div class="wp80">
+                                <input type="checkbox" id="use_religion" name="use_religion">
+                                <label for="use_religion">종교</label>
+                            </div>
+                            <span class="radio-box">
+                                <input type="radio" id="religion_required" name="religion_type" value="required">
+                                <label for="religion_required">필수</label>
+                            </span>
+                            <span class="radio-box">
+                                <input type="radio" id="religion_optional" name="religion_type" value="optional">
+                                <label for="religion_optional">선택</label>
+                            </span>
+                        </div>
+                        <div class="flex_col mb10">
+                            <div class="wp80">
+                                <input type="checkbox" id="use_job" name="use_job">
+                                <label for="use_job">직업</label>
+                            </div>
+                            <span class="radio-box">
+                                <input type="radio" id="job_required" name="job_type" value="required">
+                                <label for="job_required">필수</label>
+                            </span>
+                            <span class="radio-box">
+                                <input type="radio" id="job_optional" name="job_type" value="optional">
+                                <label for="job_optional">선택</label>
+                            </span>
+                        </div>
+                        <div class="flex_col mb10">
+                            <div class="wp80">
+                                <input type="checkbox" id="use_region" name="use_region">
+                                <label for="use_region">거주지역</label>
+                            </div>
+                            <span class="radio-box">
+                                <input type="radio" id="region_required" name="region_type" value="required">
+                                <label for="region_required">필수</label>
+                            </span>
+                            <span class="radio-box">
+                                <input type="radio" id="region_optional" name="region_type" value="optional">
+                                <label for="region_optional">선택</label>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label>설문 유형</label></th>
+                    <td>
+                        <span class="radio-box"><input type="radio" id="surveyType_normal" name="surveyType" value="normal" checked><label for="surveyType_normal">일반설문</label></span>
+                        <span class="radio-box"><input type="radio" id="surveyType_auth" name="surveyType" value="auth"><label for="surveyType_auth">인증설문</label></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="surveyNotice">상단설문안내</label></th>
+                    <td>
+                        <textarea name="surveyNotice" id="surveyNotice" rows="4" class="w100" placeholder="설문 상단에 표시될 안내 문구를 입력하세요"></textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label>첨부파일</label></th>
+                    <td>
+                        <div class="flex_col file_list">
+                            <p>첨부파일.pdf <a class="icon_del" href="javascript:;">파일삭제</a></p>
+                            <p>첨부파일.pdf <a class="icon_del" href="javascript:;">파일삭제</a></p>
+                            <p>첨부파일.pdf <a class="icon_del" href="javascript:;">파일삭제</a></p>
+                        </div>
+                        <div class="file_upload">
+                            <label for="attachFile1"><span>파일찾기</span></label>
+                            <input type="file" name="attachFile1" id="attachFile1">
+                            <span class="file_txt">파일을 첨부해주세요</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="shareUrl">공유하기</label></th>
+                    <td>
+                        <div class="flex_col">
+                            <input type="text" name="shareUrl" id="shareUrl" class="w100" readonly style="flex: 1">
+                            <a href="javascript:;" class="s_btn_basic bg_type01" id="copyUrlBtn">URL 복사</a>
+                            <a href="javascript:;" class="s_btn_basic bg_type02" id="downloadQrBtn">QR 다운로드</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label>챕터 관리</label></th>
+                    <td>
+                        <div>
+                            <input type="checkbox" id="useChapter" name="useChapter">
+                            <label for="useChapter">챕터 사용하기</label>
+                            <input type="checkbox" id="chapterPaging" name="chapterPaging" class="ml20">
+                            <label for="chapterPaging">챕터별로 페이지 나누기</label>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 문항 관리 -->
+        <h3 class="stit">문항 관리</h3>
+        <div id="questionList" class="mb20"></div>
+
+        <!--<div class="btn_wrap mb20">
+            <a href="javascript:;" class="btn_basic bg_type01" id="addQuestionBtn">문항 추가</a>
+        </div>-->
+
+        <!-- 저장/취소 버튼 -->
+        <div class="btn_wrap">
+            <a href="javascript:;" class="btn_basic bg_type01" id="saveSurveyBtn">저장</a>
+            <a href="javascript:;" class="btn_basic line_type02" id="cancelBtn">취소</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+<script>
+    let surveyManager = {
+        state: {
+            questionCount: 0,
+            questions: [],
+            chapterCount: 0,
+            chapters: []
+        },
+
+        init: function() {
+            this.bindEvents();
+            this.addQuestion(); // 초기 문항 1개 추가
+            this.generateShareUrl(); // 공유 URL 생성
+        },
+
+        bindEvents: function() {
+            const _this = this;
+
+            // 문항 삭제
+            $(document).on('click', '.deleteQuestionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.deleteQuestion(questionId);
+            });
+
+            // 문항 유형 변경
+            $(document).on('change', '.questionType', function() {
+                const questionId = $(this).data('question-id');
+                const type = $(this).val();
+                _this.changeQuestionType(questionId, type);
+            });
+
+            // 보기 추가
+            $(document).on('click', '.addOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.addOption(questionId);
+            });
+
+            // 보기 삭제
+            $(document).on('click', '.deleteOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.deleteOption(questionId, optionId);
+            });
+
+            // URL 복사
+            $('#copyUrlBtn').on('click', function() {
+                _this.copyUrl();
+            });
+
+            // 챕터 삭제
+            $(document).on('click', '.deleteChapterBtn', function() {
+                const chapterId = $(this).data('chapter-id');
+                _this.deleteChapter(chapterId);
+            });
+
+            // 보기 체크박스 변경
+            $(document).on('change', '.optionCheckbox', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.toggleOptionFields(questionId, optionId, $(this).is(':checked'));
+            });
+
+            $(document).on('mouseenter', '.question-hover-area', function() {
+                $(this).find('.question-hover-btn').removeClass('hide');
+            });
+            $(document).on('mouseleave', '.question-hover-area', function() {
+                const $item = $(this);
+                setTimeout(function() {
+                    $item.find('.question-hover-btn').addClass('hide');
+                }, 100);
+            });
+
+            // 문항 추가
+            $(document).on('click', '.addQuestionBelow', function(e) {
+                e.preventDefault();
+                const questionId = $(this).data('question-id');
+                const $target = $('#questionId_' + questionId);
+                _this.addQuestion($target);
+                $('.add-menu').hide();
+            });
+
+            // 챕터 추가
+            $(document).on('click', '.addChapterBelow', function(e) {
+                e.preventDefault();
+                const questionId = $(this).data('question-id');
+                _this.addChapterTableBelow(questionId);
+                $('.add-menu').hide();
+            });
+
+            // 주관식 라디오 버튼 변경
+            $(document).on('change', '.type2AnswerRadio', function() {
+                const $parent = $(this).closest('.optionsRowType2');
+                const value = $(this).val();
+
+                if(value === 'short') {
+                    $parent.find('.shortAnswerText').removeClass('din');
+                    $parent.find('.descAnswerText').addClass('din');
+                } else if(value === 'desc') {
+                    $parent.find('.shortAnswerText').addClass('din');
+                    $parent.find('.descAnswerText').removeClass('din');
+                }
+            });
+
+            // 조합형 보기 추가
+            $(document).on('click', '.addCombinationOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.addCombinationOption(questionId);
+            });
+
+            // 조합형 보기 삭제
+            $(document).on('click', '.deleteCombinationOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.deleteCombinationOption(questionId, optionId);
+            });
+
+            // 세부답변 개수 변경
+            $(document).on('change', '.subAnswerSelect', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                const count = $(this).val();
+                _this.updateSubAnswers(questionId, optionId, count);
+            });
+
+            // 리커트 척도 단계 선택
+            $(document).on('change', '.likertScaleSelect', function() {
+                const questionId = $(this).data('question-id');
+                const scale = $(this).val();
+                _this.updateLikertScale(questionId, scale);
+            });
+
+            // 리커트 보기 추가
+            $(document).on('click', '.addLikertOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.addLikertOption(questionId);
+            });
+
+            // 리커트 보기 삭제
+            $(document).on('click', '.deleteLikertOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.deleteLikertOption(questionId, optionId);
+            });
+
+            // 다중선택 최다 선택 개수 변경
+            $(document).on('change', '.multipleSelectMaxSelect', function() {
+                const questionId = $(this).data('question-id');
+                const maxCount = $(this).val();
+                _this.updateMultipleSelectMax(questionId, maxCount);
+            });
+
+            // 다중선택 보기 추가
+            $(document).on('click', '.addMultipleOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.addMultipleOption(questionId);
+            });
+
+            // 다중선택 보기 삭제
+            $(document).on('click', '.deleteMultipleOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.deleteMultipleOption(questionId, optionId);
+            });
+
+            // 우선순위 선택
+            $(document).on('change', '.priorityRankSelect', function() {
+                const questionId = $(this).data('question-id');
+                const rank = $(this).val();
+                _this.updatePriorityRank(questionId, rank);
+            });
+
+            // 우선순위 보기 추가
+            $(document).on('click', '.addPriorityOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.addPriorityOption(questionId);
+            });
+
+            // 우선순위 보기 삭제
+            $(document).on('click', '.deletePriorityOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.deletePriorityOption(questionId, optionId);
+            });
+
+            // 우선순위 체크박스 변경
+            $(document).on('change', '.priorityOptionCheckbox', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.togglePriorityOptionFields(questionId, optionId, $(this).is(':checked'));
+            });
+
+            // 전체 중 비율 선택 순위 변경
+            $(document).on('change', '.ratioFromAllSelect', function() {
+                const questionId = $(this).data('question-id');
+                const rank = $(this).val();
+                _this.updateRatioSelect(questionId, rank);
+            });
+
+            // 전체 중 비율 보기 추가
+            $(document).on('click', '.addRatioOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                _this.addRatioOption(questionId);
+            });
+
+            // 전체 중 비율 보기 삭제
+            $(document).on('click', '.deleteRatioOptionBtn', function() {
+                const questionId = $(this).data('question-id');
+                const optionId = $(this).data('option-id');
+                _this.deleteRatioOption(questionId, optionId);
+            });
+        },
+
+        addQuestion: function($targetHoverArea) {
+            this.state.questionCount++;
+            const questionId = this.state.questionCount;
+
+            const questionHtml = `
+            <div class="question-item mb20" id="question_${questionId}" data-question-id="${questionId}" style="position: relative;">
+                <div class="table_layout02 mb0">
+                    <table>
+                        <caption>문항 ${questionId}</caption>
+                        <colgroup>
+                            <col style="width: 120px;">
+                            <col style="width: 120px;">
+                            <col style="width: 120px;">
+                            <col style="width: auto;">
+                        </colgroup>
+                        <tbody>
+                        <tr>
+                            <th scope="row"><label for="questionNum_${questionId}">문항 번호</label></th>
+                            <td>
+                                <input type="text" name="questionNum_${questionId}" id="questionNum_${questionId}" class="wp80">
+                            </td>
+                            <th scope="row"><label for="questionTitle_${questionId}">문항 제목</label></th>
+                            <td>
+                                <div class="flex_col">
+                                    <input type="text" name="questionTitle_${questionId}" id="questionTitle_${questionId}"
+                                           placeholder="문항 제목을 입력하세요" class="w100" style="flex:1">
+                                    <a href="javascript:;" class="btn_basic bg_type02 deleteQuestionBtn"
+                                       data-question-id="${questionId}">문항 삭제</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="">챕터 번호</label></th>
+                            <td>
+                                <select name="" id="" class="wp80">
+                                    <option value="">1</option>
+                                </select>
+                            </td>
+                            <th scope="row"><label for="questionType_${questionId}">문항 유형</label></th>
+                            <td>
+                                <select name="questionType_${questionId}" id="questionType_${questionId}"
+                                        class="questionType w100" data-question-id="${questionId}">
+                                    <option value="questionType1">객관식 (선택지 최대 20개)</option>
+                                    <option value="questionType2">주관식</option>
+                                    <option value="questionType3">조합형</option>
+                                    <option value="questionType4">리커트 척도</option>
+                                    <option value="questionType5">다중선택</option>
+                                    <option value="questionType6">우선 순위</option>
+                                    <option value="questionType7">전체 중 비율</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="options-container" id="optionsContainer_${questionId}">
+                                </div>
+                                <div class="btn_wrap">
+                                    <a href="javascript:;" class="s_btn_basic bg_type01 addOptionBtn"
+                                       data-question-id="${questionId}">보기 추가</a>
+                                    <p class="c_red">※ 보기는 최대 20개까지 생성 가능합니다.</p>
+                                    <p class="c_red">※ 추가내용을 입력받고자 할 경우 보기 앞에 있는 체크박스를 선택하고 입력받고자 하는 글자수를 입력해주세요.</p>
+                                    <p class="c_red">※ "선택시 문항 이동" 항목에 숫자 0을 입력하면, 해당 답변 선택시 설문이 종료됩니다.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow optionsRowType2 din">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="mb10">
+                                     <span class="radio-box"><input type="radio" id="shortAnswer_${questionId}" name="type2Answers_${questionId}" class="type2AnswerRadio" value="short" checked><label for="shortAnswer_${questionId}">단답형</label></span>
+                                    <span class="radio-box"><input type="radio" id="descAnswer_${questionId}" name="type2Answers_${questionId}" class="type2AnswerRadio" value="desc"><label for="descAnswer_${questionId}">서술형</label></span>
+                                </div>
+                                <div class="shortAnswerText">
+                                    <input type="text" id="shortAnswerText_${questionId}" placeholder="ex) 개월, 년, 일 등" class="wp80">
+                                </div>
+                                <div class="descAnswerText din">
+                                    <input type="text" id="descAnswerText_${questionId}" class="wp80"><span> 자 이내</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow optionsRowType3 din">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="mb10">
+                                    <span class="radio-box"><input type="radio" id="combinationSingle_${questionId}" name="type3Selection_${questionId}" class="type3SelectionRadio" value="single" checked><label for="combinationSingle_${questionId}">단일 선택</label></span>
+                                    <span class="radio-box"><input type="radio" id="combinationMultiple_${questionId}" name="type3Selection_${questionId}" class="type3SelectionRadio" value="multiple"><label for="combinationMultiple_${questionId}">다중 선택</label></span>
+                                </div>
+                                <div class="options-combination-container" id="optionsCombinationContainer_${questionId}">
+                                    <!-- 조합형 보기가 여기에 추가됨 -->
+                                </div>
+                                <div class="btn_wrap">
+                                    <a href="javascript:;" class="s_btn_basic bg_type01 addCombinationOptionBtn"
+                                       data-question-id="${questionId}">보기 추가</a>
+                                    <p class="c_red">※ 보기는 최대 20개까지 생성 가능합니다.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow optionsRowType4 din">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="mb10">
+                                    <label for="likertScale_${questionId}">척도 단계선택</label>
+                                    <select name="likertScale_${questionId}" id="likertScale_${questionId}" class="likertScaleSelect wp150" data-question-id="${questionId}">
+                                        <option value="">단계선택</option>
+                                        <option value="1">1단계</option>
+                                        <option value="2">2단계</option>
+                                        <option value="3">3단계</option>
+                                        <option value="4">4단계</option>
+                                        <option value="5">5단계</option>
+                                        <option value="6">6단계</option>
+                                        <option value="7">7단계</option>
+                                        <option value="8">8단계</option>
+                                        <option value="9">9단계</option>
+                                        <option value="10">10단계</option>
+                                    </select>
+                                    <input type="text" id="likertScaleText_${questionId}">
+                                </div>
+                                <div class="options-likert-container" id="optionsLikertContainer_${questionId}">
+                                    <!-- 리커트 척도 보기가 여기에 추가됨 -->
+                                </div>
+                                <div class="btn_wrap">
+                                    <a href="javascript:;" class="s_btn_basic bg_type01 addLikertOptionBtn"
+                                       data-question-id="${questionId}">보기 추가</a>
+                                    <p class="c_red">※ 보기는 최대 20개까지 생성 가능합니다.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow optionsRowType5 din">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="mb10">
+                                    <label for="multipleSelectMax_${questionId}">최다 선택 갯수</label>
+                                    <select name="multipleSelectMax_${questionId}" id="multipleSelectMax_${questionId}" class="multipleSelectMaxSelect wp150" data-question-id="${questionId}">
+                                        <option value="">선택</option>
+                                        <option value="2">2개</option>
+                                        <option value="3">3개</option>
+                                        <option value="4">4개</option>
+                                        <option value="5">5개</option>
+                                    </select>
+                                </div>
+                                <div class="options-multiple-container" id="optionsMultipleContainer_${questionId}">
+                                    <!-- 다중선택 보기가 여기에 추가됨 -->
+                                </div>
+                                <div class="btn_wrap">
+                                    <a href="javascript:;" class="s_btn_basic bg_type01 addMultipleOptionBtn"
+                                       data-question-id="${questionId}">보기 추가</a>
+                                    <p class="c_red">※ 보기는 최대 20개까지 생성 가능합니다.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow optionsRowType6 din">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="mb10">
+                                    <label for="priorityRank_${questionId}">우선순위</label>
+                                    <select name="priorityRank_${questionId}" id="priorityRank_${questionId}" class="priorityRankSelect wp150" data-question-id="${questionId}">
+                                        <option value="">선택</option>
+                                        <option value="2">2순위</option>
+                                        <option value="3">3순위</option>
+                                        <option value="4">4순위</option>
+                                        <option value="5">5순위</option>
+                                        <option value="6">6순위</option>
+                                        <option value="7">7순위</option>
+                                        <option value="8">8순위</option>
+                                        <option value="9">9순위</option>
+                                        <option value="10">10순위</option>
+                                    </select>
+                                </div>
+                                <div class="options-priority-container" id="optionsPriorityContainer_${questionId}">
+                                    <!-- 우선순위 보기가 여기에 추가됨 -->
+                                </div>
+                                <div class="btn_wrap">
+                                    <a href="javascript:;" class="s_btn_basic bg_type01 addPriorityOptionBtn"
+                                       data-question-id="${questionId}">보기 추가</a>
+                                    <p class="c_red">※ 보기는 최대 20개까지 생성 가능합니다.</p>
+                                    <p class="c_red">※ 추가내용을 입력받고자 할 경우 보기 앞에 있는 체크박스를 선택하고 입력받고자 하는 글자수를 입력해주세요.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="optionsRow optionsRowType7 din">
+                            <th scope="row"><label>보기</label></th>
+                            <td colspan="3">
+                                <div class="mb10">
+                                    <label for="ratioFromAll_${questionId}">전체 중 비율</label>
+                                    <select name="ratioFromAll_${questionId}" id="ratioFromAll_${questionId}" class="ratioFromAllSelect wp150" data-question-id="${questionId}">
+                                        <option value="">선택</option>
+                                        <option value="2">2순위</option>
+                                        <option value="3">3순위</option>
+                                        <option value="4">4순위</option>
+                                        <option value="5">5순위</option>
+                                        <option value="6">6순위</option>
+                                        <option value="7">7순위</option>
+                                        <option value="8">8순위</option>
+                                        <option value="9">9순위</option>
+                                        <option value="10">10순위</option>
+                                    </select>
+                                </div>
+                                <div class="options-ratio-container" id="optionsRatioContainer_${questionId}">
+                                    <!-- 전체 중 비율 보기가 여기에 추가됨 -->
+                                </div>
+                                <div class="btn_wrap">
+                                    <a href="javascript:;" class="s_btn_basic bg_type01 addRatioOptionBtn"
+                                       data-question-id="${questionId}">보기 추가</a>
+                                    <p class="c_red">※ 보기는 최대 20개까지 생성 가능합니다.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <!--첨부파일 임시 주석-->
+                        <!--<tr>
+                            <th scope="row"><label>첨부파일</label></th>
+                            <td colspan="3">
+                                <div class="flex_col file_list">
+                                    <p>첨부파일.pdf <a class="icon_del" href="javascript:;">파일삭제</a></p>
+                                    <p>첨부파일.pdf <a class="icon_del" href="javascript:;">파일삭제</a></p>
+                                    <p>첨부파일.pdf <a class="icon_del" href="javascript:;">파일삭제</a></p>
+                                </div>
+                                <div class="file_upload">
+                                    <label for="attachFile1"><span>파일찾기</span></label>
+                                    <input type="file" name="attachFile1" id="attachFile1">
+                                    <span class="file_txt">파일을 첨부해주세요</span>
+                                </div>
+                            </td>
+                        </tr>-->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="question-hover-area pt15 pb15">
+                    <div class="question-hover-btn hide tac">
+                        <a href="javascript:;" class="s_btn_basic bg_type01 addChapterBelow" data-question-id="${questionId}">챕터 추가</a>
+                        <a href="javascript:;" class="s_btn_basic bg_type01 addQuestionBelow" data-question-id="${questionId}">문항 추가</a>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            // $targetHoverArea가 제공되면 해당 위치 다음에 추가, 없으면 questionList 끝에 추가
+            if($targetHoverArea && $targetHoverArea.length > 0) {
+                $targetHoverArea.after(questionHtml);
+            } else {
+                $('#questionList').append(questionHtml);
+            }
+
+            // 문항 데이터 초기화 (보기 추가 전에 먼저 초기화)
+            this.state.questions.push({
+                id: questionId,
+                type: 'questionType1',
+                optionCount: 0,
+                options: []
+            });
+
+            // 초기 보기 한 개 추가 (객관식 기본)
+            this.addOption(questionId);
+        },
+
+        deleteQuestion: function(questionId) {
+            if(confirm('문항을 삭제하시겠습니까?')) {
+                $(`#question_${questionId}`).remove();
+                // state에서도 제거
+                this.state.questions = this.state.questions.filter(q => q.id !== questionId);
+            }
+        },
+
+        changeQuestionType: function(questionId, type) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            const previousType = question.type; // 이전 유형 저장
+            question.type = type;
+
+            const $question = $(`#question_${questionId}`);
+
+            // 모든 타입별 보기 행 숨기기
+            $question.find('.optionsRow:not(.optionsRowType2):not(.optionsRowType3):not(.optionsRowType4):not(.optionsRowType5):not(.optionsRowType6):not(.optionsRowType7)').addClass('din');
+            $question.find('.optionsRowType2').addClass('din');
+            $question.find('.optionsRowType3').addClass('din');
+            $question.find('.optionsRowType4').addClass('din');
+            $question.find('.optionsRowType5').addClass('din');
+            $question.find('.optionsRowType6').addClass('din');
+            $question.find('.optionsRowType7').addClass('din');
+
+            // 보기 초기화
+            this.resetOptions(questionId);
+            this.resetCombinationOptions(questionId);
+            this.resetLikertOptions(questionId);
+            this.resetMultipleOptions(questionId);
+            this.resetPriorityOptions(questionId);
+            this.resetRatioOptions(questionId);
+
+            // 타입에 따라 적절한 보기 행 표시 및 초기 데이터 설정
+            if(type === 'questionType1') { // 객관식
+                $question.find('.optionsRow:not(.optionsRowType2):not(.optionsRowType3):not(.optionsRowType4):not(.optionsRowType5):not(.optionsRowType6)').removeClass('din');
+                this.addOption(questionId);
+            }
+            else if(type === 'questionType2') { // 주관식
+                $question.find('.optionsRowType2').removeClass('din');
+            }
+            else if(type === 'questionType3') { // 조합형
+                $question.find('.optionsRowType3').removeClass('din');
+                this.addCombinationOption(questionId);
+            }
+            else if(type === 'questionType4') { // 리커트 척도
+                $question.find('.optionsRowType4').removeClass('din');
+                // 리커트 척도 초기 보기 1개 추가
+                this.addLikertOption(questionId);
+            }
+            else if(type === 'questionType5') { // 다중선택
+                $question.find('.optionsRowType5').removeClass('din');
+                // 다중선택 초기 보기 1개 추가
+                this.addMultipleOption(questionId);
+            }
+            else if(type === 'questionType6') { // 우선순위
+                $question.find('.optionsRowType6').removeClass('din');
+                // 우선순위 초기 보기 1개 추가
+                this.addPriorityOption(questionId);
+            }
+            else if(type === 'questionType7') { // 전체 중 비율
+                $question.find('.optionsRowType7').removeClass('din');
+                // 전체 중 비율 초기 보기 1개 추가
+                this.addRatioOption(questionId);
+            }
+        },
+
+        // 보기 초기화 함수
+        resetOptions: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            // DOM에서 보기 제거
+            const $container = $(`#optionsContainer_${questionId}`);
+            $container.empty();
+
+            // state에서 보기 데이터 초기화
+            question.optionCount = 0;
+            question.options = [];
+        },
+
+        addOption: function(questionId, defaultValue = '') {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(question.optionCount >= 20) {
+                alert('보기는 최대 20개까지 추가할 수 있습니다.');
+                return;
+            }
+
+            question.optionCount++;
+            const optionId = question.optionCount;
+
+            // 문항별 보기 데이터 초기화
+            if(!question.options) {
+                question.options = [];
+            }
+
+            question.options.push({
+                id: optionId,
+                value: defaultValue,
+                maxLength: '',
+                jump: '',
+                hasExtraField: false
+            });
+
+            const optionHtml = `
+            <div class="option-item mb10" id="option_${questionId}_${optionId}"
+                 data-question-id="${questionId}" data-option-id="${optionId}">
+                <div class="flex_col">
+                    <input type="checkbox" id="optionCheck_${questionId}_${optionId}"
+                           class="optionCheckbox"
+                           data-question-id="${questionId}"
+                           data-option-id="${optionId}">
+                    <input type="text" name="option_${questionId}_${optionId}"
+                           id="optionInput_${questionId}_${optionId}"
+                           placeholder="보기 내용을 입력하세요"
+                           value="${defaultValue}"
+                           class="w100" style="flex: 1">
+                    <input type="text" name="optionMaxLength_${questionId}_${optionId}"
+                           id="optionMaxLength_${questionId}_${optionId}"
+                           placeholder="0"
+                           style="width: 60px; display: none;"
+                           class="optionMaxLength">
+                    <span class="optionMaxLengthLabel" style="display: none;">자 이내</span>
+                    <span class="ml10">선택 시 문항 이동</span>
+                    <input type="text" name="optionJump_${questionId}_${optionId}"
+                           id="optionJump_${questionId}_${optionId}"
+                           placeholder="문항번호"
+                           class="optionJump wp80">
+                    <a href="javascript:;" class="s_btn_basic bg_type02 deleteOptionBtn"
+                       data-question-id="${questionId}" data-option-id="${optionId}">삭제</a>
+                </div>
+            </div>
+        `;
+
+            $(`#optionsContainer_${questionId}`).append(optionHtml);
+        },
+
+        deleteOption: function(questionId, optionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(question.optionCount <= 1) {
+                alert('보기는 최소 1개 이상이어야 합니다.');
+                return;
+            }
+
+            $(`#option_${questionId}_${optionId}`).remove();
+            question.optionCount--;
+
+            // 보기 번호 재정렬
+            this.reorderOptions(questionId);
+        },
+
+        reorderOptions: function(questionId) {
+            $(`#optionsContainer_${questionId} .option-item`).each(function(idx) {
+                $(this).find('span').first().text(`보기 ${idx + 1}`);
+            });
+        },
+
+        // 공유 URL 생성
+        generateShareUrl: function() {
+            const protocol = window.location.protocol;
+            const host = window.location.host;
+            const randomId = Math.random().toString(36).substring(2, 10);
+            const shareUrl = `${protocol}//${host}/survey/${randomId}`;
+            $('#shareUrl').val(shareUrl);
+        },
+
+        // URL 복사
+        copyUrl: function() {
+            const urlInput = document.getElementById('shareUrl');
+            urlInput.select();
+            urlInput.setSelectionRange(0, 99999); // 모바일 대응
+
+            try {
+                document.execCommand('copy');
+                alert('URL이 클립보드에 복사되었습니다.');
+            } catch(err) {
+                // Clipboard API 사용
+                navigator.clipboard.writeText(urlInput.value).then(function() {
+                    alert('URL이 클립보드에 복사되었습니다.');
+                }, function() {
+                    alert('URL 복사에 실패했습니다.');
+                });
+            }
+        },
+
+        // 챕터 삭제
+        deleteChapter: function(chapterId) {
+            if(confirm('챕터를 삭제하시겠습니까?')) {
+                $(`#chapterTable_${chapterId}`).remove();
+                this.state.chapters = this.state.chapters.filter(c => c.id !== chapterId);
+            }
+        },
+
+        // 보기 체크박스에 따른 추가 필드 표시/숨김
+        toggleOptionFields: function(questionId, optionId, isChecked) {
+            const $option = $(`#option_${questionId}_${optionId}`);
+            const question = this.state.questions.find(q => q.id === questionId);
+
+            if(question && question.options) {
+                const option = question.options.find(o => o.id === optionId);
+                if(option) {
+                    option.hasExtraField = isChecked;
+                }
+            }
+
+            if(isChecked) {
+                // 체크된 경우 추가 필드 표시
+                $option.find('.optionMaxLength').show();
+                $option.find('.optionMaxLengthLabel').show();
+            } else {
+                // 체크 해제된 경우 추가 필드 숨김
+                $option.find('.optionMaxLength').hide();
+                $option.find('.optionMaxLengthLabel').hide();
+            }
+        },
+
+        // 조합형 보기 초기화 함수
+        resetCombinationOptions: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            // DOM에서 조합형 보기 제거
+            const $container = $(`#optionsCombinationContainer_${questionId}`);
+            $container.empty();
+
+            // state에서 조합형 보기 데이터 초기화
+            question.combinationOptionCount = 0;
+            question.combinationOptions = [];
+        },
+
+        // 조합형 보기 추가
+        addCombinationOption: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(!question.combinationOptionCount) {
+                question.combinationOptionCount = 0;
+            }
+
+            if(question.combinationOptionCount >= 20) {
+                alert('보기는 최대 20개까지 추가할 수 있습니다.');
+                return;
+            }
+
+            question.combinationOptionCount++;
+            const optionId = question.combinationOptionCount;
+
+            // 조합형 보기 데이터 구조 초기화
+            if(!question.combinationOptions) {
+                question.combinationOptions = [];
+            }
+
+            question.combinationOptions.push({
+                id: optionId,
+                value: '',
+                subAnswerCount: 'none',
+                subAnswers: []
+            });
+
+            const optionHtml = `
+            <div class="combination-option-item mb10" id="combinationOption_${questionId}_${optionId}"
+                 data-question-id="${questionId}" data-option-id="${optionId}" style="border: 1px solid #ddd; padding: 10px; border-radius: 4px;">
+                <div class="flex_col mb10">
+                    <input type="text" name="combinationOption_${questionId}_${optionId}"
+                           id="combinationOptionInput_${questionId}_${optionId}"
+                           placeholder="보기 내용을 입력하세요"
+                           class="w100" style="flex: 1">
+                    <select name="subAnswerCount_${questionId}_${optionId}"
+                            id="subAnswerSelect_${questionId}_${optionId}"
+                            class="subAnswerSelect wp150"
+                            data-question-id="${questionId}"
+                            data-option-id="${optionId}">
+                        <option value="none">세부답변 없음</option>
+                        <option value="1">세부답변 1개</option>
+                        <option value="2">세부답변 2개</option>
+                        <option value="3">세부답변 3개</option>
+                        <option value="desc">서술답변</option>
+                    </select>
+                    <a href="javascript:;" class="s_btn_basic bg_type02 deleteCombinationOptionBtn"
+                       data-question-id="${questionId}" data-option-id="${optionId}">삭제</a>
+                </div>
+                <div class="sub-answers-container" id="subAnswersContainer_${questionId}_${optionId}">
+                    <!-- 세부답변 input이 여기에 추가됨 -->
+                </div>
+            </div>
+        `;
+
+            $(`#optionsCombinationContainer_${questionId}`).append(optionHtml);
+        },
+
+        // 조합형 보기 삭제
+        deleteCombinationOption: function(questionId, optionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(question.combinationOptionCount <= 1) {
+                alert('보기는 최소 1개 이상이어야 합니다.');
+                return;
+            }
+
+            $(`#combinationOption_${questionId}_${optionId}`).remove();
+            question.combinationOptionCount--;
+
+            // state에서 해당 보기 제거
+            if(question.combinationOptions) {
+                question.combinationOptions = question.combinationOptions.filter(o => o.id !== optionId);
+            }
+        },
+
+        // 세부답변 개수 변경
+        updateSubAnswers: function(questionId, optionId, count) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question || !question.combinationOptions) return;
+
+            const option = question.combinationOptions.find(o => o.id === optionId);
+            if(!option) return;
+
+            option.subAnswerCount = count;
+
+            const $subContainer = $(`#subAnswersContainer_${questionId}_${optionId}`);
+            $subContainer.empty();
+
+            if(count === 'none') {
+                // 세부답변 없음
+                option.subAnswers = [];
+            } else if(count === 'desc') {
+                // 서술답변
+                option.subAnswers = [{type: 'desc'}];
+                const descHtml = `
+                    <div class="mt10">
+                        <input type="text" placeholder="서술답변 (자 이내)" class="w100">
+                    </div>
+                `;
+                $subContainer.append(descHtml);
+            } else {
+                // 세부답변 1~3개
+                const numCount = parseInt(count);
+                option.subAnswers = [];
+                for(let i = 1; i <= numCount; i++) {
+                    option.subAnswers.push({type: 'text', value: ''});
+                    const subHtml = `
+                        <div class="mt10">
+                            <input type="text" placeholder="세부답변 ${i}" class="w100">
+                        </div>
+                    `;
+                    $subContainer.append(subHtml);
+                }
+            }
+        },
+
+        // 리커트 척도 보기 초기화 함수
+        resetLikertOptions: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            // DOM에서 리커트 보기 제거
+            const $container = $(`#optionsLikertContainer_${questionId}`);
+            $container.empty();
+
+            // Select 초기화
+            $(`#likertScale_${questionId}`).val('');
+
+            // state에서 리커트 보기 데이터 초기화
+            question.likertOptionCount = 0;
+            question.likertOptions = [];
+            question.likertScale = '';
+        },
+
+        // 리커트 척도 단계 변경
+        updateLikertScale: function(questionId, scale) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            question.likertScale = scale;
+
+            // 척도 단계만 저장, 보기는 사용자가 수동으로 추가
+        },
+
+        // 리커트 보기 추가
+        addLikertOption: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(!question.likertOptionCount) {
+                question.likertOptionCount = 0;
+            }
+
+            if(question.likertOptionCount >= 20) {
+                alert('보기는 최대 20개까지 추가할 수 있습니다.');
+                return;
+            }
+
+            question.likertOptionCount++;
+            const optionId = question.likertOptionCount;
+
+            // 리커트 보기 데이터 구조 초기화
+            if(!question.likertOptions) {
+                question.likertOptions = [];
+            }
+
+            question.likertOptions.push({
+                id: optionId,
+                value: ''
+            });
+
+            const optionHtml = `
+            <div class="likert-option-item mb10" id="likertOption_${questionId}_${optionId}"
+                 data-question-id="${questionId}" data-option-id="${optionId}">
+                <div class="flex_col">
+                    <input type="text" name="likertOption_${questionId}_${optionId}"
+                           id="likertOptionInput_${questionId}_${optionId}"
+                           class="w100" style="flex: 1">
+                    <a href="javascript:;" class="s_btn_basic bg_type02 deleteLikertOptionBtn"
+                       data-question-id="${questionId}" data-option-id="${optionId}">삭제</a>
+                </div>
+            </div>
+        `;
+
+            $(`#optionsLikertContainer_${questionId}`).append(optionHtml);
+        },
+
+        // 리커트 보기 삭제
+        deleteLikertOption: function(questionId, optionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            $(`#likertOption_${questionId}_${optionId}`).remove();
+            question.likertOptionCount--;
+
+            // state에서 해당 보기 제거
+            if(question.likertOptions) {
+                question.likertOptions = question.likertOptions.filter(o => o.id !== optionId);
+            }
+
+            // 남은 보기들의 단계 번호 재정렬
+            $(`#optionsLikertContainer_${questionId} .likert-option-item`).each(function(idx) {
+                $(this).find('span').first().text(`단계 ${idx + 1}`);
+            });
+        },
+
+        // 다중선택 보기 초기화 함수
+        resetMultipleOptions: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            // DOM에서 다중선택 보기 제거
+            const $container = $(`#optionsMultipleContainer_${questionId}`);
+            $container.empty();
+
+            // Select 초기화
+            $(`#multipleSelectMax_${questionId}`).val('');
+
+            // state에서 다중선택 보기 데이터 초기화
+            question.multipleOptionCount = 0;
+            question.multipleOptions = [];
+            question.multipleSelectMax = '';
+        },
+
+        // 다중선택 최다 선택 개수 변경
+        updateMultipleSelectMax: function(questionId, maxCount) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            question.multipleSelectMax = maxCount;
+        },
+
+        // 다중선택 보기 추가
+        addMultipleOption: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(!question.multipleOptionCount) {
+                question.multipleOptionCount = 0;
+            }
+
+            if(question.multipleOptionCount >= 20) {
+                alert('보기는 최대 20개까지 추가할 수 있습니다.');
+                return;
+            }
+
+            question.multipleOptionCount++;
+            const optionId = question.multipleOptionCount;
+
+            // 다중선택 보기 데이터 구조 초기화
+            if(!question.multipleOptions) {
+                question.multipleOptions = [];
+            }
+
+            question.multipleOptions.push({
+                id: optionId,
+                value: ''
+            });
+
+            const optionHtml = `
+            <div class="multiple-option-item mb10" id="multipleOption_${questionId}_${optionId}"
+                 data-question-id="${questionId}" data-option-id="${optionId}">
+                <div class="flex_col">
+                    <input type="text" name="multipleOption_${questionId}_${optionId}"
+                           id="multipleOptionInput_${questionId}_${optionId}"
+                           placeholder="보기 내용을 입력하세요"
+                           class="w100" style="flex: 1">
+                    <a href="javascript:;" class="s_btn_basic bg_type02 deleteMultipleOptionBtn"
+                       data-question-id="${questionId}" data-option-id="${optionId}">삭제</a>
+                </div>
+            </div>
+        `;
+
+            $(`#optionsMultipleContainer_${questionId}`).append(optionHtml);
+        },
+
+        // 다중선택 보기 삭제
+        deleteMultipleOption: function(questionId, optionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(question.multipleOptionCount <= 1) {
+                alert('보기는 최소 1개 이상이어야 합니다.');
+                return;
+            }
+
+            $(`#multipleOption_${questionId}_${optionId}`).remove();
+            question.multipleOptionCount--;
+
+            // state에서 해당 보기 제거
+            if(question.multipleOptions) {
+                question.multipleOptions = question.multipleOptions.filter(o => o.id !== optionId);
+            }
+        },
+
+        // 우선순위 보기 초기화 함수
+        resetPriorityOptions: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            // DOM에서 우선순위 보기 제거
+            const $container = $(`#optionsPriorityContainer_${questionId}`);
+            $container.empty();
+
+            // Select 초기화
+            $(`#priorityRank_${questionId}`).val('');
+
+            // state에서 우선순위 보기 데이터 초기화
+            question.priorityOptionCount = 0;
+            question.priorityOptions = [];
+            question.priorityRank = '';
+        },
+
+        // 우선순위 순위 변경
+        updatePriorityRank: function(questionId, rank) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            question.priorityRank = rank;
+        },
+
+        // 우선순위 보기 추가
+        addPriorityOption: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(!question.priorityOptionCount) {
+                question.priorityOptionCount = 0;
+            }
+
+            if(question.priorityOptionCount >= 20) {
+                alert('보기는 최대 20개까지 추가할 수 있습니다.');
+                return;
+            }
+
+            question.priorityOptionCount++;
+            const optionId = question.priorityOptionCount;
+
+            // 우선순위 보기 데이터 구조 초기화
+            if(!question.priorityOptions) {
+                question.priorityOptions = [];
+            }
+
+            question.priorityOptions.push({
+                id: optionId,
+                value: '',
+                maxLength: '',
+                hasExtraField: false
+            });
+
+            const optionHtml = `
+            <div class="priority-option-item mb10" id="priorityOption_${questionId}_${optionId}"
+                 data-question-id="${questionId}" data-option-id="${optionId}">
+                <div class="flex_col">
+                    <input type="checkbox" id="priorityOptionCheck_${questionId}_${optionId}"
+                           class="priorityOptionCheckbox"
+                           data-question-id="${questionId}"
+                           data-option-id="${optionId}">
+                    <input type="text" name="priorityOption_${questionId}_${optionId}"
+                           id="priorityOptionInput_${questionId}_${optionId}"
+                           placeholder="보기 내용을 입력하세요"
+                           class="w100" style="flex: 1">
+                    <input type="text" name="priorityOptionMaxLength_${questionId}_${optionId}"
+                           id="priorityOptionMaxLength_${questionId}_${optionId}"
+                           placeholder="0"
+                           style="width: 60px; display: none;"
+                           class="priorityOptionMaxLength">
+                    <span class="priorityOptionMaxLengthLabel" style="display: none;">자 이내</span>
+                    <a href="javascript:;" class="s_btn_basic bg_type02 deletePriorityOptionBtn"
+                       data-question-id="${questionId}" data-option-id="${optionId}">삭제</a>
+                </div>
+            </div>
+        `;
+
+            $(`#optionsPriorityContainer_${questionId}`).append(optionHtml);
+        },
+
+        // 우선순위 보기 삭제
+        deletePriorityOption: function(questionId, optionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(question.priorityOptionCount <= 1) {
+                alert('보기는 최소 1개 이상이어야 합니다.');
+                return;
+            }
+
+            $(`#priorityOption_${questionId}_${optionId}`).remove();
+            question.priorityOptionCount--;
+
+            // state에서 해당 보기 제거
+            if(question.priorityOptions) {
+                question.priorityOptions = question.priorityOptions.filter(o => o.id !== optionId);
+            }
+        },
+
+        // 우선순위 체크박스에 따른 추가 필드 표시/숨김
+        togglePriorityOptionFields: function(questionId, optionId, isChecked) {
+            const $option = $(`#priorityOption_${questionId}_${optionId}`);
+            const question = this.state.questions.find(q => q.id === questionId);
+
+            if(question && question.priorityOptions) {
+                const option = question.priorityOptions.find(o => o.id === optionId);
+                if(option) {
+                    option.hasExtraField = isChecked;
+                }
+            }
+
+            if(isChecked) {
+                // 체크된 경우 추가 필드 표시
+                $option.find('.priorityOptionMaxLength').show();
+                $option.find('.priorityOptionMaxLengthLabel').show();
+            } else {
+                // 체크 해제된 경우 추가 필드 숨김
+                $option.find('.priorityOptionMaxLength').hide();
+                $option.find('.priorityOptionMaxLengthLabel').hide();
+            }
+        },
+
+        // 전체 중 비율 보기 초기화 함수
+        resetRatioOptions: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            // DOM에서 전체 중 비율 보기 제거
+            const $container = $(`#optionsRatioContainer_${questionId}`);
+            $container.empty();
+
+            // Select 초기화
+            $(`#ratioFromAll_${questionId}`).val('');
+
+            // state에서 다중선택 보기 데이터 초기화
+            question.ratioOptionCount = 0;
+            question.ratioOptions = [];
+            question.ratioSelectRank = '';
+        },
+
+        // 전체 중 비율 선택 순위 변경
+        updateRatioSelect: function(questionId, rank) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            question.ratioSelectRank = rank;
+        },
+
+        // 전체 중 비율 보기 추가
+        addRatioOption: function(questionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(!question.ratioOptionCount) {
+                question.ratioOptionCount = 0;
+            }
+
+            if(question.ratioOptionCount >= 20) {
+                alert('보기는 최대 20개까지 추가할 수 있습니다.');
+                return;
+            }
+
+            question.ratioOptionCount++;
+            const optionId = question.ratioOptionCount;
+
+            // 전체 중 비율 보기 데이터 구조 초기화
+            if(!question.ratioOptions) {
+                question.ratioOptions = [];
+            }
+
+            question.ratioOptions.push({
+                id: optionId,
+                value: ''
+            });
+
+            const optionHtml = `
+            <div class="ratio-option-item mb10" id="ratioOption_${questionId}_${optionId}"
+                 data-question-id="${questionId}" data-option-id="${optionId}">
+                <div class="flex_col">
+                    <input type="text" name="ratioOption_${questionId}_${optionId}"
+                           id="ratioOptionInput_${questionId}_${optionId}"
+                           placeholder="보기 내용을 입력하세요"
+                           class="w100" style="flex: 1">
+                    <a href="javascript:;" class="s_btn_basic bg_type02 deleteRatioOptionBtn"
+                       data-question-id="${questionId}" data-option-id="${optionId}">삭제</a>
+                </div>
+            </div>
+        `;
+
+            $(`#optionsRatioContainer_${questionId}`).append(optionHtml);
+        },
+
+        // 전체 중 비율 보기 삭제
+        deleteRatioOption: function(questionId, optionId) {
+            const question = this.state.questions.find(q => q.id === questionId);
+            if(!question) return;
+
+            if(question.ratioOptionCount <= 1) {
+                alert('보기는 최소 1개 이상이어야 합니다.');
+                return;
+            }
+
+            $(`#ratioOption_${questionId}_${optionId}`).remove();
+            question.ratioOptionCount--;
+
+            // state에서 해당 보기 제거
+            if(question.ratioOptions) {
+                question.ratioOptions = question.ratioOptions.filter(o => o.id !== optionId);
+            }
+        },
+
+        // 챕터 테이블을 문항 하위에 추가
+        addChapterTableBelow: function(questionId) {
+            this.state.chapterCount++;
+            const chapterId = this.state.chapterCount;
+            const chapterTableId = `chapterTable_${chapterId}`;
+
+            const chapterTableHtml = `
+            <div class="question-chapter-table mb20" id="${chapterTableId}" data-chapter-id="${chapterId}" style="background: #f9f9f9; padding: 15px; border-radius: 4px;">
+                <div class="flex_col mb10">
+                    <input type="text" name="chapterNum_${chapterId}" id="chapterNum_${chapterId}"
+                           class="chapterNum" placeholder="챕터 번호" style="width: 100px;" value="${chapterId}">
+                    <input type="text" name="chapterTitle_${chapterId}" id="chapterTitle_${chapterId}"
+                           class="chapterTitle" placeholder="챕터명을 입력하세요" style="flex: 1;">
+                    <a href="javascript:;" class="btn_basic bg_type02 deleteChapterBtn"
+                       data-chapter-id="${chapterId}">챕터 삭제</a>
+                </div>
+                <div class="chapter-questions-container" id="chapterQuestionsContainer_${chapterId}">
+                    <!-- 챕터 내부의 문항들이 여기에 추가됨 -->
+                </div>
+                <div class="question-hover-area pt15 pb15">
+                    <div class="question-hover-btn hide tac">
+                        <a href="javascript:;" class="s_btn_basic bg_type01 addChapterBelow" data-question-id="${questionId}">챕터 추가</a>
+                        <a href="javascript:;" class="s_btn_basic bg_type01 addQuestionBelow" data-question-id="${questionId}">문항 추가</a>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            // 현재 문항 다음에 추가
+            $(`#question_${questionId}`).after(chapterTableHtml);
+
+            // 챕터 데이터 초기화
+            this.state.chapters.push({
+                id: chapterId,
+                questionCount: 0
+            });
+        },
+
+    };
+
+    // 초기화
+    $(document).ready(function() {
+        surveyManager.init();
+    });
+</script>
+

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>수강자관리 > 수강현황 > 사용자별수강상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">사용자별수강 상세정보</h3>
+        <div class="table_layout02">
+            <table>
+                <caption>사용자별수강 상세정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody id="list_member_detail_tbody"></tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a th:href="@{/admin/page/admin401}" class="btn_basic bg_type02">목록</a>
+        </div>
+        <div class="table_desc mt30">
+            <p>총 <strong id="total_count"></strong>건이 검색되었습니다.</p>
+        </div>
+        <div class="table_layout02 list_type mb20 o_h_500">
+            <table>
+                <caption>회원목록</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: 120px;">
+                    <col style="width: auto;">
+                    <col style="width: 20%;">
+                    <col style="width: 8%;">
+                    <col style="width: 10%;">
+                    <col style="width: 100px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">교육방법</th>
+                    <th scope="col">교육명</th>
+                    <th scope="col">주최기관</th>
+                    <th scope="col">수료여부</th>
+                    <th scope="col">수료일</th>
+                    <th scope="col">수료증</th>
+                </tr>
+                </thead>
+                <tbody id="course_history_tbody"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="none" type="text/javascript">
+    let admin401Detail = {
+   	    /**
+   	     * 상태 관리
+   	     */
+   	    state: {
+   	        userOid: 0,
+   	        page: 1,
+   	        size: 10,
+   	        total: 0,
+   	        pages: 0
+   	    },
+
+   	    /**
+   	     * 초기 로드
+   	     */
+   	    init: async function () {
+   	        // userOid 가져오기
+   	        this.state.userOid = this.getUserOid();
+
+   	        if (!this.state.userOid) {
+   	            uiCommon.fnShowAlertModal("잘못된 접근입니다. userOid 없음");
+   	            history.back();
+   	            return;
+   	        }
+
+   	        // 프로필 & 이력 조회
+   	        await this.fetchProfile();
+   	        await this.fetchHistory();
+
+   	        // 이벤트 바인딩
+   	        this.initEvent();
+   	    },
+
+   	    /**
+   	     * 이벤트 바인딩
+   	     */
+   	    initEvent: function () {
+   	        const _this = this;
+
+   	        // 뒤로가기 버튼
+   	        const backBtn = document.querySelector(".btn_back");
+   	        if (backBtn) {
+   	            backBtn.addEventListener("click", function () {
+   	                history.back();
+   	            });
+   	        }
+
+   	        // 페이징 이벤트 (공통 pagination 사용하므로 별도 위임 없음)
+   	    },
+
+   	    /**
+   	     * userOid 추출
+   	     */
+   	    getUserOid: function () {
+   	        const params = new URLSearchParams(location.search);
+   	        const n = Number(params.get("userOid"));
+   	        return isNaN(n) ? 0 : n;
+   	    },
+
+   	    /**
+   	     * 프로필 조회
+   	     */
+   	    fetchProfile: async function () {
+   	        const data = await API.get(`/api/admin/admin401/course/profile?userOid=${this.state.userOid}`);
+   	        if (!data) {
+   	            uiCommon.fnShowAlertModal("프로필 조회 실패", function(){
+   	            	history.back();	
+   	            });
+   	            return;
+   	        }
+
+   	        this.renderProfile(data);
+   	    },
+
+   	    /**
+   	     * 프로필 렌더링
+   	     */
+   	    renderProfile: function (p) {
+   	        const tbody = document.querySelector("#list_member_detail_tbody");
+   	        if (!tbody) return;
+
+   	        const rows = [
+   	            ["성명", p.userNm, false],
+   	            ["사용자 유형", p.userType, false],
+   	            ["아이디", p.userId, false],
+   	            ["생년월일", p.birth, false],
+   	            ["휴대폰", p.mpno, false],
+   	            ["이메일", p.email, false],
+   	            ["주소", p.addr, true],
+   	            ["소속기관", p.instNm, true],
+   	            ["부서", p.dept, false],
+   	            ["직위", p.position, false],
+   	        ];
+
+   	        let html = "";
+   	        let pairIndex = 0;
+   	        
+   	        rows.forEach((r, i) => {
+   	            const isFullWidth = r[2];
+   	            
+	            if (isFullWidth) {
+	                if (pairIndex % 2 !== 0) {
+	                    html += "</tr>";
+	                    pairIndex = 0;
+	                }
+	                html += `
+	                    <tr>
+	                        <th scope="row">${this.esc(r[0])}</th>
+	                        <td colspan="3">${this.esc(r[1] || "")}</td>
+	                    </tr>
+	                `;
+   	            } else {
+   	                if (pairIndex % 2 === 0) {
+   	                    html += "<tr>";
+   	                }
+   	                html += `
+   	                    <th scope="row">${this.esc(r[0])}</th>
+   	                    <td>${this.esc(r[1] || "")}</td>
+   	                `;
+   	                if (pairIndex % 2 === 1) {
+   	                    html += "</tr>";
+   	                }
+   	                pairIndex++;
+   	            }
+   	        });
+   	        if (pairIndex % 2 !== 0) {
+   	            html += "</tr>";
+   	        }
+
+   	        tbody.innerHTML = html;
+   	    },
+
+   	    /**
+   	     * 교육 이력 조회
+   	     */
+   	    fetchHistory: async function () {
+   	        const params = {
+   	            userOid: this.state.userOid,
+   	            pageNum: this.state.page,
+   	            pageSize: this.state.size,
+				prdocNo: this.state.prdocNo
+   	        };
+
+   	        const query = new URLSearchParams(params).toString();
+   	        const resp = await API.get(`/api/admin/admin401/course/detail?${query}`);
+
+   	        const d = resp || {};
+
+   	        this.state.total = d.total || 0;
+   	        this.state.pages = d.pages || 0;
+   	        this.state.page = d.pageNum || 1;
+
+   	        this.renderHistory(d.list || []);
+   	        this.renderPagination();
+   	    },
+
+   	    /**
+   	     * 교육 이력 테이블 렌더링
+   	     */
+   	    renderHistory: function (list) {
+   	        const tbody = document.querySelector("#course_history_tbody");
+   	        const totalEl = document.querySelector("#total_count");
+
+   	        if (!tbody) return;
+
+   	        if (!list || list.length === 0) {
+   	            tbody.innerHTML = `<tr><td colspan="7" class="tac">조회된 데이터가 없습니다.</td></tr>`;
+   	            if (totalEl) totalEl.textContent = 0;
+   	            return;
+   	        }
+
+	        let html = "";
+   	        list.forEach((item, index) => {
+   	            html += `
+   	                <tr>
+   	                    <td>${this.esc((this.state.page - 1) * this.state.size + index + 1)}</td>
+   	                    <td>${this.esc(item.eduMthdNm)}</td>
+   	                    <td>${this.esc(item.crclmNm)}</td>
+   	                    <td>${this.esc(item.hostOrg)}</td>
+   	                    <td>${this.esc(item.completeYnNm)}</td>
+   	                    <td>${this.esc(item.completeDt)}</td>
+   	                    <td>
+							${item.fnshYn == 'Y' ? 
+							`<a href="javascript:void(0);" class="cert_link" data-crclm-aply-oid=${item.crclmAplyOid}><i class="icon_file"></i></a>` 
+							: "-"}
+   	                    </td>
+   	                </tr>
+   	            `;
+   	        });
+
+   	        tbody.innerHTML = html;
+   	        if (totalEl) totalEl.textContent = this.state.total;
+   	        
+   	        // 수료증 링크 클릭시
+   	        const certLinks = tbody.querySelectorAll('.cert_link');
+   	        const _this = this;
+   	        certLinks.forEach(link => {
+   	            link.addEventListener('click', function(e) {
+   	                e.preventDefault();
+   	             	const targetCrclmAplyOid = e.currentTarget.dataset.crclmAplyOid;
+   	             	
+   	                const item = list.find(item => item.crclmAplyOid == targetCrclmAplyOid);
+   	                _this.printCertificate(item);
+   	            });
+   	        });
+   	    },
+   	    
+   	    /**
+   	     * 수료증 출력
+   	     */
+   	    printCertificate: function (item) {
+   	        if (!item || item.fnshYn !== 'Y') {
+   	            return;
+   	        }
+   	        const reportData = {
+   	            crclmAplyOid: item.crclmAplyOid,
+   	            crclmOid: item.crclmOid,
+   	            userOid: this.state.userOid
+   	        };
+   	        API.reportPrint(reportData, "admin401", "/api/admin/admin402/certificate/report");
+   	    },
+
+   	    /**
+   	     * 페이지네이션 렌더링
+   	     */
+   	    renderPagination: function () {
+   	        const _this = this;
+
+   	        uiCommon.pagination.render({
+   	            currentPage: _this.state.page,
+   	            totalPages: _this.state.pages,
+   	            onPageChange: function (page) {
+   	                _this.state.page = page;       // 페이지 변경
+   	                _this.fetchHistory();          // 다시 조회
+   	            }
+   	        });
+   	    },
+
+   	    /**
+   	     * HTML 이스케이프
+   	     */
+   	    esc(v) {
+   	        if (v === null || v === undefined) return "";
+   	        return String(v).replace(/[&<>"']/g, s => ({
+   	            "&": "&amp;",
+   	            "<": "&lt;",
+   	            ">": "&gt;",
+   	            '"': "&quot;",
+   	            "'": "&#39;"
+   	        }[s]));
+   	    }
+   	};
+
+    $(document).ready(function () {
+        admin401Detail.init();
+    });
+</script>
+</body>
+</html>

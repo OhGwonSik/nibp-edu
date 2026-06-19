@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.portal.notice.mapper.NoticeMapper">
+
+    <!-- Notice 게시판 게시글 목록 조회 with Filter -->
+    <select id="selectNoticePostListWithFilter" resultType="egovframework.portal.notice.dto.NoticeDTO">
+        SELECT
+            ntc_oid,
+            ntc_nm,
+            ntc_cn,
+            ntc_cn_txt,
+            bgng_dt,
+            end_dt,
+            CASE
+                WHEN upend_fix_yn = 'Y'
+                    AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                    AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                THEN 'Y'
+                ELSE 'N'
+            END AS upend_fix_yn,
+            upend_fix_bgng_dt,
+            upend_fix_end_dt,
+            open_yn,
+            use_yn,
+            inq_cnt,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM ${schema}.ntc
+        <where>
+            use_yn = 'Y'
+            AND open_yn = 'Y'
+            AND NOW() <![CDATA[ >= ]]> bgng_dt
+            AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR NOW() <![CDATA[ <= ]]> end_dt)
+            <if test="keyword != null and keyword != ''">
+                AND
+                <choose>
+                    <when test="searchType == 'ntcNm'">
+                        ntc_nm LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'ntcCn'">
+                        ntc_cn_txt LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'all'">
+                        (ntc_nm LIKE CONCAT('%', #{keyword}, '%')
+                        OR ntc_cn_txt LIKE CONCAT('%', #{keyword}, '%'))
+                    </when>
+                </choose>
+            </if>
+        </where>
+        ORDER BY
+            CASE
+                WHEN upend_fix_yn = 'Y'
+                    AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                    AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                THEN 1 ELSE 0 END DESC,
+            ntc_oid DESC
+    </select>
+
+    <!-- Notice 게시판 게시글 조회 -->
+    <select id="selectNoticeById" resultType="egovframework.portal.notice.dto.NoticeDTO">
+        SELECT
+            ntc_oid,
+            ntc_nm,
+            ntc_cn,
+            ntc_cn_txt,
+            bgng_dt,
+            end_dt,
+            upend_fix_yn,
+            upend_fix_bgng_dt,
+            upend_fix_end_dt,
+            open_yn,
+            use_yn,
+            inq_cnt,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM
+            ${schema}.ntc
+        WHERE
+            ntc_oid = #{ntc_oid}
+    </select>
+
+    <!-- notice 게시판 이전 게시글 조회 -->
+    <select id="selectPrevNotice" resultType="egovframework.portal.notice.dto.NoticeDTO">
+        SELECT ntc_oid, ntc_nm
+        FROM (
+            SELECT
+                ntc_oid,
+                ntc_nm,
+                CASE
+                    WHEN upend_fix_yn = 'Y'
+                        AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                        AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                        THEN 'Y'
+                    ELSE 'N'
+                    END AS calculated_top_fix_yn
+            FROM ${schema}.ntc
+            WHERE use_yn = 'Y'
+              AND open_yn = 'Y'
+              AND NOW() <![CDATA[ >= ]]> bgng_dt
+              AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR NOW() <![CDATA[ <= ]]> end_dt)
+            ORDER BY
+                calculated_top_fix_yn DESC, ntc_oid DESC
+        ) AS sorted_list
+        WHERE (calculated_top_fix_yn, ntc_oid) <![CDATA[ < ]]> (
+            SELECT
+                CASE
+                    WHEN upend_fix_yn = 'Y'
+                        AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                        AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                        THEN 'Y'
+                    ELSE 'N'
+                    END,
+                ntc_oid
+            FROM ${schema}.ntc
+            WHERE ntc_oid = #{ntcOid}
+        )
+        ORDER BY calculated_top_fix_yn DESC, ntc_oid DESC
+        LIMIT 1
+    </select>
+
+    <!-- notice 게시판 다음 게시글 조회 -->
+    <select id="selectNextNotice" resultType="egovframework.portal.notice.dto.NoticeDTO">
+        SELECT ntc_oid, ntc_nm
+        FROM (
+             SELECT
+                 ntc_oid,
+                 ntc_nm,
+                 CASE
+                     WHEN upend_fix_yn = 'Y'
+                         AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                         AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                         THEN 'Y'
+                     ELSE 'N'
+                     END AS calculated_top_fix_yn
+             FROM ${schema}.ntc
+             WHERE use_yn = 'Y'
+               AND open_yn = 'Y'
+               AND NOW() <![CDATA[ >= ]]> bgng_dt
+               AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR NOW() <![CDATA[ <= ]]> end_dt)
+             ORDER BY
+                 calculated_top_fix_yn DESC, ntc_oid DESC
+        ) AS sorted_list
+        WHERE (calculated_top_fix_yn, ntc_oid) <![CDATA[ > ]]> (
+            SELECT
+                CASE
+                    WHEN upend_fix_yn = 'Y'
+                        AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                        AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                        THEN 'Y'
+                    ELSE 'N'
+                    END,
+                ntc_oid
+            FROM ${schema}.ntc
+            WHERE ntc_oid = #{ntcOid}
+        )
+        ORDER BY calculated_top_fix_yn ASC, ntc_oid ASC
+        LIMIT 1
+    </select>
+</mapper>

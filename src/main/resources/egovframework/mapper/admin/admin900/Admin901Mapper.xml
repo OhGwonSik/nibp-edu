@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin900.mapper.Admin901Mapper">
+
+    <!--이메일 템플릿 목록 조회-->
+    <select id="selectAdmin901List" parameterType="egovframework.admin.admin900.domain.Admin901FilterDTO"  resultType="egovframework.admin.admin900.domain.Admin901VO">
+        SELECT
+            eml_tmplt_oid,
+            eml_tmplt_ttl,
+            eml_tmplt_cn,
+            eml_tmplt_cn_txt,
+            eml_tmplt_expln,
+            use_yn,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM ${schema}.eml_tmplt
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    eml_tmplt_cn_txt LIKE CONCAT('%', #{keyword}, '%')
+                    OR eml_tmplt_ttl LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="useYn != null and useYn != ''">
+                AND use_yn = #{useYn}
+            </if>
+        </where>
+    </select>
+
+    <!--이메일 템플릿 단건 조회-->
+    <select id="selectAdmin901" parameterType="Long" resultType="egovframework.admin.admin900.domain.Admin901VO">
+        SELECT
+            eml_tmplt_oid,
+            eml_tmplt_ttl,
+            eml_tmplt_cn,
+            eml_tmplt_cn_txt,
+            eml_tmplt_expln,
+            use_yn,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM ${schema}.eml_tmplt
+        WHERE eml_tmplt_oid = #{emlTmpltOid}
+    </select>
+
+    <!-- 이메일 템플릿 등록 -->
+    <insert id="insertAdmin901" parameterType="egovframework.admin.admin900.domain.Admin901DTO" useGeneratedKeys="true" keyProperty="emlTmpltOid">
+        INSERT INTO ${schema}.eml_tmplt (
+              eml_tmplt_ttl
+            , eml_tmplt_cn
+            , eml_tmplt_cn_txt
+            , eml_tmplt_expln
+            , use_yn
+            , reg_id
+            , reg_dt
+            , mdfcn_id
+            , mdfcn_dt
+        ) VALUES (
+               #{emlTmpltTtl}
+             , #{emlTmpltCn}
+             , #{emlTmpltCnTxt}
+             , #{emlTmpltExpln}
+             , 'Y'
+             , #{regId}
+             , NOW()
+             , #{regId}
+             , NOW()
+         )
+    </insert>
+
+    <!-- 이메일 템플릿 수정 -->
+    <update id="updateAdmin901" parameterType="egovframework.admin.admin900.domain.Admin901DTO">
+        UPDATE ${schema}.eml_tmplt
+        <set>
+            <if test="emlTmpltTtl != null and emlTmpltTtl != ''">
+                eml_tmplt_ttl = #{emlTmpltTtl},
+            </if>
+            <if test="emlTmpltCn != null and emlTmpltCn != ''">
+                eml_tmplt_cn = #{emlTmpltCn},
+            </if>
+            <if test="emlTmpltCnTxt != null and emlTmpltCnTxt != ''">
+                eml_tmplt_cn_txt = #{emlTmpltCnTxt},
+            </if>
+            <if test="emlTmpltExpln != null and emlTmpltExpln != ''">
+                eml_tmplt_expln = #{emlTmpltExpln},
+            </if>
+            <if test="useYn != null">
+                use_yn = #{useYn},
+            </if>
+            mdfcn_id = #{mdfcnId},
+            mdfcn_dt = NOW()
+        </set>
+        WHERE eml_tmplt_oid = #{emlTmpltOid}
+    </update>
+
+    <!-- 이메일 템플릿 일괄 삭제 -->
+    <update id="deleteAdmin901" parameterType="egovframework.admin.admin900.domain.Admin901DeleteDTO">
+        UPDATE ${schema}.eml_tmplt
+        SET use_yn = 'N'
+        , mdfcn_dt = NOW()
+        WHERE eml_tmplt_oid IN
+        <foreach collection="emlTmpltOids" item="emlTmpltOid" open="(" separator="," close=")">
+            #{emlTmpltOid}
+        </foreach>
+    </update>
+
+    <!-- 이메일 템플릿 엑셀 다운로드용 목록 조회 -->
+    <select id="selectAdmin901ExcelList" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin900.domain.Admin901ExcelDTO">
+        SELECT
+            eml_tmplt_oid AS emlTmpltOid,
+            eml_tmplt_ttl AS emlTmpltTtl,
+            use_yn AS useYn,
+            DATE(reg_dt) AS regDt,
+            DATE(mdfcn_dt) AS mdfcnDt
+        FROM ${schema}.eml_tmplt
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                eml_tmplt_oid LIKE CONCAT('%', #{keyword}, '%')
+                OR eml_tmplt_ttl LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="useYn != null and useYn != ''">
+                AND use_yn = #{useYn}
+            </if>
+        </where>
+        ORDER BY eml_tmplt_oid DESC
+    </select>
+
+    <!-- 메일 수신 거부 이메일 목록 조회 -->
+    <select id="selectExcludedEmails" resultType="String">
+        SELECT LOWER(CONCAT(${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}), '@', eml_dmn)) AS email
+        FROM ${schema}.user
+        WHERE eml_rcptn_agre_yn = 'N'
+          AND LOWER(CONCAT(${schema}.fn_decrypt_aes(eml_lcal, #{aesKey}), '@', eml_dmn)) IN
+        <foreach collection="emails" item="email" open="(" separator="," close=")">
+            CAST(LOWER(#{email}) AS CHAR) collate utf8mb4_unicode_ci
+        </foreach>
+    </select>
+</mapper>

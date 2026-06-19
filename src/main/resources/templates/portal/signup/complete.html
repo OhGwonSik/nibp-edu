@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입 > 가입 완료</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">가입완료</h3>
+    <div class="step_wrap pic_3">
+        <ul>
+            <li class="step01 ssc"><span><em>STEP 01</em> 약관 동의</span></li>
+            <li class="step02 ssc"><span><em>STEP 02</em> 정보 입력</span></li>
+            <li class="step05 on"><span><em>STEP 03</em> 가입 완료</span></li>
+        </ul>
+    </div>
+    <div class="agreement_wrap">
+        <p class="tac mt70"><img th:src="@{/portal/images/member.png}" alt="회원가입완료 이미지"></p>
+        <h4 class="sstit tac pt20">생명윤리 교육시스템 회원가입이 완료되었습니다.</h4>
+        <div class="text_box">
+            <div class="help_text02">
+                <h4 class="ssstit pt0 pb10">교육지원시스템 회원 이용 안내</h4>
+                <ul>
+                    <li>교육시스템 회원가입을 축하드립니다.</li>
+                    <li>가입하신 아이디로 로그인을 하시면 온라인, 오프라인 교육을 받을 수 있습니다.</li>
+                    <li>회원정보를 변경하시려면 로그인 후 회원정보관리에서 변경하실 수 있습니다.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="btn_wrap mt20">
+            <a href="javascript:;" class="btn_basic bg_green02 wp100">홈 화면으로</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const complete = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],
+            pageIndex: 1,
+            pageSize: 10
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            const _this = this;
+            _this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 홈으로 이동 버튼
+            const btnHome = document.querySelector(".btn_basic.bg_green02.wp100");
+            if (btnHome) {
+                btnHome.addEventListener("click", function () {
+                    window.location.href = contextPath + "/";   // 메인 홈으로 이동
+                });
+            }
+        }
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+        complete.init();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>인증 콜백</title>
+</head>
+<body>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    var msg = /*[[${resultMessage}]]*/ null;
+
+    // null, undefined, 빈 문자열 전부 기본 문구로 치환
+    if (!msg) {
+        msg = '휴대폰 본인인증이 완료되었습니다.';
+    }
+
+    var result = {
+        success: true,
+        code: /*[[${resultCode}]]*/ '0000',
+        message: msg,
+        name    : /*[[${name}]]*/ null,
+        birth   : /*[[${birth}]]*/ null,
+        mobileNo: /*[[${mobileNo}]]*/ null
+    };
+
+    try {
+        if (window.opener && !window.opener.closed) {
+            if (window.opener.reset_pwd
+                && typeof window.opener.reset_pwd.onNiceAuthSuccess === "function") {
+                window.opener.reset_pwd.onNiceAuthSuccess(result);
+            } else if (typeof window.opener.changePwdNiceAuthCallback === "function") {
+                window.opener.changePwdNiceAuthCallback(result);
+            }
+        }
+    } catch (e) {
+        console.error("parent callback error:", e);
+    }
+
+    window.close();
+    /*]]>*/
+</script>
+</body>
+</html>

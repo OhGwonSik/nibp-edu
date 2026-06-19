@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육관리 > 수강관리 > 수강상세정보</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <h3 class="stit">수강상세정보</h3>
+        <div class="table_layout02">
+            <table>
+                <caption>회원상세정보</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody id="edu_list_detail_tbody"></tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a th:href="@{/admin/page/admin202}" class="btn_basic bg_type02">목록</a>
+        </div>
+        <div class="table_desc mt30">
+            <p>총 <strong id="total_count"></strong>건</p>
+            <div class="table_top_btn">
+                <input type="text" name="" id="search_keyword" placeholder="" title="검색">
+                <a href="javascript:;" id="btn_search" class="btn_basic bg_type01">검색</a>
+                <!--    1차 범위에서 현장등록 미사용   -->
+<!--                <a href="javascript:;" id="btn_add_site" class="btn_basic bg_type01">현장등록</a>-->
+                <a href="javascript:;" id="btn_attendance" class="btn_basic bg_type01">출석부</a>
+                <a href="javascript:;" id="btn_exl_down" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20 o_h_500">
+            <table>
+                <caption>회원목록</caption>
+                <colgroup>
+                    <col style="width: 80px;">
+                    <col style="width: 62px;">
+                    <col style="width: 9%;">
+                    <col style="width: 9%;">
+                    <col style="width: auto;">
+                    <col style="width: 10%;">
+                    <col style="width: 14%;">
+                    <col style="width: 8%;">
+                    <col style="width: 8%;">
+                    <col style="width: 6%;">
+                    <col style="width: 6%;">
+                    <col style="width: 6%;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col"><input type="checkbox" id="all_check"></th>
+                    <th scope="col">아이디</th>
+                    <th scope="col">신청자명</th>
+                    <th scope="col">소속기관</th>
+                    <th scope="col">휴대폰</th>
+                    <th scope="col">이메일</th>
+                    <th scope="col">제출서류</th>
+                    <th scope="col">신청일</th>
+                    <th scope="col">승인상태</th>
+                    <th scope="col">만족도조사여부</th>
+                    <th scope="col">수료여부</th>
+                </tr>
+                </thead>
+                <tbody id="list_applicants_tbody"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+        <div class="btn_wrap mt20">
+            <a href="javascript:;" id="btn_approve" class="btn_basic bg_type01">승인</a>
+            <a href="javascript:;" id="btn_reject" class="btn_basic bg_type02">미승인</a>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="admin_modal">
+    <th:block th:replace="~{admin/modal/attendance :: attendance}"></th:block>
+    <th:block th:replace="~{admin/modal/add_site :: add_site}"></th:block>
+</th:block>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin202_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            detail: [],     // 강의 상세 정보
+            all: [],        // 수강 인원 페이징 목록
+            pageId: 'admin202',
+            //pageInfo(페이징)
+            page: 1,  // 현재 페이지 번호
+            size: 10, // 한 페이지당 표시할 데이터 개수
+            total: 0, // 전체 데이터 총 개수
+            pages: 0, // 전체 페이지 수 (total / size)
+            filePath: /*[[${basicFilePath}]]*/ ''
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+        	// 수강정보 페이지에서 클릭해서 온 crclmOid 값 가져오기
+        	const params = new URLSearchParams(window.location.search);
+        	const crclmOid = params.get("crclmOid");
+
+			await this.searchCourseDetail(crclmOid);
+            // 첫 렌더
+            this.renderTable();
+
+			await this.searchCourseUserList();
+
+            // 이벤트 바인딩
+            this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: async function (){
+            const _this = this;
+
+            // 검색 버튼
+            document.querySelector("#btn_search").addEventListener("click", async (e) => {
+                e.preventDefault();
+                _this.state.page = 1;
+                await _this.searchCourseUserList();
+            });
+
+            document.querySelector("#search_keyword").addEventListener("keydown", async (e) => {
+                if(e.key === "Enter") {
+                    e.preventDefault();
+                    _this.state.page = 1;
+                    await _this.searchCourseUserList();
+                }
+            });
+
+            // 현장등록
+            // document.querySelector("#btn_add_site").addEventListener("click", (e) => {
+            //     e.preventDefault();
+            //     const crclmOid = _this.state.detail?.crclmOid;
+            //     add_site.initModal({ crclmOid });
+            // });
+
+            // 출석부
+            document.querySelector("#btn_attendance").addEventListener("click", (e) => {
+                e.preventDefault();
+                attendance.initModal({ crclmOid: _this.state.detail.crclmOid }, _this.state.pageId);
+            });
+
+            // 엑셀 다운로드
+            document.querySelector("#btn_exl_down").addEventListener("click", async (e) => {
+                e.preventDefault();
+
+                const urlParam = new URLSearchParams(window.location.search);
+                const crclmOid = urlParam.get("crclmOid");
+                const userNm = document.querySelector("#search_keyword").value.trim();
+
+                const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                    title: '엑셀 다운로드 요청',
+                    defaultValue: '',
+                    placeholder: '사유 입력',
+                });
+
+                
+                // 취소 시 조용히 종료
+                if (reason === null) {
+                    return;
+                }
+
+                // 빈 값 체크
+                if (reason.trim() === '') {
+                    uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                    return;
+                }
+
+                // 2자 미만 체크
+                if (reason.trim().length < 2) {
+                    uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                    return;
+                }
+               
+                const params = {
+                    pageId: 'admin202-1',
+                    crclmOid: crclmOid,
+                    userNm: userNm,
+                    reason: reason
+                };
+
+                try{
+                    await API.excelDownload('/api/admin/admin202/course/excel/export', params);
+                } catch(err) {
+                    console.error(err);
+                    uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+                }
+            });
+
+            // 신청자명 클릭 이벤트(delegate)
+            document.querySelector("#list_applicants_tbody")
+                .addEventListener("click", (e) => {
+                    if (e.target.classList.contains("applicant_link")) {
+                        e.preventDefault();
+                        const userId = e.target.dataset.id;
+                        _this.fnGoToDetail(userId);
+                    }
+                });
+
+            // 전체 체크박스
+            document.querySelector("#all_check").addEventListener("click", (e) => {
+                const checked = e.target.checked;
+                document.querySelectorAll(".row_check").forEach(chk => {
+                    chk.checked = checked;
+                });
+            });
+
+            // 승인 버튼
+            document.querySelector("#btn_approve").addEventListener("click", async (e) => {
+                e.preventDefault();
+                const selected = _this.fnGetSelectedRows();
+
+                if (selected.length === 0) {
+                    uiCommon.fnShowAlertModal("승인할 사용자를 선택하세요.", () => uiCommon.fnHideAlertModal());
+                    return;
+                }
+
+                uiCommon.fnShowConfirmModal('선택한 사용자를 승인하시겠습니까??', async () => {
+                    uiCommon.fnHideConfirmModal();
+                    await _this.updateApplyStatus('승인', selected);
+                });
+            });
+
+            // 미승인 버튼
+            document.querySelector("#btn_reject").addEventListener("click", async (e) => {
+                e.preventDefault();
+                const selected = _this.fnGetSelectedRows();
+
+                if (selected.length === 0) {
+                    uiCommon.fnShowAlertModal("미승인할 사용자를 선택하세요.", () => uiCommon.fnHideAlertModal());
+                    return;
+                }
+
+                // 이미 승인된 사용자 포함 여부 체크
+                // const approvedUsers = selected.filter(sel => {
+                //     const row = _this.state.all.find(a => a.crclmAplyOid === sel.crclmAplyOid);
+                //     return row && row.aplyStts === '승인';
+                // });
+
+                // if (approvedUsers.length > 0) {
+                //     uiCommon.fnShowAlertModal(
+                //         "이미 승인된 사용자는 미승인 처리할 수 없습니다.",
+                //         () => uiCommon.fnHideAlertModal()
+                //     );
+                //     return;
+                // }
+
+                uiCommon.fnShowConfirmModal('선택된 사용자를 미승인하시겠습니까?', async () => {
+                    uiCommon.fnHideConfirmModal();
+                    await _this.updateApplyStatus('미승인', selected);
+                });
+            });
+        },
+
+        updateApplyStatus: async function(statusNm, selectedList) {
+            try {
+                const params = selectedList.map(item => ({
+                    userId: item.userId,
+                    crclmOid: item.crclmOid,
+                    crclmAplyOid: item.crclmAplyOid,
+                    aplyStts: statusNm
+                }));
+
+                await API.patch('/api/admin/admin202/course/user/apply-status', params);
+
+                uiCommon.fnShowAlertModal(`${statusNm} 처리가 완료되었습니다.`, function() {
+                    window.location.reload();
+                });
+
+            } catch (error) {
+                uiCommon.fnShowAlertModal(error.message, function () {
+                    uiCommon.fnHideAlertModal();
+                });
+            }
+        },
+
+        fnGetSelectedRows: function () {
+            const selected = [];
+            const crclmOid = this.state.detail.crclmOid;
+
+            document.querySelectorAll(".row_check:checked").forEach(chk => {
+                selected.push({
+                    userId: chk.dataset.id,
+                    userNm: chk.dataset.name,
+                    instNm: chk.dataset.org,
+                    crclmAplyOid: chk.dataset.apply,
+                    crclmOid: crclmOid
+                });
+            });
+
+            return selected;
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: this.state.page,
+                totalPages: this.state.pages,
+                onPageChange: async function(page) {
+					_this.state.page = page;
+					await _this.searchCourseUserList();
+                }
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+         renderTable: function () {
+             const tbody = document.querySelector("#edu_list_detail_tbody");
+             tbody.innerHTML = "";
+
+             const d = this.state.detail;
+             if (!d) {
+                 tbody.insertAdjacentHTML("beforeend",
+                     `<tr><td colspan="4" class="tac">조회된 결과가 없습니다.</td></tr>`
+                 );
+                 return;
+             }
+
+             const html = `
+                 <tr>
+                     <th>교육명</th><td colspan="3">${d.crclmNm}</td>
+                 </tr>
+                 <tr>
+                     <th>주최기관</th><td>${d.hstInstNm}</td>
+                     <th class="bl">교육기간</th><td>${d.eduOrgDt}</td>
+                 </tr>
+                 <tr>
+                     <th>교육장소</th><td>${d.eduPlc}</td>
+                     <th class="bl">진행상태</th><td>${d.progressStatus}</td>
+                 </tr>
+                 <tr>
+                     <th>학습시간</th><td>${d.learnTime}</td>
+                     <th class="bl">교육정원<br><small>(신청/승인/정원)</small></th><td>${d.applySummary}명</td>
+                 </tr>
+                 <tr>
+                     <th>교육대상</th><td>${d.eduTrgtNm}</td>
+                     <th class="bl">접수기간</th><td>${d.rcptDt}</td>
+                 </tr>
+                 <tr>
+                     <th>제출서류 필수여부</th><td>${d.sbmsnDcmntEsntlType}</td>
+                     <th class="bl">과제제출 여부</th><td>${d.asmtSbmsnType}</td>
+                 </tr>
+             `;
+
+             tbody.insertAdjacentHTML("beforeend", html);
+         },
+
+        /**
+         * 하위 테이블 렌더링 - 신청자 정보
+         */
+         renderSideTables: function () {
+             const _this = this;
+
+             const tbody = document.querySelector("#list_applicants_tbody");
+             const list = this.state.all;
+
+             if (list.length === 0) {
+                 tbody.innerHTML = `<tr><td colspan="12" class="tac">조회된 결과가 없습니다.</td></tr>`;
+                 document.querySelector("#total_count").textContent = 0;
+                 return;
+             }
+
+             let html = '';
+             list.forEach((appl, idx) => {
+                 html += `
+                     <tr>
+                         <td>${idx + 1}</td>
+                         <td><input type="checkbox" class="row_check"
+                                    data-id="${appl.userId}"
+                                    data-name="${appl.userNm}"
+                                    data-org="${appl.ogdpInstNm}"
+                                    data-apply="${appl.crclmAplyOid}"></td>
+                         <td>${appl.userId}</td>
+                         <td><a href="#" class="a_link applicant_link" data-id="${appl.userId}">${appl.userNm}</a></td>
+                         <td>${appl.ogdpInstNm}</td>
+                         <td>${appl.mpno}</td>
+                         <td>${appl.email}</td>
+                         <td>
+                              ${appl.sbmsnDcmntYn === 'Y' && appl.attachment
+                                 ? `<a href="${_this.state.filePath}${appl.attachment.strgFilePath}/${appl.attachment.strgFileNm}"
+                                         class="a_link"
+                                         download="${appl.attachment.orgnlFileNm}"
+                                         title="제출서류 다운로드">
+                                        <i class="icon_file"></i>
+                                     </a>`
+                                 : ''}
+                         </td>
+                         <td>${appl.aplyDt}</td>
+                         <td>${appl.aplyStts}</td>
+                         <td>${appl.dgstfnExmnYn === 'Y' ? 'Y' : 'N'}</td>
+                         <td>${appl.fnshYn}</td>
+                     </tr>
+                 `;
+             });
+             tbody.innerHTML = html;
+
+             document.querySelector("#total_count").textContent = this.state.total;
+         },
+
+        /**
+         * 페이지 이동 - 수강 신청자 상세
+         */
+        fnGoToDetail: function (userId) {
+            const target = this.state.all.find(appl => appl.userId === userId);
+            if (!target) {
+            	uiCommon.fnShowAlertModal('상세 정보를 찾을 수 없습니다.');
+                return;
+            }
+            // 상세 페이지로 이동
+            const crclmOid = this.state.detail.crclmOid;
+            window.location.href = contextPath + `/admin/page/admin202-3?crclmOid=${crclmOid}&userId=${target.userId}`;
+        },
+
+        /**
+         * 강의 상세조회
+         */
+        searchCourseDetail: async function (crclmOid){
+
+			const data = await API.get(`/api/admin/admin202/course/detail?crclmOid=${crclmOid}`);
+			this.state.detail = data;
+        },
+
+        /**
+         * 사용자 목록조회
+         */
+        searchCourseUserList: async function () {
+            const urlParam = new URLSearchParams(window.location.search);
+            const crclmOid = urlParam.get("crclmOid");
+
+            const params = {
+                crclmOid: crclmOid,
+                userNm: document.querySelector("#search_keyword").value.trim(),
+                page: this.state.page,
+                size: this.state.size
+            };
+
+            const queryString = new URLSearchParams(
+                Object.entries(params).filter(([_, v]) => v !== "")
+            ).toString();
+
+            const data = await API.get(`/api/admin/admin202/course/user/list?${queryString}`);
+
+            this.state.all = data.list;
+            this.state.total = data.total;
+            this.state.pages = data.pages;
+
+            this.renderSideTables();
+            this.renderPagination();
+        }
+    };
+
+    $(document).ready(function () {
+        admin202_1.init();
+    });
+</script>
+</body>
+</html>

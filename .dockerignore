@@ -1,0 +1,47 @@
+# Gradle
+.gradle/
+build/
+!build/libs/*.war
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+
+# Jenkins
+Jenkinsfile
+
+# Documentation
+*.md
+README*
+
+# Test files
+src/test/
+
+# Upload temp files
+upload-tmp/
+
+# Assets (if not needed in container)
+assets/
+

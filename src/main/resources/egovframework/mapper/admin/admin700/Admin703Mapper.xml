@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin700.mapper.Admin703Mapper">
+
+	<!-- 월별 사용자 이용통계 조회 -->
+	<select id="selectAdmin703List" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin700.domain.Admin703VO">
+		<!-- selectAdmin703List -->
+		SELECT
+			DATE_FORMAT(access_date, '%Y-%m') AS accessMonth,
+			DATE_FORMAT(access_date, '%Y') AS year,
+			DATE_FORMAT(access_date, '%m') AS month,
+			SUM(daily_page_counts) AS monthlyPageViews,
+			COUNT(DISTINCT user_key) AS monthlyUniqueUsers
+		FROM (
+			SELECT
+				DATE(reg_dt) AS access_date,
+				CASE
+					WHEN user_oid IS NOT NULL THEN CONCAT('U_', user_oid)
+					ELSE CONCAT('T_', ssn_id)
+				END AS user_key,
+				rqt_uri, 
+				COUNT(*) AS daily_page_counts
+			FROM
+				${schema}.user_acs_log
+			WHERE
+				acs_type = 'PAGE' 
+				<if test="startDate != null and startDate != ''">
+					AND reg_dt <![CDATA[>=]]> REPLACE(#{startDate}, '.', '-')
+				</if>
+				<if test="endDate != null and endDate != ''">
+					AND reg_dt <![CDATA[<]]> DATE_ADD(REPLACE(#{endDate}, '.', '-'), INTERVAL 1 DAY)
+				</if>
+			GROUP BY
+				access_date, user_key, rqt_uri
+		) AS sub
+		GROUP BY
+			DATE_FORMAT(access_date, '%Y-%m'), DATE_FORMAT(access_date, '%Y'), DATE_FORMAT(access_date, '%m')
+		ORDER BY
+			DATE_FORMAT(access_date, '%Y-%m') DESC
+	</select>
+</mapper>

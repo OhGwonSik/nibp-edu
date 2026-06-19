@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin700.mapper.Admin702Mapper">
+
+	<select id="selectAdmin702List" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin700.domain.Admin702VO">
+		/* selectAdmin702List */
+		SELECT
+			tcs.crclm_stats_oid, tcs.crclm_oid, tcs.edu_mthd_cd, tc.cd_nm AS edu_mthd_nm
+			, tcs.crclm_nm
+			, tcs.aply_cnt, tcs.fnsh_cnt, tcs.unfnsh_cnt, tcs.complete_rt
+			, tcs.ednst_bgng_dt, tcs.ednst_end_dt, tcs.reg_dt
+		FROM
+			${schema}.crclm_stats tcs
+		LEFT JOIN ${schema}.grp_cd tgc ON
+			tgc.grp_cd = 'EDU_METHOD_TYPE'
+			AND tgc.use_yn = 'Y'
+		LEFT JOIN ${schema}.cd tc ON
+			tc.grp_cd_oid = tgc.grp_cd_oid
+			AND tc.cd_val = tcs.edu_mthd_cd			
+		<where>
+			<if test='crclmOid!= null and crclmOid != ""'>
+				AND tcs.crclm_oid = #{crclmOid}
+			</if>
+	        <if test="ednstBgngDt != null and ednstBgngDt != ''">
+	            AND tcs.ednst_bgng_dt <![CDATA[ >= ]]> #{ednstBgngDt}
+	        </if>
+	        <if test="ednstEndDt != null and ednstEndDt != ''">
+	            AND tcs.ednst_end_dt <![CDATA[ <= ]]> #{ednstEndDt}
+	        </if>
+			<if test='eduMthdCd != null and eduMthdCd != ""'>
+				AND tcs.edu_mthd_cd = #{eduMthdCd}
+			</if>					
+		</where>
+		ORDER BY
+			crclm_stats_oid DESC
+	</select>
+	
+	<select id="selectAdmin702DetailList" resultType="egovframework.admin.admin700.domain.Admin702DTO">
+		/* selectAdmin702DetailList */
+		SELECT
+			tu.user_nm_korn AS user_nm, DATE_FORMAT(tu.brdt, '%Y-%m-%d') AS brdt
+			, tu.user_id, CONCAT(fn_decrypt_aes(tu.eml_lcal, #{secretKey}), '@', tu.eml_dmn) AS email
+			, CONCAT(tu.mpno_pfx,'-',fn_decrypt_aes(tu.mpno_mid, #{secretKey}), '-', tu.mpno_sfx) AS mpno
+			, tu.inst_nm, IFNULL(tca.fnsh_dt,'') AS fnsh_dt, tca.fnsh_yn
+			, tcc.prdoc_no, tcco.lrn_hr_vl
+		FROM
+			${schema}.crclm_aply tca
+		INNER JOIN ${schema}.crclm tc ON
+			tc.crclm_oid = tca.crclm_oid
+		INNER JOIN ${schema}.user tu ON
+			tu.user_oid = tca.user_oid
+			AND tu.user_id = tca.user_id
+		INNER JOIN ${schema}.crclm_prdoc tcc ON
+			tcc.crclm_aply_oid = tca.crclm_aply_oid
+			AND tcc.crclm_oid = tca.crclm_oid
+		INNER JOIN ${schema}.crclm_cmcrs_mng tcco ON
+			tcco.crclm_aply_oid = tca.crclm_aply_oid
+			AND tcco.crclm_oid = tca.crclm_oid
+			AND tcco.user_oid = tca.user_oid
+		<where>
+			<if test='params.crclmOid != null and params.crclmOid != ""'>
+				AND tca.crclm_oid = #{params.crclmOid}
+			</if>
+			<if test='params.userOid != null and params.userOid != ""'>
+				AND tca.user_oid = #{params.userOid}
+			</if>
+			<if test='params.userId != null and params.userId != ""'>
+				AND tca.user_id = #{params.userId}
+			</if>			
+		</where>
+        order by tcc.prdoc_no
+	</select>
+	
+	<!-- 00시 마다 종료된 강의 통계 -->
+	<insert id="insertCourseStatistics">
+    	/* insertCourseStatistics */
+	    INSERT INTO ${schema}.crclm_stats (
+	        crclm_oid, 
+	        edu_mthd_cd, 
+	        crclm_nm, 
+	        aply_cnt, 
+	        fnsh_cnt, 
+	        unfnsh_cnt, 
+	        complete_rt, 
+	        ednst_bgng_dt, 
+	        ednst_end_dt, 
+	        prcd_yn, 
+	        reg_dt
+	    )
+	    SELECT
+	        tc.crclm_oid, 
+	        tc.edu_mthd_cd, 
+	        tc.crclm_nm,
+	        COUNT(tca.crclm_aply_oid) AS aply_cnt,
+	        SUM(CASE WHEN tca.fnsh_yn = 'Y' THEN 1 ELSE 0 END) AS fnsh_cnt,
+	        SUM(CASE WHEN tca.fnsh_yn = 'N' THEN 1 ELSE 0 END) AS unfnsh_cnt,
+	        <!-- 수료율 = (수료인원 / 수강 전체인원) * 100 -->
+	        ROUND(
+	            COALESCE(SUM(CASE WHEN tca.fnsh_yn = 'Y' THEN 1 ELSE 0 END)
+	            / NULLIF(COUNT(tca.crclm_aply_oid), 0), 0) * 100, 2
+	        ) AS complete_rt,
+	        tc.ednst_bgng_dt, 
+	        tc.ednst_end_dt, 
+	        'Y', 
+	        NOW()
+	    FROM
+	        ${schema}.crclm tc
+	    LEFT JOIN ${schema}.crclm_aply tca ON tca.crclm_oid = tc.crclm_oid
+	    WHERE
+	        tc.ednst_end_dt <![CDATA[ < ]]> CURRENT_TIMESTAMP()
+	    GROUP BY
+	        tc.crclm_oid, 
+	        tc.edu_mthd_cd, 
+	        tc.crclm_nm, 
+	        tc.ednst_bgng_dt, 
+	        tc.ednst_end_dt
+	    ORDER BY
+	        tc.crclm_oid
+	    ON DUPLICATE KEY UPDATE
+	        aply_cnt      = VALUES(aply_cnt),
+	        fnsh_cnt   = VALUES(fnsh_cnt),
+	        unfnsh_cnt = VALUES(unfnsh_cnt),
+	        complete_rt  = VALUES(complete_rt),
+	        crclm_nm      = VALUES(crclm_nm),
+	        prcd_yn   = 'Y',
+	        reg_dt         = NOW()
+	</insert>
+	
+	<!-- 기타 상황에 맞는 동적쿼리 및 foreach 반복문 쿼리 -->
+	<insert id="insertAdmin702" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+		INSERT INTO
+			${schema}.ADMIN702(
+				ADMIN702_ID, 
+				ADMIN702_NAME
+			)
+		VALUES
+			(${admin702Id}, ${admin702Name})
+	</insert>
+	
+	<update id="updateAdmin702" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+		UPDATE
+			${schema}.ADMIN702
+		SET
+			ADMIN702_NAME = #{admin702Name}
+		WHERE
+			ADMIN702_ID = #{admin702Id}
+	</update>
+	
+	<insert id="deleteAdmin702" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap">
+		DELETE 
+		FROM 
+			${schema}.ADMIN702
+		WHERE
+			ADMIN702_ID = ${admin702Id}
+	</insert>
+</mapper>

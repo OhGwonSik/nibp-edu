@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.portal.edudata.mapper.EdudataMapper">
+
+    <!-- Edudata 게시판 게시글 목록 조회 with Filter -->
+    <select id="selectEduDataPostListWithFilter" resultType="egovframework.portal.edudata.dto.EdudataDTO">
+        SELECT
+            edu_data_oid,
+            edu_data_nm,
+            ctgry,
+            edu_data_cn,
+            edu_data_cn_txt,
+            bgng_dt,
+            end_dt,
+            CASE
+                WHEN upend_fix_yn = 'Y'
+                    AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                    AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                THEN 'Y'
+                ELSE 'N'
+            END AS upend_fix_yn,
+            upend_fix_bgng_dt,
+            upend_fix_end_dt,
+            open_yn,
+            use_yn,
+            inq_cnt,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM ${schema}.edu_data
+        <where>
+            use_yn = 'Y'
+            AND open_yn = 'Y'
+            AND NOW() <![CDATA[ >= ]]> bgng_dt
+            AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR NOW() <![CDATA[ <= ]]> end_dt)
+            <if test="keyword != null and keyword != ''">
+                AND
+                <choose>
+                    <when test="searchType == 'eduDataNm'">
+                        edu_data_nm LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'eduDataCn'">
+                        edu_data_cn_txt LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'all'">
+                        (edu_data_nm LIKE CONCAT('%', #{keyword}, '%')
+                        OR edu_data_cn_txt LIKE CONCAT('%', #{keyword}, '%'))
+                    </when>
+                </choose>
+            </if>
+            <if test='ctgry != "" and ctgry != null'>
+            	AND ctgry = #{ctgry}
+            </if>
+        </where>
+        ORDER BY
+            CASE
+                WHEN upend_fix_yn = 'Y'
+                    AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                    AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                THEN 1 ELSE 0 END DESC,
+        	edu_data_oid DESC
+    </select>
+    
+    <!-- Edudata 게시판 게시글 조회 -->
+    <select id="selectEduDataById" resultType="egovframework.portal.edudata.dto.EdudataDTO">
+    	/* selectEduDataById */
+        SELECT
+            edu_data_oid,
+            edu_data_nm,
+            edu_data_cn,
+            edu_data_cn_txt,
+            bgng_dt,
+            end_dt,
+            upend_fix_yn,
+            upend_fix_bgng_dt,
+            upend_fix_end_dt,
+            open_yn,
+            use_yn,
+            inq_cnt,
+            reg_id,
+            reg_dt,
+            mdfcn_id,
+            mdfcn_dt
+        FROM
+            ${schema}.edu_data
+        WHERE
+            edu_data_oid = #{eduDataOid}
+    </select>    
+    
+    <!-- Edudata 게시판 이전 게시글 조회 -->
+    <select id="selectEduDataPrevNotice" resultType="egovframework.portal.edudata.dto.EdudataDTO">
+        SELECT edu_data_oid AS eduDataOid, edu_data_nm AS eduDataNm
+        FROM (
+             SELECT
+                 edu_data_oid,
+                 edu_data_nm,
+                 CASE
+                     WHEN upend_fix_yn = 'Y'
+                         AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                         AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                         THEN 'Y'
+                     ELSE 'N'
+                     END AS calculated_top_fix_yn
+             FROM ${schema}.edu_data
+             WHERE use_yn = 'Y'
+               AND open_yn = 'Y'
+               AND NOW() <![CDATA[ >= ]]> bgng_dt
+               AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR NOW() <![CDATA[ <= ]]> end_dt)
+             ORDER BY
+                 calculated_top_fix_yn DESC, edu_data_oid DESC
+        ) AS sorted_list
+        WHERE (calculated_top_fix_yn, edu_data_oid) <![CDATA[ < ]]> (
+            SELECT
+                CASE
+                    WHEN upend_fix_yn = 'Y'
+                        AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                        AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                        THEN 'Y'
+                    ELSE 'N'
+                    END,
+                edu_data_oid
+            FROM ${schema}.edu_data
+            WHERE edu_data_oid = #{eduDataOid}
+        )
+        ORDER BY calculated_top_fix_yn DESC, edu_data_oid DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectEduDataNextNotice" resultType="egovframework.portal.edudata.dto.EdudataDTO">
+        SELECT edu_data_oid AS eduDataOid, edu_data_nm AS eduDataNm
+        FROM (
+             SELECT
+                 edu_data_oid,
+                 edu_data_nm,
+                 CASE
+                     WHEN upend_fix_yn = 'Y'
+                         AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                         AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                         THEN 'Y'
+                     ELSE 'N'
+                     END AS calculated_top_fix_yn
+             FROM ${schema}.edu_data
+             WHERE use_yn = 'Y'
+               AND open_yn = 'Y'
+               AND NOW() <![CDATA[ >= ]]> bgng_dt
+               AND (end_dt IS NULL OR NULLIF(end_dt, '') IS NULL OR NOW() <![CDATA[ <= ]]> end_dt)
+             ORDER BY
+                 calculated_top_fix_yn DESC, edu_data_oid DESC
+        ) AS sorted_list
+        WHERE (calculated_top_fix_yn, edu_data_oid) <![CDATA[ > ]]> (
+            SELECT
+                CASE
+                    WHEN upend_fix_yn = 'Y'
+                        AND NOW() <![CDATA[ >= ]]> upend_fix_bgng_dt
+                        AND (upend_fix_end_dt IS NULL OR NOW() <![CDATA[ <= ]]> upend_fix_end_dt)
+                        THEN 'Y'
+                    ELSE 'N'
+                    END,
+                edu_data_oid
+            FROM ${schema}.edu_data
+            WHERE edu_data_oid = #{eduDataOid}
+        )
+        ORDER BY calculated_top_fix_yn ASC, edu_data_oid ASC
+        LIMIT 1
+    </select>
+</mapper>

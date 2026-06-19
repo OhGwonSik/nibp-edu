@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.admin.admin400.mapper.Admin402Mapper">
+
+	<select id="selectAdmin402List" resultType="egovframework.admin.admin400.domain.Admin402DTO">
+		/* selectAdmin402List */
+		SELECT ca.crclm_aply_oid
+			, u.user_oid AS userOid
+			, u.user_id AS userId
+			, u.user_nm_korn AS userNm
+			, u.brdt
+			, CONCAT(u.mpno_pfx, '-', ${schema}.fn_decrypt_aes(u.mpno_mid, #{aesKey}), '-', u.mpno_sfx) AS mpno
+			, CONCAT(${schema}.fn_decrypt_aes(u.eml_lcal, #{aesKey}), '@', u.eml_dmn) AS email
+			, cm.hst_inst_nm
+			, cm.edu_mthd_cd AS eduMethod
+			, tc.cd_nm AS eduMthdNm
+			, cm.crclm_oid
+			, cm.crclm_nm
+			, cm.edu_trgt_cd
+			, com.crclm_bgng_dt
+			, com.crclm_end_dt
+			, cert.crclm_prdoc_oid 
+			, cert.prdoc_no
+			, cert.issu_dt
+			, u.user_type AS userType
+		FROM ${schema}.crclm_aply ca
+		INNER JOIN ${schema}.user u 
+			ON u.user_oid = ca.user_oid
+		INNER JOIN ${schema}.crclm cm
+			ON cm.crclm_oid = ca.crclm_oid
+		INNER JOIN ${schema}.crclm_cmcrs_mng com
+			ON com.crclm_aply_oid = ca.crclm_aply_oid
+		INNER JOIN ${schema}.crclm_prdoc cert 
+			ON cert.crclm_aply_oid = ca.crclm_aply_oid
+		INNER JOIN ${schema}.grp_cd tgc
+			ON tgc.grp_cd = 'EDU_METHOD_TYPE'
+			AND tgc.use_yn = 'Y'
+		INNER JOIN ${schema}.cd tc
+			ON tc.grp_cd_oid = tgc.grp_cd_oid
+			AND tc.cd_val = cm.edu_mthd_cd
+			AND tc.use_yn = 'Y'			
+		<where>
+			<if test='filter.userNm != null and filter.userNm != ""'>
+				AND UPPER(u.user_nm_korn) LIKE CONCAT('%', UPPER(#{filter.userNm}), '%')
+			</if>
+			<if test='filter.ednstNm != null and filter.ednstNm != ""'>
+				AND UPPER(cm.ednst_nm) LIKE CONCAT('%', UPPER(#{filter.ednstNm}), '%')
+			</if>
+			<if test='filter.regDt != null and filter.regDt != ""'>
+				AND DATE_FORMAT(u.reg_dt, '%Y-%m-%d') <![CDATA[<= ]]> #{filter.regDt}
+			</if>
+			<if test='filter.emlLcal != null and filter.emlLcal != ""'>
+				AND ${schema}.fn_decrypt_aes(u.eml_lcal, #{aesKey}) LIKE CAST(CONCAT('%', #{filter.emlLcal}, '%') AS CHAR)  collate utf8mb4_unicode_ci
+			</if>
+			<if test='filter.emlDmn != null and filter.emlDmn != ""'>
+				AND UPPER(u.eml_dmn) LIKE CONCAT('%', UPPER(#{filter.emlDmn}), '%')
+			</if>
+			<if test='filter.mpnoPfx != null and filter.mpnoPfx != ""'>
+				AND u.mpno_pfx LIKE CONCAT('%',#{filter.mpnoPfx},'%')
+			</if>
+			<if test='filter.mpnoMid != null and filter.mpnoMid != ""'>
+				AND ${schema}.fn_decrypt_aes(u.mpno_mid, #{aesKey}) LIKE CAST(CONCAT('%',#{filter.mpnoMid},'%') AS CHAR)  collate utf8mb4_unicode_ci
+			</if>
+			<if test='filter.mpnoSfx != null and filter.mpnoSfx != ""'>
+				AND u.mpno_sfx LIKE CONCAT('%',#{filter.mpnoSfx},'%')
+			</if>
+			<if test='filter.crclmBgngDt != null and filter.crclmBgngDt != ""'>
+			    AND DATE_FORMAT(com.crclm_end_dt, '%Y-%m-%d') <![CDATA[ >= ]]> #{filter.crclmBgngDt}
+			</if>
+			<if test='filter.crclmEndDt != null and filter.crclmEndDt != ""'>
+			    AND DATE_FORMAT(com.crclm_bgng_dt, '%Y-%m-%d') <![CDATA[ <= ]]> #{filter.crclmEndDt}
+			</if>
+			<if test='filter.prdocNo != null and filter.prdocNo != ""'>
+				AND cert.prdoc_no LIKE CONCAT('%',#{filter.prdocNo},'%')
+			</if>
+			<if test='filter.crclmNm != null and filter.crclmNm != ""'>
+				AND UPPER(cm.crclm_nm) LIKE CONCAT('%', UPPER(#{filter.crclmNm}), '%')
+			</if>
+            <if test='filter.eduTrgtCd != null and filter.eduTrgtCd != ""'>
+                AND UPPER(cm.edu_trgt_cd) LIKE CONCAT('%', UPPER(#{filter.eduTrgtCd}), '%')
+            </if>
+		</where>
+		<!-- ORDER BY com.crclm_bgng_dt desc, cert.crclm_prdoc_oid -->
+		 ORDER BY cert.prdoc_no ASC
+	</select>
+
+	<select id="selectAdmin402Report" parameterType="org.egovframe.rte.psl.dataaccess.util.EgovMap" resultType="egovframework.admin.admin400.domain.Admin402ReportDTO">
+		/* selectAdmin402Report */
+		SELECT cert.prdoc_no AS certId
+			, cm.crclm_nm AS courseNm
+			, ca.user_nm AS userNm
+			, cert.inst_nm AS eduOrgNm
+			, DATE_FORMAT(cm.ednst_end_dt, '%Y년 %m월 %d일') AS issueDtKr
+			, CAST(YEAR(NOW()) AS CHAR) AS currentYear
+		FROM ${schema}.crclm_prdoc cert 
+		INNER JOIN ${schema}.crclm_aply ca
+			ON ca.crclm_aply_oid = cert.crclm_aply_oid
+			AND ca.crclm_oid = cert.crclm_oid
+			AND ca.user_oid = cert.user_oid
+		INNER JOIN ${schema}.crclm cm
+			ON cm.crclm_oid = cert.crclm_oid
+		INNER JOIN ${schema}.crclm_cmcrs_mng com
+			ON com.crclm_aply_oid = cert.crclm_aply_oid
+			AND com.user_oid = cert.user_oid
+			AND com.crclm_oid = cert.crclm_oid
+		<where>
+			<if test='prdocNo != null and prdocNo != ""'>
+				AND cert.prdoc_no = #{prdocNo}
+			</if>
+			<if test='prdocType != null and prdocType != ""'>
+				AND cert.prdoc_type = #{prdocType}
+			</if>
+			<if test='crclmAplyOid != null and crclmAplyOid != ""'>
+				AND ca.crclm_aply_oid = #{crclmAplyOid}
+			</if>
+			<if test='crclmOid != null and crclmOid != ""'>
+				AND cm.crclm_oid = #{crclmOid}
+			</if>
+			<if test='userOid != null and userOid != ""'>
+				AND ca.user_oid = #{userOid}
+			</if>
+		</where>
+	</select>
+	
+	<!-- TODO 병합후 AS 지우기 -->
+	<select id="selectAdmin402CourseDataListForKdca" resultType="egovframework.admin.admin400.domain.Admin402KdcaExcelDTO">
+		/* selectAdmin402CourseDataListForKdca */
+		SELECT 
+			ROW_NUMBER() OVER(ORDER BY ednst_bgng_dt ASC) AS list_no,
+			u.inst_nm AS orgNm,
+			cc.cd_nm AS work_type_nm,
+			u.user_nm_korn AS user_nm,
+			DATE_FORMAT(u.brdt, '%Y-%m-%d') AS brdt,
+			CONCAT(o.telno_pfx, '-', o.telno_mid, '-', o.telno_sfx) AS tel,
+			CONCAT(u.mpno_pfx, '-', ${schema}.fn_decrypt_aes(u.mpno_mid, #{secretKey}), '-', u.mpno_sfx) AS mpno,
+			cm.hst_inst_nm AS hostOrgNm,
+			cm.edu_mthd_nm,
+			cc1.cd_nm AS eduMethodNm,
+			cm.crclm_nm AS courseNm,
+			cm.ednst_bgng_dt AS eduOrgStartDt,
+			cm.ednst_end_dt AS eduOrgEndDt,
+			cert.prdoc_no AS certId,
+			cert.issu_dt AS issueDt,
+			ca.ccps_yn AS dualYn,
+			ca.ccps_task_expln AS dualJobDesc
+		FROM 
+			${schema}.crclm_aply ca
+		INNER JOIN ${schema}.user u 
+			ON u.user_oid = ca.user_oid
+		INNER JOIN ${schema}.inst o
+			ON u.inst_oid = o.inst_oid
+		INNER JOIN 
+			${schema}.crclm cm
+			ON cm.crclm_oid = ca.crclm_oid
+		INNER JOIN ${schema}.crclm_cmcrs_mng com
+			ON com.crclm_aply_oid = ca.crclm_aply_oid
+		INNER JOIN ${schema}.crclm_prdoc cert 
+			ON cert.crclm_aply_oid = ca.crclm_aply_oid
+		LEFT JOIN ${schema}.grp_cd grc
+			ON grc.grp_cd = 'WORKER_TYPE'
+			AND grc.use_yn = 'Y'
+		LEFT JOIN ${schema}.cd cc
+			ON cc.grp_cd_oid = grc.grp_cd_oid
+			AND ca.prctr_type = cc.cd_val 
+			AND cc.use_yn = 'Y'
+		LEFT JOIN ${schema}.grp_cd grc1
+			ON grc1.grp_cd = 'EDU_METHOD_TYPE'
+			AND grc1.use_yn = 'Y'
+		LEFT JOIN ${schema}.cd cc1
+			ON cc1.grp_cd_oid = grc1.grp_cd_oid
+			AND cm.edu_mthd_cd = cc1.cd_val 
+			AND cc1.use_yn = 'Y'
+        <where>
+            <if test='param.userNm != null and param.userNm != ""'>
+                AND UPPER(u.user_nm_korn) LIKE CONCAT('%', UPPER(#{param.userNm}), '%')
+            </if>
+            <if test='param.ednstNm != null and param.ednstNm != ""'>
+                AND UPPER(cm.ednst_nm) LIKE CONCAT('%', UPPER(#{param.ednstNm}), '%')
+            </if>
+            <if test='param.regDt != null and param.regDt != ""'>
+                AND DATE_FORMAT(u.reg_dt, '%Y-%m-%d') <![CDATA[<= ]]> #{param.regDt}
+            </if>
+            <if test='param.emlLcal != null and param.emlLcal != ""'>
+                AND UPPER(${schema}.fn_decrypt_aes(u.eml_lcal, #{secretKey})) LIKE CAST(CONCAT('%', UPPER(#{param.emlLcal}), '%') AS CHAR) collate utf8mb4_unicode_ci
+            </if>
+            <if test='param.emlDmn != null and param.emlDmn != ""'>
+                AND UPPER(u.eml_dmn) LIKE CONCAT('%', UPPER(#{param.emlDmn}), '%')
+            </if>
+            <if test='param.mpnoPfx != null and param.mpnoPfx != ""'>
+                AND u.mpno_pfx LIKE CONCAT('%',#{param.mpnoPfx},'%')
+            </if>
+            <if test='param.mpnoMid != null and param.mpnoMid != ""'>
+                AND ${schema}.fn_decrypt_aes(u.mpno_mid, #{secretKey}) LIKE CAST(CONCAT('%',#{param.mpnoMid},'%') AS CHAR) collate utf8mb4_unicode_ci
+            </if>
+            <if test='param.mpnoSfx != null and param.mpnoSfx != ""'>
+                AND u.mpno_sfx LIKE CONCAT('%',#{param.mpnoSfx},'%')
+            </if>
+            <if test='param.crclmBgngDt != null and param.crclmBgngDt != ""'>
+                AND DATE_FORMAT(com.crclm_end_dt, '%Y-%m-%d') <![CDATA[ >= ]]> #{param.crclmBgngDt}
+            </if>
+            <if test='param.crclmEndDt != null and param.crclmEndDt != ""'>
+                AND DATE_FORMAT(com.crclm_bgng_dt, '%Y-%m-%d') <![CDATA[ <= ]]> #{param.crclmEndDt}
+            </if>
+            <if test='param.crclmPrdocOid != null and param.crclmPrdocOid != ""'>
+                AND cert.crclm_prdoc_oid LIKE CONCAT('%',#{param.crclmPrdocOid},'%')
+            </if>
+            <if test='param.crclmNm != null and param.crclmNm != ""'>
+                AND UPPER(cm.crclm_nm) LIKE CONCAT('%', UPPER(#{param.crclmNm}), '%')
+            </if>
+            <if test='param.eduTrgtCd  != null and param.eduTrgtCd  != ""'>
+                AND UPPER(cm.edu_trgt_cd) LIKE CONCAT('%', UPPER(#{param.eduTrgtCd}), '%')
+            </if>
+        </where>
+		ORDER BY ednst_bgng_dt ASC, cert.prdoc_no ASC
+	</select>
+
+    <!-- 메일 발송 대상자 정보 조회 -->
+    <select id="selectUserListForAlarm" resultType="egovframework.admin.admin400.domain.Admin402EmailDTO">
+        SELECT
+            u.user_id AS userId,
+            CONCAT(${schema}.fn_decrypt_aes(u.eml_lcal, #{aesKey}), '@', u.eml_dmn) AS email
+        FROM ${schema}.user u
+        LEFT JOIN ${schema}.crclm_aply c
+        ON u.user_oid = c.user_oid
+        WHERE c.crclm_aply_oid IN
+        <foreach item="crclmAplyOid" collection="applyNos" open="(" separator="," close=")">
+            #{crclmAplyOid}
+        </foreach>
+        AND u.eml_rcptn_agre_yn = 'Y'
+    </select>
+</mapper>

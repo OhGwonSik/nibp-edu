@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입 > 정보 입력</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">정보입력</h3>
+    <div class="step_wrap pic_3">
+        <ul>
+            <li class="step01 ssc"><span><em>STEP 01</em> 약관 동의</span></li>
+            <li class="step02 on"><span><em>STEP 02</em> 정보 입력</span></li>
+            <li class="step05"><span><em>STEP 03</em> 가입 완료</span></li>
+        </ul>
+    </div>
+
+    <div class="agreement_wrap">
+        <!-- 회원 정보 저장용 form -->
+        <form id="signupForm" th:action="@{/signup/save}" method="post" enctype="multipart/form-data">
+            <h4 class="sstit">사용자 기본 정보 입력</h4>
+            <p class="btn_wrap_right mb10"><em class="point"></em>표시는 필수 입력 항목입니다.</p>
+
+            <div class="table_layout t_tal">
+                <table>
+                    <caption>사용자 기본 정보 입력</caption>
+                    <colgroup>
+                        <col style="min-width: 120px;">
+                        <col style="width: auto;">
+                        <col style="min-width: 120px;">
+                        <col style="width: auto;"> 
+                    </colgroup>
+                    <tbody>
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="userNmKorn">성명(한글)</label></th>
+                        <td><input type="text" id="userNmKorn" name="userNmKorn" title="성명(한글)" class="wp200" maxlength="50"></td>
+
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="userNmEng">성명(영문)</label></th>
+                        <td><input type="text" id="userNmEng" name="userNmEng" title="성명(영문)" class="wp200" maxlength="50"></td>
+                    </tr>
+
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="brdt">생년월일</label></th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <input type="text" id="brdt" name="brdt" title="생년월일" class="wp200" maxlength="8">
+                                <p>"-"는 포함하지 않습니다. 예)1980년01월01일 → 19800101</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="userId">아이디</label></th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <input type="text" id="userId" name="userId" title="아이디" class="wp200" maxlength="10">
+                                <button type="button" class="btn_basic_s" id="btn_check_id">중복확인</button>
+                                <p>* 6자 이상 10자 이하의 영문 또는 영문/숫자 조합</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th scope="row" class="point">
+                            <i class="hidden">필수입력</i><label for="pswd">비밀번호</label>
+                        </th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <input type="password" id="pswd" name="pswd" title="비밀번호" class="wp200" maxlength="20">
+                                <p>* 8자 이상의 영문대문자, 영문소문자, 숫자, 특수문자 중 3가지 조합</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="pwdConfirm">비밀번호 확인</label></th>
+                        <td colspan="3">
+                            <input type="password" id="pwdConfirm" title="비밀번호 확인" class="wp200" maxlength="20">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="emlLcal">이메일</label></th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <input type="text" id="emlLcal" name="emlLcal" title="이메일 아이디" class="wp150" maxlength="50"> @
+                                <input type="text" id="emlDmn" name="emlDmn" title="이메일 주소" class="wp200" maxlength="50">
+                                <select id="emlDmnSelect" title="이메일도메인" class="wp200">
+                                    <option value="direct">직접입력</option>
+                                    <option value="naver.com">naver.com</option>
+                                    <option value="daum.net">daum.net</option>
+                                    <option value="gmail.com">gmail.com</option>
+                                    <option value="hanmail.net">hanmail.net</option>
+                                </select>
+                                <button type="button" class="btn_basic_s" id="btn_check_email">중복확인</button>
+                                <input type="hidden" id="emlInpTyp" name="emlInpTyp" value="직접입력">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="mpnoPfx">휴대폰</label></th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <select title="연락처 앞자리" class="wp100" id="mpnoPfx" name="mpnoPfx">
+                                    <option value="010">010</option>
+                                    <option value="011">011</option>
+                                    <option value="017">017</option>
+                                    <option value="016">016</option>
+                                    <option value="018">018</option>
+                                    <option value="019">019</option>
+                                </select> -
+                                <input type="text" id="mpnoMid" name="mpnoMid" title="연락처 중간자리" class="wp100" maxlength="4"> -
+                                <input type="text" id="mpnoSfx" name="mpnoSfx" title="연락처 뒷자리" class="wp100" maxlength="4">
+                                <button type="button" class="btn_basic_s" id="btn_verify_phone">본인인증</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="user_org_nm">소속기관</label></th>
+                        <td colspan="3">
+                            <div class="flex_col">
+                                <!-- org_cd에 매핑될 값 -->
+                                <input type="hidden" id="user_org_no" name="instOid">
+
+                                <!-- DB org_nm 로 보낼 값 -->
+                                <input type="hidden" id="instNm" name="instNm">
+
+                                <!-- 화면 표시용 -->
+                                <input type="text" id="user_org_nm" title="소속기관" class="wp200" disabled>
+
+                                <button id="form_btn_org" class="btn_basic_s" type="button">검색</button>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="deptNm">부서</label></th>
+                        <td><input type="text" id="deptNm" name="deptNm" title="부서" class="wp200" maxlength="50"></td>
+
+                        <th scope="row" class="point"><i class="hidden">필수입력</i><label for="jbpsNm">직위</label></th>
+                        <td><input type="text" id="jbpsNm" name="jbpsNm" title="직위" class="wp200" maxlength="50"></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <span class="scroll_img">스크롤</span>
+            </div>
+
+            <div class="btn_wrap mt20">
+                <a href="javascript:;" id="btn_signup_submit" class="btn_basic bg_green02 wp100">확인</a>
+                <a href="javascript:;" id="btn_signup_cancel" class="btn_basic bg_gray wp100">취소</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block layout:fragment="main_modal">
+    <th:block th:replace="~{portal/modal/search_org :: search_org}"></th:block>
+    <th:block th:replace="~{portal/modal/add_org :: add_org}"></th:block>
+</th:block>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const signup = {
+
+        state: {
+            idChecked: false, // id 중복확인 체크 여부
+            emailChecked : false, // 이메일 중복확인 체크 여부
+            phoneVerified: false
+        },
+
+        // 아이디 형식 체크 (6~10자, 영문 또는 영문+숫자 조합, 최소 1개 이상 영문 포함)
+        isValidUserId: function (userId) {
+            const pattern = /^(?=.*[A-Za-z])[A-Za-z0-9]{6,10}$/;
+            return pattern.test(userId);
+        },
+
+        // 비밀번호 복잡도 체크 (8자 이상, 대문자/소문자/숫자/특수문자 중 3가지 이상 조합)
+        isValidPassword: function (pswd) {
+            if (!pswd || pswd.length < 8) return false;
+
+            let types = 0;
+            if (/[A-Z]/.test(pswd)) types++;         // 대문자
+            if (/[a-z]/.test(pswd)) types++;         // 소문자
+            if (/[0-9]/.test(pswd)) types++;         // 숫자
+            if (/[^A-Za-z0-9]/.test(pswd)) types++;  // 특수문자
+
+            return types >= 3;
+        },
+
+        init: function () {
+            this.initEvent();
+        },
+
+        initEvent: function () {
+            const _this = this;
+
+            const formEl       = document.getElementById("signupForm");
+            const btnSubmit    = document.getElementById("btn_signup_submit");
+            const btnCancel    = document.getElementById("btn_signup_cancel");
+            const btnOrg       = document.getElementById("form_btn_org");
+            const emlDmnInput  = document.getElementById("emlDmn");
+
+            const btnCheckEmail = document.getElementById("btn_check_email");
+            const emlLocalInput = document.getElementById("emlLcal");
+            const emlDmnSelect  = document.getElementById("emlDmnSelect");
+            const emlInpTyp     = document.getElementById("emlInpTyp");
+            const btnVerifyPhone = document.getElementById("btn_verify_phone");
+            const userNmKorn         = document.getElementById("userNmKorn");
+            const brdt             = document.getElementById("brdt");
+            const mpnoPfx          = document.getElementById("mpnoPfx");
+            const mpnoMid          = document.getElementById("mpnoMid");
+            const mpnoSfx          = document.getElementById("mpnoSfx");
+
+            // 도메인 선택 시 처리
+            if (emlDmnSelect && emlDmnInput && emlInpTyp) {
+                emlDmnSelect.addEventListener("change", function () {
+                    const selected = emlDmnSelect.value;
+
+                    if (selected === "direct") {
+                        // 직접입력 모드
+                        emlDmnInput.value = "";
+                        emlDmnInput.readOnly = false;
+                        emlInpTyp.value = "직접입력";
+                    } else {
+                        // 셀렉트 선택 모드
+                        emlDmnInput.value = selected;
+                        emlDmnInput.readOnly = true;
+                        emlInpTyp.value = "선택";
+                    }
+
+                    // 이메일 중복확인 상태 초기화
+                    signup.state.emailChecked = false;
+                });
+            }
+
+            // 이메일 중복확인 버튼 클릭
+            if (btnCheckEmail && emlLocalInput && emlDmnInput && emlDmnSelect) {
+
+                // 도메인 select 변경 시 텍스트 박스에 반영 + 상태 초기화
+                emlDmnSelect.addEventListener("change", function () {
+                    const selected = emlDmnSelect.value;
+
+                    if (selected === "direct") {
+                        emlDmnInput.value = "";
+                        emlDmnInput.readOnly = false;
+                    } else {
+                        emlDmnInput.value = selected;
+                        emlDmnInput.readOnly = true;
+                    }
+
+                    signup.state.emailChecked = false;
+                });
+
+                // 이메일 중복확인 버튼 클릭
+                btnCheckEmail.addEventListener("click", async function () {
+                    const emlLcal = emlLocalInput.value.trim();
+                    const emlDmn   = emlDmnInput.value.trim();
+
+                    if (!emlLcal || !emlDmn) {
+                        uiCommon.fnShowAlertModal("이메일을 입력해주세요.");
+                        return;
+                    }
+
+                    const payload = {
+                        emlLcal: emlLcal,
+                        emlDmn: emlDmn
+                    };
+
+                    try {
+                        const resp = await fetch("/api/common/portal/user/checkEmail", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!resp.ok) {
+                            throw new Error("서버 오류");
+                        }
+
+                        const data = await resp.json();
+                        // data: { code: 200, message: "Success", data: true/false }
+                        const available = data.data === true; // true = 사용 가능
+
+                        signup.state.emailChecked = available;
+
+                        uiCommon.fnShowAlertModal(
+                            available ? "사용 가능한 이메일입니다." : "이미 등록된 이메일입니다."
+                        );
+                    } catch (err) {
+                        uiCommon.fnShowAlertModal("서버와 연결할 수 없습니다.");
+                    }
+                });
+
+                // 이메일 입력이 바뀌면 중복확인 상태 초기화
+                emlLocalInput.addEventListener("input", function () {
+                    signup.state.emailChecked = false;
+                });
+
+                emlDmnInput.addEventListener("input", function () {
+                    signup.state.emailChecked = false;
+                });
+            }
+
+            // 휴대폰 본인인증 버튼
+            if (btnVerifyPhone) {
+                btnVerifyPhone.addEventListener("click", function (e) {
+                    e.preventDefault();
+
+                    const popupUrl = "/api/common/portal/checkplus/main?purpose=SIGNUP";
+
+                    const popup = window.open(
+                        popupUrl,
+                        "niceAuthPopup",
+                        "width=500,height=550,top=100,left=100," +
+                        "menubar=no,status=no,toolbar=no,location=no,scrollbars=no,resizable=no"
+                    );
+
+                    if (!popup || popup.closed || typeof popup.closed === "undefined") {
+                        uiCommon.fnShowAlertModal("팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.");
+                    }
+                });
+            }
+
+            // 이름/생년월일/휴대폰 값 변경 시 본인인증 초기화
+            const resetPhoneVerifyIfChanged = function () {
+                if (!signup.state.phoneVerified) return;
+
+                signup.state.phoneVerified = false;
+                uiCommon.fnShowAlertModal(
+                    "입력값이 변경되어 본인인증이 초기화되었습니다.\n다시 본인인증을 진행해 주세요."
+                );
+            };
+
+            if (userNmKorn) {
+                userNmKorn.addEventListener("input", resetPhoneVerifyIfChanged);
+            }
+
+            if (brdt) {
+                brdt.addEventListener("input", resetPhoneVerifyIfChanged);
+            }
+
+            if (mpnoPfx) {
+                mpnoPfx.addEventListener("change", resetPhoneVerifyIfChanged);
+            }
+
+            if (mpnoMid) {
+                mpnoMid.addEventListener("input", resetPhoneVerifyIfChanged);
+            }
+
+            if (mpnoSfx) {
+                mpnoSfx.addEventListener("input", resetPhoneVerifyIfChanged);
+            }
+
+            // 소속기관 검색 버튼
+            if (btnOrg) {
+                btnOrg.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    if (typeof search_org !== "undefined" && search_org.initModal) {
+                        search_org.initModal();
+                    }
+                });
+            }
+
+            // 가입 확인 버튼
+            if (btnSubmit && formEl) {
+                btnSubmit.addEventListener("click", function (e) {
+                    e.preventDefault();
+
+                    if (!_this.validate()) {
+                        return;
+                    }
+
+                    // 아이디 중복확인 여부 체크
+                    if (!signup.state.idChecked) {
+                        uiCommon.fnShowAlertModal("아이디 중복확인을 해주세요.");
+                        return;
+                    }
+
+                    // 아이디 중복확인 여부 체크
+                    if (!signup.state.emailChecked) {
+                        uiCommon.fnShowAlertModal("이메일 중복확인을 해주세요.");
+                        return;
+                    }
+
+                    formEl.submit();
+                });
+            };
+
+            // 취소 버튼 → 메인으로 이동
+            if (btnCancel) {
+                btnCancel.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    location.href = "/main";
+                });
+            }
+
+            // 아이디 중복확인
+            const btnCheckId = document.getElementById("btn_check_id");
+            const userIdInput = document.getElementById("userId");
+
+            if (btnCheckId && userIdInput) {
+                btnCheckId.addEventListener("click", async function () {
+                    const userId = userIdInput.value.trim();
+
+                    if (!userId) {
+                        uiCommon.fnShowAlertModal("아이디를 입력해 주세요.");
+                        userIdInput.focus();
+                        return;
+                    }
+
+                    // 아이디 형식 검증 (6~10자, 영문 또는 영문/숫자 조합)
+                    if (!signup.isValidUserId(userId)) {
+                        uiCommon.fnShowAlertModal("아이디는 6~10자의 영문 또는 영문/숫자 조합이어야 합니다.");
+                        userIdInput.focus();
+                        return;
+                    }
+
+                    try {
+                        const resp = await fetch("/api/common/portal/user/checkId?userId=" + encodeURIComponent(userId));
+                        if (!resp.ok) {
+                            throw new Error("서버 오류");
+                        }
+
+                        const data = await resp.json();
+                        // data: { code: 200, message: "Success", data: true/false }
+                        const available = data.data === true; // true = 사용 가능
+
+                        signup.state.idChecked = available;
+
+                        uiCommon.fnShowAlertModal(
+                            available ? "사용 가능한 아이디입니다." : "이미 사용 중인 아이디입니다."
+                        );
+                    } catch (err) {
+                        uiCommon.fnShowAlertModal("서버와 연결할 수 없습니다.");
+                    }
+                });
+
+                // 아이디 입력이 바뀌면 중복확인 상태 초기화
+                userIdInput.addEventListener("input", function () {
+                    signup.state.idChecked = false;
+                });
+            }
+        },
+
+        /**
+         * 필수값 검증
+         */
+        validate: function () {
+            const userNmKorn   = document.getElementById("userNmKorn");
+            const userNmEng   = document.getElementById("userNmEng");
+            const brdt       = document.getElementById("brdt");
+            const userId     = document.getElementById("userId");
+            const pswd        = document.getElementById("pswd");
+            const pwdConf    = document.getElementById("pwdConfirm");
+            const emlLcal   = document.getElementById("emlLcal");
+            const emlDmn     = document.getElementById("emlDmn");
+            const mpnoMid    = document.getElementById("mpnoMid");
+            const mpnoSfx    = document.getElementById("mpnoSfx");
+            const instNm      = document.getElementById("user_org_nm");
+
+            // 순서대로 체크하면서 하나라도 틀리면 경고 후 false
+            if (!userNmKorn.value.trim()) {
+                uiCommon.fnShowAlertModal("성명(한글)을 입력해 주세요.");
+                userNmKorn.focus();
+                return false;
+            }
+
+            if (!userNmEng.value.trim()) {
+                uiCommon.fnShowAlertModal("성명(영문)을 입력해 주세요.");
+                userNmEng.focus();
+                return false;
+            }
+
+            if (!brdt.value.trim()) {
+                uiCommon.fnShowAlertModal("생년월일을 입력해 주세요.");
+                brdt.focus();
+                return false;
+            }
+
+            if (!userId.value.trim()) {
+                uiCommon.fnShowAlertModal("아이디를 입력해 주세요.");
+                userId.focus();
+                return false;
+            }
+
+            if (!pswd.value) {
+                uiCommon.fnShowAlertModal("비밀번호를 입력해 주세요.");
+                pswd.focus();
+                return false;
+            }
+
+            if (!this.isValidPassword(pswd.value)) {
+                uiCommon.fnShowAlertModal("비밀번호는 8자 이상이며, 영문 대문자/소문자/숫자/특수문자 중 3가지 이상을 포함해야 합니다.");
+                pswd.focus();
+                return false;
+            }
+
+            if (!pwdConf.value) {
+                uiCommon.fnShowAlertModal("비밀번호 확인을 입력해 주세요.");
+                pwdConf.focus();
+                return false;
+            }
+
+            if (pswd.value !== pwdConf.value) {
+                uiCommon.fnShowAlertModal("비밀번호와 비밀번호 확인이 일치하지 않습니다.");
+                pwdConf.focus();
+                return false;
+            }
+
+            if (!emlLcal.value.trim()) {
+                uiCommon.fnShowAlertModal("이메일 아이디를 입력해 주세요.");
+                emlLcal.focus();
+                return false;
+            }
+
+            if (!emlDmn.value.trim()) {
+                uiCommon.fnShowAlertModal("이메일 도메인을 입력하거나 선택해 주세요.");
+                emlDmn.focus();
+                return false;
+            }
+
+            if (!mpnoMid.value.trim() || !mpnoSfx.value.trim()) {
+                uiCommon.fnShowAlertModal("휴대폰 번호를 모두 입력해 주세요.");
+                if (!mpnoMid.value.trim()) {
+                    mpnoMid.focus();
+                } else {
+                    mpnoSfx.focus();
+                }
+                return false;
+            }
+
+            if (!instNm.value.trim()) {
+                uiCommon.fnShowAlertModal("소속기관을 선택해 주세요.");
+                return false;
+            }
+
+            if (!signup.state.phoneVerified) {
+                uiCommon.fnShowAlertModal("휴대폰 본인인증을 완료해 주세요.");
+                return false;
+            }
+
+            return true;
+        },
+
+        startNiceAuth: async function () {
+            const userNmKorn = document.getElementById("userNmKorn");
+            const brdt     = document.getElementById("brdt");
+            const mpnoPfx  = document.getElementById("mpnoPfx");
+            const mpnoMid  = document.getElementById("mpnoMid");
+            const mpnoSfx  = document.getElementById("mpnoSfx");
+
+            // 최소한의 입력 체크 (이름/생년월일/휴대폰번호)
+            // if (!userNmKorn.value.trim()) {
+            //     uiCommon.fnShowAlertModal("성명(한글)을 먼저 입력해 주세요.");
+            //     userNmKorn.focus();
+            //     return;
+            // }
+            // if (!brdt.value.trim()) {
+            //     uiCommon.fnShowAlertModal("생년월일을 먼저 입력해 주세요.");
+            //     brdt.focus();
+            //     return;
+            // }
+            // if (!mpnoMid.value.trim() || !mpnoSfx.value.trim()) {
+            //     uiCommon.fnShowAlertModal("휴대폰 번호를 모두 입력해 주세요.");
+            //     if (!mpnoMid.value.trim()) mpnoMid.focus();
+            //     else mpnoSfx.focus();
+            //     return;
+            // }
+
+            const fullPhone = mpnoPfx.value + mpnoMid.value + mpnoSfx.value;
+
+            try {
+                // 서버에 NICE 인증 시작 요청
+                const resp = await fetch("/api/auth/nice/start", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userNm: userNmKorn.value.trim(),
+                        brdt: brdt.value.trim(),
+                        mpno: fullPhone
+                    })
+                });
+
+                if (!resp.ok) {
+                    throw new Error("NICE 인증 시작 요청 실패");
+                }
+
+                const data = await resp.json();
+                const payload = data.data || data;
+
+                const popupUrl = payload.popupUrl || "/checkplus/main";
+
+                // 팝업 오픈 (크기/옵션은 상황에 맞게)
+                window.open(
+                    popupUrl,
+                    "niceAuthPopup",
+                    "width=430,height=640,scrollbars=yes,resizable=no"
+                );
+            } catch (err) {
+                console.error("startNiceAuth error:", err);
+                uiCommon.fnShowAlertModal("본인인증 시작 중 오류가 발생했습니다.");
+            }
+        },
+
+        onNiceAuthSuccess: function (result) {
+            // 스킵 모드일 때는 result 값이 비어있을 수 있음
+            // 이 경우 사용자가 입력한 값을 그대로 유지
+            const userNmKorn = document.getElementById("userNmKorn");
+            const brdt     = document.getElementById("brdt");
+            const mpnoPfx  = document.getElementById("mpnoPfx");
+            const mpnoMid  = document.getElementById("mpnoMid");
+            const mpnoSfx  = document.getElementById("mpnoSfx");
+
+            // 이름 - result에 값이 있을 때만 덮어쓰기
+            if (userNmKorn && result.name && result.name.trim()) {
+                userNmKorn.value = result.name;
+            }
+
+            // 생년월일 - result에 값이 있을 때만 덮어쓰기
+            if (brdt && result.birth && result.birth.trim()) {
+                brdt.value = result.birth;
+            }
+
+            // 휴대폰 번호 - result에 값이 있을 때만 덮어쓰기
+            if (result.mobileNo && result.mobileNo.trim() && mpnoPfx && mpnoMid && mpnoSfx) {
+                const m = result.mobileNo.match(/^(\d{3})(\d{3,4})(\d{4})$/);
+                if (m) {
+                    mpnoPfx.value = m[1];
+                    mpnoMid.value = m[2];
+                    mpnoSfx.value = m[3];
+                }
+            }
+
+            signup.state.phoneVerified = true;
+            uiCommon.fnShowAlertModal("휴대폰 본인인증이 완료되었습니다.");
+        },
+
+        onNiceAuthError: function (result) {
+            // 본인인증 실패 처리
+            signup.state.phoneVerified = false;
+            uiCommon.fnShowAlertModal(result.message || "본인인증에 실패했습니다.");
+        }
+    };
+
+    // 전역 콜백 함수 등록
+    window.signupNiceAuthCallback = signup.onNiceAuthSuccess;
+    window.signupNiceAuthErrorCallback = signup.onNiceAuthError;
+
+    window.signup = signup;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        signup.init();
+
+        // 서버에서 에러로 리다이렉트된 경우
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        if (error) {
+            uiCommon.fnShowAlertModal(error);
+        }
+    });
+</script>
+</body>
+</html>

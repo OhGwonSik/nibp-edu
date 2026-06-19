@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>교육관리 > 수강관리</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin202SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="ednstBgngDt">교육일</label>
+                <div class="flex_col"><span class="datepicker"><input type="text" value="시작일" id="ednstBgngDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span> ~ <span class="datepicker"><input type="text" value="종료일" id="ednstEndDt" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span></div>
+            </li>
+            <li>
+                <label>진행상태</label>
+                <span class="radio-box"><input type="radio" id="option1" name="radio_01" value="ALL" checked><label for="option1">전체</label></span>
+                <span class="radio-box"><input type="radio" id="option2" name="radio_01" value="RCV"><label for="option2">모집중</label></span>
+                <span class="radio-box"><input type="radio" id="option3" name="radio_01" value="RCF"><label for="option3">모집 마감</label></span>
+                <span class="radio-box"><input type="radio" id="option4" name="radio_01" value="ING"><label for="option4">교육진행</label></span>
+                <span class="radio-box"><input type="radio" id="option5" name="radio_01" value="END"><label for="option5">교육종료</label></span>
+            </li>
+            <li>
+                <label for="lab_02">교육대상</label>
+                <select title="신청대상 선택" id="lab_02"></select>
+            </li>
+            <li>
+                <label for="lab_03">교육명</label>
+                <input type="text" name="" id="lab_03" placeholder="" value="" title="소속">
+            </li>
+        </ul>
+        <div class="s_wrap"><a class="btn_search" href="javascript:;" id="applySearch"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>총 <strong id="total_count"></strong>건</p>
+        </div>
+        <div class="table_layout02 list_type mb20 big_table">
+            <table>
+                <caption>회원목록</caption>
+                <colgroup>
+                    <col style="width: 60px;">
+                    <col style="width: 180px;">
+                    <col style="width: auto;">
+                    <col style="width: 200px;">
+                    <col style="width: 200px;">
+                    <col style="width: 100px;">
+                    <col style="width: 180px;">
+                    <col style="width: 120px;">
+                    <col style="width: 80px;">
+                    <col style="width: 80px;">
+                    <col style="width: 180px;">
+                    <col style="width: 100px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">교육대상</th>
+                    <th scope="col">교육명</th>
+                    <th scope="col">주최기관</th>
+                    <th scope="col">교육장소</th>
+                    <th scope="col">학습시간</th>
+                    <th scope="col">교육기간</th>
+                    <th scope="col">교육인원<br>(신청/승인/정원)</th>
+                    <th scope="col">수료</th>
+                    <th scope="col">미수료</th>
+                    <th scope="col">접수기간</th>
+                    <th scope="col">진행상태</th>
+                </tr>
+                </thead>
+                <tbody id="education_list_container"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin202 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],        // 페이징하여 가져온 리스트 목록
+            //pageInfo(페이징)
+            page: 1,  // 현재 페이지 번호
+            size: 10, // 한 페이지당 표시할 데이터 개수
+            total: 0, // 전체 데이터 총 개수
+            pages: 0, // 전체 페이지 수 (total / size)
+            selectedGcode: 'EDU_CATEGORY_TYPE',
+            eduTargetCodes: []
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+            // 시작일 datepicker 초기화
+            uiCommon.datepicker.init('#ednstBgngDt', {
+                onSelect: function(selected) {
+                    $('#ednstEndDt').datepicker('option', 'minDate', selected);
+                    const currentEndDate = $('#ednstEndDt').val();
+                    if (currentEndDate && new Date(selected) > new Date(currentEndDate)) {
+                        $('#ednstEndDt').datepicker('setDate', selected);
+                    }
+                    _this.search();
+                }
+            });
+
+            // 종료일 datepicker 초기화
+            uiCommon.datepicker.init('#ednstEndDt', {
+                onSelect: function(selected) {
+                    $('#ednstBgngDt').datepicker('option', 'maxDate', selected);
+                    const currentStartDate = $('#ednstBgngDt').val();
+                    if (currentStartDate && new Date(selected) < new Date(currentStartDate)) {
+                        $('#ednstBgngDt').datepicker('setDate', selected);
+                    }
+                    _this.search();
+                }
+            });    
+            
+            const today = new Date();
+			const weekAgo = new Date();
+			weekAgo.setDate(today.getDate() - 7);
+			
+            $('#ednstBgngDt').datepicker('setDate', weekAgo);
+            $('#ednstEndDt').datepicker('setDate', today);
+
+            const saved = SearchState.restoreForm('admin202', '#admin202SearchWrap');
+            if (saved) {
+                this.state.page = saved._extra.page || 1;
+            }
+
+            // 교육대상 공통코드 로드 후 select 렌더
+            await this.getEduTargetCodeData()
+                .then(() => this.renderEduTargetSelect(saved))
+                .catch((e) => console.error(e));
+            
+        	// 수강 리스트 가져오기
+			await this.search();
+
+            // 이벤트 바인딩
+            this.initEvent();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: async function () {
+            const _this = this;
+
+            // 검색 버튼
+            document.querySelector("#applySearch").addEventListener("click", async function (e) {
+                e.preventDefault();
+                _this.state.page = 1;
+                await _this.search();
+            });
+
+            // 교육명 클릭
+            document.querySelector("#education_list_container").addEventListener("click", function (e) {
+                if (e.target.classList.contains("edu_link")) {
+                    e.preventDefault();
+                    const eduId = Number(e.target.dataset.id);
+                    _this.fnGoToDetail(eduId);
+                }
+            });
+            
+            // 검색영역 전체 엔터 이벤트
+            document.getElementById("admin202SearchWrap").addEventListener('keydown', e => {
+                if(e.key !== 'Enter') {
+                    return;
+                }
+                if (e.target.matches('input[type="text"], select')) {
+                    e.preventDefault();
+                    _this.state.page = 1;
+                    _this.search();
+                }
+            });
+            // 검색영역 변경 이벤트
+            document.getElementById("admin202SearchWrap").addEventListener('change', e => {
+                if (e.target.matches('select, input[type="text"], input[type="radio"]')) {
+                    e.preventDefault();
+                    _this.state.page = 1;
+                    _this.search();
+                }
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+        renderPagination: function () {
+            const _this = this;
+
+            // 공통 페이지네이션 함수 호출
+            uiCommon.pagination.render({
+                currentPage: _this.state.page,
+                totalPages: _this.state.pages,
+                onPageChange: function(page) {
+                    _this.state.page = page;
+                    _this.search();
+                }
+            });
+        },
+
+        /**
+         * 메인 테이블 렌더링
+         */
+         renderTable: function () {
+             const tbody = document.querySelector("#education_list_container");
+
+             const list = this.state.all;
+
+             if (list.length === 0) {
+                 tbody.innerHTML = `<tr><td class="tac" colspan="12">조회된 결과가 없습니다.</td></tr>`;
+                 document.querySelector('#total_count').textContent = 0;
+                 return;
+             }
+
+             let html = '';
+             list.forEach((item, idx) => {
+                 html += `
+                     <tr>
+                         <td class="tac">${idx + 1}</td>
+                         <td class="tac">${this.formatEduTargetNm(item.eduTrgtNm)}</td>
+                         <td class="tal">
+                             <a href="#" class="a_link edu_link" data-id="${item.crclmOid}">
+                                ${item.crclmNm}
+                             </a>
+                         </td>
+                         <td class="tac">${item.hstInstNm}</td>
+                         <td class="tac">${item.eduPlc}</td>
+                         <td class="tac">${item.learnTime}</td>
+                         <td class="tac">${item.eduOrgDt}</td>
+                         <td class="tac">${item.applySummary}</td>
+                         <td class="tac">${item.completionCnt}</td>
+                         <td class="tac">${item.uncompletionCnt}</td>
+                         <td class="tac">${item.rcptDt}</td>
+                         <td class="tac"><span class="status">${item.progressStatus}</span></td>
+                     </tr>
+                 `;
+             });
+             tbody.innerHTML = html;
+
+             document.querySelector('#total_count').textContent = this.state.total;
+         },
+
+        /**
+         * 페이지 이동 - 수강 상세 정보
+         */
+        fnGoToDetail: function (eduId) {
+            const targetEdu = this.state.all.find(item => item.crclmOid === eduId);
+            if (!targetEdu) {
+            	uiCommon.fnShowAlertModal('상세 정보를 찾을 수 없습니다.');
+                return;
+            }
+            // 상세 페이지로 이동
+            window.location.href = contextPath + `/admin/page/admin202-1?crclmOid=${targetEdu.crclmOid}`;
+        },
+        
+        /**
+         * 검색
+         */
+        search: async function () {
+            SearchState.saveForm('admin202', '#admin202SearchWrap', { page: this.state.page });
+            const params = {
+                page: this.state.page,
+                size: this.state.size,
+                ednstBgngDt: document.querySelector("#ednstBgngDt").value,
+                ednstEndDt: document.querySelector("#ednstEndDt").value,
+                keyword: document.querySelector("#lab_03").value,
+                progressStatus: document.querySelector("input[name='radio_01']:checked + label").textContent.trim(),
+                category: document.querySelector("#lab_02").value
+            };
+
+            const data = await API.get(`/api/admin/admin202/course/list`, params);
+
+            this.state.all = data.list;
+            this.state.total = data.total;
+            this.state.pages = data.pages;
+
+            this.renderTable();
+            this.renderPagination();
+        },
+
+        /**
+         * 교육대상 공통코드 조회
+         */
+        getEduTargetCodeData: async function () {
+            const params = { grpCd: this.state.selectedGcode };
+            const list = await API.get('/api/common/code/grpCd/list', params);
+            this.state.eduTargetCodes = Array.isArray(list) ? list : [];
+            return this.state.eduTargetCodes;
+        },
+
+        /**
+         * 교육대상 select 렌더링 (공통코드 기반)
+         */
+        renderEduTargetSelect: function (saved) {
+            const sel = document.querySelector("#lab_02");
+            if (!sel) return;
+
+            const prev = sel.value || 'ALL';
+
+            // 기존과 동일하게 "전체" 유지
+            let html = `<option value="ALL">전체</option>`;
+
+            (this.state.eduTargetCodes || []).forEach(code => {
+                const val = code.cdVal;
+                const nm = code.cdNm;
+
+                let label;
+                if (val === 'ETC' || nm === '기타') label = '기타';
+                else label = `${nm} 종사자`;
+
+                html += `<option value="${val}">${label}</option>`;
+            });
+            sel.innerHTML = html;
+
+            const exists = Array.from(sel.options).some(o => o.value === prev);
+            sel.value = exists ? prev : 'ALL';
+
+            // select option 생성 후 저장된 값 재복원
+            if (saved && saved._selects && saved._selects.lab_02) {
+                const sel = document.getElementById('lab_02');
+                if (sel) sel.value = saved._selects.lab_02;
+            }
+        },
+
+        /**
+         * 교육대상 명칭 표기 통일
+         */
+        formatEduTargetNm: function (nm) {
+            if (!nm) return '';
+
+            // 이미 '종사자'가 붙어 있으면 그대로
+            if (nm.includes('종사자')) return nm;
+
+            // 기타는 그대로
+            if (nm === '기타') return nm;
+
+            return `${nm} 종사자`;
+        },
+    };
+
+    $(document).ready(function () {
+        admin202.init();
+    });
+</script>
+</body>
+</html>

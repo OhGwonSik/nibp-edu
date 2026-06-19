@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지 > 회원정보수정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="main_content" class="content_wrap">
+    <h3 class="stit">회원정보수정</h3>
+    <div class="agreement_wrap">
+        <p class="btn_wrap_right mb10"><em class="point"></em>표시는 필수 입력 항목입니다.</p>
+        <!-- 혹시나 캐치 못하는 오류 처리용 dom -->
+        <div th:if="${#authentication == null || #authentication.principal == 'anonymousUser'}" class="alert alert-warning">
+            로그인이 필요한 서비스입니다. <a th:href="@{/login}">로그인 페이지로 이동</a>
+        </div>
+        <!-- 회원정보 수정 form -->
+        <div th:if="${#authentication != null && #authentication.principal != 'anonymousUser'}">
+            <form id="mypageForm" th:action="@{/api/user/portal/mypage/update}" method="post" enctype="multipart/form-data">
+                <!-- userOid, 수정 식별용 -->
+                <input type="hidden" id="userOid" name="userOid" th:value="${user.userOid}">
+                <!-- 읽기 전용 값도 서버로 보내려면 hidden으로 같이 보내는 게 안전 -->
+                <input type="hidden" id="userNmKorn" name="userNmKorn" th:value="${user.userNmKorn}">
+                <input type="hidden" id="brdt" name="brdt" th:value="${user.brdt}">
+                <input type="hidden" id="userId" name="userId" th:value="${user.userId}">
+
+                <div class="table_layout t_tal">
+                    <table>
+                        <caption>회원정보수정 정보 수정 테이블</caption>
+                        <colgroup>
+                            <col style="min-width: 120px;">
+                            <col style="width: auto;">
+                            <col style="min-width: 120px;">
+                            <col style="width: auto;">
+                        </colgroup>
+                        <tbody>
+                        <tr>
+                            <!-- 성명(한글): 읽기 전용 -->
+                            <th scope="row"><label>성명(한글)</label></th>
+                            <td th:text="${user.userNmKorn}">홍길동</td>
+
+                            <!-- 성명(영문): 수정 가능 -->
+                            <th scope="row" class="point"><label for="userNmEng">성명(영문)</label><i class="hidden">필수 입력</i></th>
+                            <td>
+                                <input type="text" id="userNmEng" name="userNmEng"
+                                    title="성명(영문)" class="wp200"
+                                    th:value="${user.userNmEng}">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <!-- 생년월일: 읽기 전용 -->
+                            <th scope="row"><label>생년월일</label></th>
+                            <td colspan="3" th:text="${user.brdt}">
+                                1998.12.23
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <!-- 아이디: 읽기 전용 -->
+                            <th scope="row"><label>아이디</label></th>
+                            <td colspan="3" th:text="${user.userId}">Hojd19!@</td>
+                        </tr>
+
+                        <!-- 비밀번호는 별도 팝업에서 변경하므로 여기선 안다룸 -->
+
+                        <tr>
+                            <th scope="row" class="point"><label for="emlLcal">이메일</label><i class="hidden">필수 입력</i></th>
+                            <td colspan="3">
+                                <div class="flex_col">
+                                    <input type="text" id="emlLcal" name="emlLcal" title="이메일 아이디" class="wp150"
+                                        th:value="${user.emlLcal}">
+                                    @
+                                    <input type="text" id="emlDmn" name="emlDmn" title="이메일 주소" class="wp200"
+                                        th:value="${user.emlDmn}">
+                                    <select id="emlDmnSelect" title="이메일도메인" class="wp200">
+                                        <option value="direct">직접입력</option>
+                                        <option value="naver.com">naver.com</option>
+                                        <option value="daum.net">daum.net</option>
+                                        <option value="gmail.com">gmail.com</option>
+                                        <option value="hanmail.net">hanmail.net</option>
+                                    </select>
+                                    <input type="hidden" id="emlInpTyp" name="emlInpTyp"
+                                        th:value="${user.emlInpTyp != null ? user.emlInpTyp : '직접입력'}">
+                                    <button type="button" id="btn_email_check" class="btn_basic_s">중복확인</button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row" class="point"><label for="mpnoPfx">휴대폰</label><i class="hidden">필수 입력</i></th>
+                            <td colspan="3">
+                                <div class="flex_col">
+                                    <select title="연락처 앞자리" class="wp100" id="mpnoPfx" name="mpnoPfx"
+                                            th:value="${user.mpnoPfx}">
+                                        <option value="010">010</option>
+                                        <option value="011">011</option>
+                                        <option value="017">017</option>
+                                        <option value="016">016</option>
+                                        <option value="018">018</option>
+                                        <option value="019">019</option>
+                                    </select> -
+                                    <input type="text" id="mpnoMid" name="mpnoMid" title="연락처 중간자리" class="wp100"
+                                        th:value="${user.mpnoMid}"> -
+                                    <input type="text" id="mpnoSfx" name="mpnoSfx" title="연락처 뒷자리" class="wp100"
+                                        th:value="${user.mpnoSfx}">
+                                    <button type="button" id="btn_phone_check" class="btn_basic_s">중복확인</button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row" class="point"><label for="user_org_nm">소속기관</label><i class="hidden">필수 입력</i></th>
+                            <td colspan="3">
+                                <div class="flex_col">
+                                    <!-- org_cd에 매핑될 값 -->
+                                    <input type="hidden" id="user_org_no" name="instOid" th:value="${user.instOid}">
+
+                                    <!-- DB org_nm 로 보낼 값 -->
+                                    <input type="hidden" id="instNm" name="instNm" th:value="${user.instNm}">
+
+                                    <!-- 화면 표시용 -->
+                                    <input type="text" id="user_org_nm" title="소속기관" class="wp200" readonly
+                                        th:value="${user.instNm}">
+
+                                    <button id="form_btn_org" class="btn_basic_s" type="button">검색</button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row" class="point"><label for="deptNm">부서</label><i class="hidden">필수 입력</i></th>
+                            <td>
+                                <input type="text" id="deptNm" name="deptNm" title="부서" class="wp200"
+                                    th:value="${user.deptNm}">
+                            </td>
+
+                            <th scope="row" class="point"><label for="jbpsNm">직위</label><i class="hidden">필수 입력</i></th>
+                            <td>
+                                <input type="text" id="jbpsNm" name="jbpsNm" title="직위" class="wp200"
+                                    th:value="${user.jbpsNm}">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row" class="point">이메일 정보수신<i class="hidden">필수 입력</i></th>
+                            <td colspan="3">
+                                <div class="radio-box">
+                                    <span>
+                                        <input type="radio" id="sendEmailY" name="emlRcptnAgreYn" value="Y"
+                                            th:checked="${user.emlRcptnAgreYn == null or user.emlRcptnAgreYn == 'Y'}">
+                                        <label for="sendEmailY">수신허용</label>
+                                    </span>
+                                                        <span>
+                                        <input type="radio" id="sendEmailN" name="emlRcptnAgreYn" value="N"
+                                            th:checked="${user.emlRcptnAgreYn == 'N'}">
+                                        <label for="sendEmailN">수신거부</label>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <span class="scroll_img">스크롤</span>
+                </div>
+
+                <div class="btn_wrap mt20">
+                    <a href="javascript:;" id="btn_change_pwd" class="btn_basic bg_green02 wp100">비밀번호변경</a>
+                    <a href="javascript:;" id="btn_mypage_save" class="btn_basic bg_green02 wp100">수정</a>
+                    <a href="javascript:;" id="btn_mypage_cancel" class="btn_basic bg_gray wp100">취소</a>
+                    <a href="javascript:;" id="btn_mypage_withdraw" class="btn_basic bg_silver wp100">회원탈퇴</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- 비밀번호 변경 모달 프래그먼트 include -->
+    <th:block th:replace="portal/modal/change_pwd :: change_pwd"></th:block>
+</div>
+
+<th:block layout:fragment="main_modal">
+    <th:block th:replace="~{portal/modal/search_org :: search_org}"></th:block>
+</th:block>
+
+<script layout:fragment="main_scripts" th:inline="javascript" type="text/javascript">
+    const mypage01 = {
+
+        state: {
+            isEmailChecked: false, // 이메일 중복확인 통과여부
+            isPhoneChecked: false, // 휴대폰 중복확인 통과여부
+            originalEmail: '', // 초기 이메일 값
+            originalPhone: '', // 초기 휴대폰 번호 값
+        },
+
+        isValidEmail: function (local, domain) {
+            if (!local || !domain) return false;
+            const email = local + "@" + domain;
+            const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return pattern.test(email);
+        },
+
+        // 이메일 중복 확인
+        checkEmailDuplication: async function() {
+            const _this = this;
+            const emlLcal = this.el.emlLcal.value.trim();
+            const emlDmn = this.el.emlDmn.value.trim();
+
+            if (!emlLcal) {
+                uiCommon.fnShowAlertModal("이메일 아이디를 입력하세요.");
+                this.el.emlLcal.focus();
+                return;
+            }
+            if (!emlDmn) {
+                uiCommon.fnShowAlertModal("이메일 도메인을 입력하세요.");
+                this.el.emlDmn.focus();
+                return;
+            }
+
+            // 초기값과 동일한지 확인
+            const currentEmail = emlLcal + '@' + emlDmn;
+
+            if (currentEmail === this.state.originalEmail) {
+                uiCommon.fnShowAlertModal("현재 사용 중인 이메일입니다.");
+                this.state.isEmailChecked = true;
+                return;
+            }
+
+            const userOid = document.getElementById("userOid")?.value;
+            const data = {
+                emlLcal: emlLcal,
+                emlDmn: emlDmn,
+                userOid: userOid
+            };
+
+            try {
+                // true면 사용 가능, false면 중복
+                const available = await API.post("/api/common/portal/user/checkPhone", data);
+                const message = available ? "사용 가능한 이메일입니다." : "이미 사용 중인 이메일입니다.";
+
+                uiCommon.fnShowAlertModal(message, function() {
+                    _this.state.isEmailChecked = available;
+                });
+            } catch (error) {
+                console.error('이메일 중복확인 중 오류 발생:', error);
+                uiCommon.fnShowAlertModal("중복확인 중 오류가 발생했습니다.");
+            }
+        },
+
+        // 휴대폰 중복 확인
+        checkPhoneDuplication: async function() {
+            const _this = this;
+            const mpnoPfx = this.el.mpnoPfx.value.trim();
+            const mpnoMid = this.el.mpnoMid.value.trim();
+            const mpnoSfx = this.el.mpnoSfx.value.trim();
+
+            if (!mpnoPfx || !mpnoMid || !mpnoSfx) {
+                uiCommon.fnShowAlertModal("휴대폰 번호를 모두 입력하세요.");
+                this.el.mpnoMid.focus();
+                return;
+            }
+
+            // 초기값과 동일한지 확인
+            const currentPhone = mpnoPfx + mpnoMid + mpnoSfx;
+            if (currentPhone === this.state.originalPhone) {
+                uiCommon.fnShowAlertModal("현재 사용 중인 휴대폰 번호입니다.");
+                this.state.isPhoneChecked = true;
+                return;
+            }
+
+            const userOid = document.getElementById("userOid")?.value;
+            const data = {
+                mpnoPfx: mpnoPfx,
+                mpnoMid: mpnoMid,
+                mpnoSfx: mpnoSfx,
+                userOid: userOid
+            };
+
+            try {
+                // true면 사용 가능, false면 중복
+                const available = await API.post("/api/common/portal/user/checkPhone", data);
+                const message = available ? "사용 가능한 휴대폰 번호입니다." : "이미 사용 중인 휴대폰 번호입니다.";
+
+                uiCommon.fnShowAlertModal(message, function() {
+                    _this.state.isPhoneChecked = available;
+                });
+            } catch (error) {
+                console.error('휴대폰 중복확인 중 오류 발생:', error);
+                uiCommon.fnShowAlertModal("중복확인 중 오류가 발생했습니다.");
+            }
+        },
+
+        init: async function () {
+            this.cacheEls();
+            this.initEvent();
+            this.showResultMessage();
+            this.storeOriginalValues(); // 초기값 저장
+        },
+
+        storeOriginalValues: function() {
+            // 초기 이메일과 휴대폰 번호를 저장 (중복 체크 스킵을 위해)
+            const emlLcal = document.getElementById("emlLcal")?.value || '';
+            const emlDmn = document.getElementById("emlDmn")?.value || '';
+            const mpnoPfx = document.getElementById("mpnoPfx")?.value || '';
+            const mpnoMid = document.getElementById("mpnoMid")?.value || '';
+            const mpnoSfx = document.getElementById("mpnoSfx")?.value || '';
+
+            this.state.originalEmail = emlLcal + '@' + emlDmn;
+            this.state.originalPhone = mpnoPfx + mpnoMid + mpnoSfx;
+
+            // 초기값과 동일하므로 체크 완료로 설정
+            this.state.isEmailChecked = true;
+            this.state.isPhoneChecked = true;
+        },
+
+        cacheEls: function () {
+            this.el = {
+                formEl: document.getElementById("mypageForm"),
+                btnSave: document.getElementById("btn_mypage_save"),
+                btnCancel: document.getElementById("btn_mypage_cancel"),
+                btnOrg: document.getElementById("form_btn_org"),
+                btnWithdraw: document.getElementById("btn_mypage_withdraw"),
+                btnEmailCheck: document.getElementById("btn_email_check"),
+                btnPhoneCheck: document.getElementById("btn_phone_check"),
+                emlLcal: document.getElementById("emlLcal"),
+                emlDmn: document.getElementById("emlDmn"),
+                emlDmnSelect: document.getElementById("emlDmnSelect"),
+                mpnoPfx: document.getElementById("mpnoPfx"),
+                mpnoMid: document.getElementById("mpnoMid"),
+                mpnoSfx: document.getElementById("mpnoSfx"),
+            };
+        },
+
+        showResultMessage: function () {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const result = params.get("result");
+
+                if (result === "success") {
+                    uiCommon.fnShowAlertModal("회원정보가 성공적으로 수정되었습니다.");
+                } else if (result === "error") {
+                    uiCommon.fnShowAlertModal("회원정보 수정 중 오류가 발생했습니다. 다시 시도해 주세요.");
+                }
+
+                if (result) {
+                    params.delete("result");
+                    const newQuery = params.toString();
+                    const newUrl = window.location.pathname + (newQuery ? "?" + newQuery : "");
+                    window.history.replaceState({}, "", newUrl);
+                }
+            } catch (e) {
+                console.error("showResultMessage error", e);
+            }
+        },
+
+        /* ---------------------------
+         * 이벤트 바인딩
+         * --------------------------- */
+        initEvent: function () {
+            const _this = this;
+            const el = this.el;
+
+            // 저장 버튼(회원정보 저장)
+            if (el.btnSave && el.formEl) {
+                el.btnSave.addEventListener("click", async function (e) {
+                    e.preventDefault();
+
+                    if (!_this.validate()) return;
+
+                    el.formEl.submit();
+                });
+            }
+
+            // 취소
+            if (el.btnCancel) {
+                el.btnCancel.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    window.location.href = contextPath + "/main";
+                });
+            }
+
+            // 회원탈퇴
+            if (el.btnWithdraw) {
+                el.btnWithdraw.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    window.location.href = contextPath + "/page/mypage02";
+                });
+            }
+
+            // 소속기관 검색
+            if (el.btnOrg) {
+                el.btnOrg.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    if (typeof search_org !== "undefined" && search_org.initModal) {
+                        search_org.initModal();
+                    }
+                });
+            }
+
+            // 비밀번호 변경
+            const btnChangePwd = document.getElementById("btn_change_pwd");
+            if (btnChangePwd) {
+                btnChangePwd.addEventListener("click", function () {
+                    if (typeof change_pwd !== "undefined") {
+                        change_pwd.initModal();
+                    }
+                });
+            }
+
+            // 이메일 중복 확인 버튼
+            if (el.btnEmailCheck) {
+                el.btnEmailCheck.addEventListener("click", async function(e) {
+                    e.preventDefault();
+                    await _this.checkEmailDuplication();
+                });
+            }
+
+            // 휴대폰 중복 확인 버튼
+            if (el.btnPhoneCheck) {
+                el.btnPhoneCheck.addEventListener("click", async function(e) {
+                    e.preventDefault();
+                    await _this.checkPhoneDuplication();
+                });
+            }
+
+            // 이메일 도메인 선택 시 자동 입력
+            if (el.emlDmnSelect) {
+                el.emlDmnSelect.addEventListener("change", function() {
+                    const value = this.value;
+                    if (value === "direct") {
+                        el.emlDmn.value = "";
+                        el.emlDmn.readOnly = false;
+                    } else {
+                        el.emlDmn.value = value;
+                        el.emlDmn.readOnly = true;
+                    }
+                    // 이메일 변경되면 중복 체크 다시 해야 함
+                    _this.state.isEmailChecked = false;
+                });
+            }
+
+            // 이메일 입력 필드 변경 시 중복 체크 플래그 리셋
+            if (el.emlLcal) {
+                el.emlLcal.addEventListener("input", function() {
+                    _this.state.isEmailChecked = false;
+                });
+            }
+            if (el.emlDmn) {
+                el.emlDmn.addEventListener("input", function() {
+                    _this.state.isEmailChecked = false;
+                });
+            }
+
+            // 휴대폰 번호 입력 필드 변경 시 중복 체크 플래그 리셋
+            if (el.mpnoPfx) {
+                el.mpnoPfx.addEventListener("change", function() {
+                    _this.state.isPhoneChecked = false;
+                });
+            }
+            if (el.mpnoMid) {
+                el.mpnoMid.addEventListener("input", function() {
+                    _this.state.isPhoneChecked = false;
+                });
+            }
+            if (el.mpnoSfx) {
+                el.mpnoSfx.addEventListener("input", function() {
+                    _this.state.isPhoneChecked = false;
+                });
+            }
+        },
+
+        /* ---------------------------
+         * 기존 validate는 그대로 사용
+         * --------------------------- */
+        validate: function () {
+            const userNmEng   = document.getElementById("userNmEng");
+            const emlLcal   = document.getElementById("emlLcal");
+            const emlDmn     = document.getElementById("emlDmn");
+            const mpnoMid    = document.getElementById("mpnoMid");
+            const mpnoSfx    = document.getElementById("mpnoSfx");
+            const instNm      = document.getElementById("user_org_nm");
+            const sendEmailY = document.getElementById("sendEmailY");
+            const sendEmailN = document.getElementById("sendEmailN");
+
+            if (!userNmEng.value.trim()) {
+                uiCommon.fnShowAlertModal("성명(영문)을 입력해 주세요.");
+                userNmEng.focus();
+                return false;
+            }
+
+            if (!emlLcal.value.trim()) {
+                uiCommon.fnShowAlertModal("이메일 아이디를 입력해 주세요.");
+                emlLcal.focus();
+                return false;
+            }
+
+            if (!emlDmn.value.trim()) {
+                uiCommon.fnShowAlertModal("이메일 도메인을 입력하거나 선택해 주세요.");
+                emlDmn.focus();
+                return false;
+            }
+
+            if (!this.isValidEmail(emlLcal.value.trim(), emlDmn.value.trim())) {
+                uiCommon.fnShowAlertModal("이메일 형식이 올바르지 않습니다.");
+                emlLcal.focus();
+                return false;
+            }
+
+            // 이메일 중복 체크 확인
+            if (!this.state.isEmailChecked) {
+                uiCommon.fnShowAlertModal("이메일 중복확인을 해주세요.");
+                return false;
+            }
+
+            if (!mpnoMid.value.trim() || !mpnoSfx.value.trim()) {
+                uiCommon.fnShowAlertModal("휴대폰 번호를 모두 입력해 주세요.");
+                (!mpnoMid.value.trim() ? mpnoMid : mpnoSfx).focus();
+                return false;
+            }
+
+            // 휴대폰 중복 체크 확인
+            if (!this.state.isPhoneChecked) {
+                uiCommon.fnShowAlertModal("휴대폰 번호 중복확인을 해주세요.");
+                return false;
+            }
+
+            if (!instNm.value.trim()) {
+                uiCommon.fnShowAlertModal("소속기관을 선택해 주세요.");
+                return false;
+            }
+
+            if (!sendEmailY.checked && !sendEmailN.checked) {
+                uiCommon.fnShowAlertModal("이메일 정보수신 여부를 선택해 주세요.");
+                sendEmailY.focus();
+                return false;
+            }
+
+            return true;
+        },
+        
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        mypage01.init();
+    });
+
+</script>
+</body>
+</html>

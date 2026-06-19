@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>메일관리 > 발송이력 > 발송이력 상세</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div class="sub_cont_wrap">
+        <div class="table_layout02">
+            <table>
+                <caption>발송이력 상세</caption>
+                <colgroup>
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                    <col style="width: 150px;">
+                    <col style="width: auto;">
+                </colgroup>
+                <tbody>
+                <tr>
+                    <th scope="row">수신 계정</th>
+                    <td colspan="3" id="admin902_1_email"></td>
+                </tr>
+                <tr>
+                    <th scope="row">아이디</th>
+                    <td id="admin902_1_userId"></td>
+                    <th scope="row" class="bl">성명</th>
+                    <td id="admin902_1_userNm"></td>
+                </tr>
+                <tr>
+                    <th scope="row">제목</th>
+                    <td colspan="3" id="admin902_1_title"></td>
+                </tr>
+                <tr>
+                    <th scope="row">발송일시</th>
+                    <td colspan="3" id="admin902_1_sendDt"></td>
+                </tr>
+                <tr>
+                    <th scope="row">내용</th>
+                    <td colspan="3" id="admin902_1_content"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="btn_wrap">
+            <a href="javascript:;" id="admin902_1_btn_list" class="btn_basic line_type02">목록</a>
+        </div>
+    </div>
+</div>
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin902_1 = {
+
+        /**
+         * 상태
+         */
+        state: {
+            histData: null,             // 이메일 발송이력 상세 데이터
+            emllSndngHstryOid: null       // 이메일 발송이력 번호
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: function () {
+            // 이벤트 바인딩
+            this.initEvent();
+
+            // URL에서 emllSndngHstryOid 추출 및 데이터 조회
+            this.getData();
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 목록 버튼 클릭
+            document.getElementById("admin902_1_btn_list").addEventListener("click", function (e) {
+                e.preventDefault();
+                _this.fnGoToListPage();
+            });
+        },
+
+        /**
+         * 이메일 발송이력 상세 데이터 조회
+         */
+        getData: async function () {
+            const params = new URLSearchParams(window.location.search);
+            const emllSndngHstryOid = params.get("emllSndngHstryOid");
+
+            if (!emllSndngHstryOid) {
+                uiCommon.fnShowAlertModal('이메일 발송이력 조회에 실패했습니다.', () => this.fnGoToListPage());
+                return;
+            }
+
+            this.state.emllSndngHstryOid = Number(emllSndngHstryOid);
+
+            try {
+                const response = await API.get('/api/admin/admin902/select?emllSndngHstryOid=' + emllSndngHstryOid);
+
+                this.state.histData = response;
+                this.renderData();
+            } catch (error) {
+                console.error('이메일 발송이력 조회 실패:', error);
+            }
+        },
+
+        /**
+         * 데이터 렌더링
+         */
+        renderData: function () {
+            const data = this.state.histData;
+
+            if (!data) {
+                return;
+            }
+
+            // 수신 계정
+            document.getElementById('admin902_1_email').textContent = common.joinEmail(data.emlLcal, data.emlDmn) || '';
+            // 아이디
+            document.getElementById('admin902_1_userId').textContent = data.userId || '-';
+            // 성명
+            document.getElementById('admin902_1_userNm').textContent = data.userNm || '-';
+            // 제목
+            document.getElementById('admin902_1_title').textContent = data.emlTmpltTtl || '';
+            // 발송일시
+            document.getElementById('admin902_1_sendDt').textContent = common.formatDateTime(data.sndngDt) || '';
+            // 내용
+            document.getElementById('admin902_1_content').innerHTML = data.emlTmpltCn || '';
+        },
+
+        /**
+         * 페이지 이동 - 이메일 발송이력 목록
+         */
+        fnGoToListPage: function () {
+            window.location.href = contextPath + '/admin/page/admin902';
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        admin902_1.init();
+    });
+</script>
+</body>
+</html>

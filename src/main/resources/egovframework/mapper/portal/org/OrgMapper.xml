@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="egovframework.portal.org.mapper.OrgMapper">
+    <!-- 총 개수 -->
+    <select id="selectOrgListCount"
+            parameterType="egovframework.portal.org.domain.OrgDTO"
+            resultType="int">
+        SELECT COUNT(0)
+        FROM ${schema}.inst
+        <where>
+            <if test="instOid != null">
+                AND inst_oid = #{instOid}
+            </if>
+            <if test="instNm != null and instNm != ''">
+                AND inst_nm LIKE CONCAT('%', #{instNm}, '%')
+            </if>
+            <if test="brno != null and brno != ''">
+                AND brno = #{brno}
+            </if>
+            <if test="rprsvNm != null and rprsvNm != ''">
+                AND rprsv_nm LIKE CONCAT('%', #{rprsvNm}, '%')
+            </if>
+
+            <!-- 전화번호 검색 -->
+            <if test="(telnoPfx != null and telnoPfx != '') or (telnoMid != null and telnoMid != '') or (telnoSfx != null and telnoSfx != '')">
+                AND (
+                <trim prefixOverrides="OR">
+                    <if test="telnoPfx != null and telnoPfx != ''">
+                        telno_pfx = #{telnoPfx}
+                    </if>
+                    <if test="telnoMid != null and telnoMid != ''">
+                        OR telno_mid = #{telnoMid}
+                    </if>
+                    <if test="telnoSfx != null and telnoSfx != ''">
+                        OR telno_sfx = #{telnoSfx}
+                    </if>
+                </trim>
+                )
+            </if>
+
+            <!-- 팩스번호 검색 -->
+            <if test="(faxPfx != null and faxPfx != '') or (faxMid != null and faxMid != '') or (faxSfx != null and faxSfx != '')">
+                AND (
+                <trim prefixOverrides="OR">
+                    <if test="faxPfx != null and faxPfx != ''">
+                        FAX_PFX = #{faxPfx}
+                    </if>
+                    <if test="faxMid != null and faxMid != ''">
+                        OR FAX_MID = #{faxMid}
+                    </if>
+                    <if test="faxSfx != null and faxSfx != ''">
+                        OR FAX_SFX = #{faxSfx}
+                    </if>
+                </trim>
+                )
+            </if>
+
+            <if test="zip != null and zip != ''">
+                AND zip = #{zip}
+            </if>
+
+            <!-- 주소 검색 -->
+            <if test="addr != null and addr != ''">
+                AND (
+                ADDR     LIKE CONCAT('%', #{addr}, '%')
+                OR daddr LIKE CONCAT('%', #{addr}, '%')
+                )
+            </if>
+
+            AND USE_YN = 'Y'
+        </where>
+    </select>
+
+
+    <!-- 목록 조회 (포털용, 페이징) -->
+    <select id="selectOrgList"
+            parameterType="egovframework.portal.org.domain.OrgDTO"
+            resultType="egovframework.portal.org.domain.OrgDTO">
+
+        SELECT
+        inst_oid,
+        inst_nm,
+        brno,
+        rprsv_nm,
+        telno_pfx,
+        telno_mid,
+        telno_sfx,
+        FAX_PFX,
+        FAX_MID,
+        FAX_SFX,
+        zip,
+        ADDR,
+        daddr,
+        reg_id,
+        REG_DT,
+        mdfcn_id,
+        mdfcn_dt,
+        USE_YN
+        FROM ${schema}.inst
+        <where>
+            <if test="instNm != null and instNm != ''">
+                AND inst_nm LIKE CONCAT('%', #{instNm}, '%')
+            </if>
+            AND USE_YN = 'Y'
+        </where>
+        ORDER BY inst_nm ASC
+    </select>
+
+    <!--기관 등록-->
+    <insert id="insertOrg"
+            parameterType="egovframework.portal.org.domain.OrgDTO"
+            useGeneratedKeys="true"
+            keyProperty="orgNo"
+            keyColumn="inst_oid">
+        INSERT INTO ${schema}.inst(
+                                      inst_oid
+                                    , inst_nm
+                                    , brno
+                                    , rprsv_nm
+                                    , telno_pfx
+                                    , telno_mid
+                                    , telno_sfx
+                                    , FAX_PFX
+                                    , FAX_MID
+                                    , FAX_SFX
+                                    , zip
+                                    , ADDR
+                                    , daddr
+                                    , reg_id
+                                    , REG_DT
+                                    , mdfcn_id
+                                    , mdfcn_dt
+                                    , USE_YN
+        )
+        VALUES (
+                 #{instOid}
+               , #{instNm}
+               , #{brno}
+               , #{rprsvNm}
+               , #{telnoPfx}
+               , #{telnoMid}
+               , #{telnoSfx}
+               , #{faxPfx}
+               , #{faxMid}
+               , #{faxSfx}
+               , #{zip}
+               , #{addr}
+               , #{daddr}
+               , #{regId}
+               , now()
+               , #{mdfcnId}
+               , now()
+               , #{useYn}
+               )
+    </insert>
+
+    <!--사업자등록번호로 기관 조회-->
+    <select id="selectByBrno" parameterType="String" resultType="egovframework.portal.org.domain.OrgDTO">
+        SELECT
+            inst_oid
+             , inst_nm
+             , brno
+             , rprsv_nm
+             , telno_pfx
+             , telno_mid
+             , telno_sfx
+             , FAX_PFX
+             , FAX_MID
+             , FAX_SFX
+             , zip
+             , ADDR
+             , daddr
+             , reg_id
+             , REG_DT
+             , mdfcn_id
+             , mdfcn_dt
+             , USE_YN
+        FROM
+            ${schema}.inst
+        WHERE brno = #{brno}
+          AND USE_YN = 'Y'
+    </select>
+
+</mapper>

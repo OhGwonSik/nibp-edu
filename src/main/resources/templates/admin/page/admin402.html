@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>수강자관리 > 수료증</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div layout:fragment="admin_content" class="right_wrap">
+    <div id="admin402SearchWrap" class="search_wrap">
+        <ul>
+            <li>
+                <label for="eduTrgtCd">교육종류</label>
+                <select id="eduTrgtCd"></select>
+            </li>
+            <li>
+                <label for="lab_06">교육명</label>
+                <input type="text" name="" id="lab_06" placeholder="" value="" title="교육명">
+            </li>        
+            <li>
+                <label for="datepicker2">교육일</label>
+                <div class="flex_col"><span class="datepicker"><input type="text" placeholder="시작일" id="datepicker2" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span> ~ <span class="datepicker"><input type="text" placeholder="종료일" id="datepicker3" class="datepick"><img class="ui-datepicker-trigger" th:src="@{/admin/images/ico_date.png}" alt="선택" title="선택"></span></div>
+            </li>
+            <li>
+                <label for="lab_01">성명</label>
+                <input type="text" name="" id="lab_01" placeholder="" value="" title="성명">
+            </li>
+        </ul>
+        <div class="s_wrap"><a id="admin402SearchBtn" class="btn_search" href="javascript:;"><span>검색</span></a></div>
+    </div>
+    <hr class="h_bg_type">
+    <div class="sub_cont_wrap">
+        <div class="table_desc">
+            <p>총 <strong id="total_count"></strong>건</p>
+            <div class="table_top_btn">
+                <a href="javascript:;" id="admin402_btn_send_mail" class="btn_basic bg_type01">알람보내기</a>
+                <a href="javascript:;" id="admin402KdcaExlDownBtn" class="btn_basic bg_type01">질병관리청 제출파일</a>
+                <a href="javascript:;" id="admin402exlDownBtn" class="s_btn_basic download"><span>엑셀 다운로드</span></a>
+            </div>
+        </div>
+        <div class="table_layout02 list_type mb20 big_table">
+            <table>
+                <caption>회원목록</caption>
+                <colgroup>
+                    <col style="width: 60px;">
+                    <!-- <col style="width: 60px;"> -->
+                    <col style="width: 100px;">
+                    <col style="width: 100px;">
+                    <col style="width: 100px;">
+                    <col style="width: 120px;">
+                    <col style="width: 200px;">
+                    <col style="width: 100px;">
+                    <col style="width: auto;">
+                    <col style="width: 140px;">
+                    <col style="width: 140px;">
+                    <col style="width: 160px;">
+                    <col style="width: 140px;">
+                    <col style="width: 100px;">
+                    <col style="width: 80px;">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col"><input type="checkbox" id="all_check"></th>
+                    <!-- <th scope="col">번호</th> -->
+                    <th scope="col">아이디</th>
+                    <th scope="col">성명</th>
+                    <th scope="col">생년월일</th>
+                    <th scope="col">휴대폰</th>
+                    <th scope="col">교육기관명</th>
+                    <th scope="col">교육방법</th>
+                    <th scope="col">교육과정명</th>
+                    <th scope="col">교육시작일</th>
+                    <th scope="col">교육종료일</th>
+                    <th scope="col">수료번호</th>
+                    <th scope="col">이수증 발급일</th>
+                    <th scope="col">종사자구분</th>
+                    <th scope="col">겸직여부</th>
+                </tr>
+                </thead>
+                <tbody id="certificate_list_container"></tbody>
+            </table>
+            <span class="scroll_img">스크롤</span>
+        </div>
+        <div id="paging_wrap" class="paging_wrap">
+            <a href="javascript:" class="first page_first">첫 페이지</a>
+            <a href="javascript:" class="previous page_prev">전 페이지</a>
+            <div class="namber pagination_container"></div>
+            <a href="javascript:" class="next page_next">다음 페이지</a>
+            <a href="javascript:" class="last page_last">끝 페이지</a>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="admin_modal">
+    <th:block th:replace="~{admin/modal/select_template :: select_template}"></th:block>
+</th:block>
+<!--TODO : 겸직여부 컬럼 추가 후 수정 필요-->
+<script layout:fragment="scripts" th:inline="javascript" type="text/javascript">
+    let admin402 = {
+
+        /**
+         * 상수
+         */
+        CODE_API_URL: '/api/common/code/grpCd/list',
+        SELECTED_GCODE: 'EDU_CATEGORY_TYPE',
+
+        /**
+         * 상태
+         */
+        state: {
+            all: [],        // 전체 목록
+            filtered: [],   // 필터 적용된 목록
+            pageIndex: 1,
+            pageSize: 10,
+            total: 0,
+            pages: 0,
+            totalPages: 0,
+
+            //  교육종류 공통코드용
+            eduTargetCodes: [],
+            eduTrgtCd: /*[[${param.eduTrgtCd != null ? param.eduTrgtCd[0] : 'ALL'}]]*/ 'ALL'
+        },
+
+        /**
+         * 초기 로드
+         */
+        init: async function () {
+            const _this = this;
+
+            // 교육일 시작일 datepicker 초기화
+            uiCommon.datepicker.init('#datepicker2', {
+                onSelect: async function(selectedDate) {
+                    // 시작일 선택 시 종료일의 최소 날짜를 시작일로 설정
+                    $('#datepicker3').datepicker('option', 'minDate', selectedDate);
+
+                    // 종료일이 이미 선택되어 있고 시작일보다 빠른 경우 경고
+                    const endDate = $('#datepicker3').val();
+                    if (endDate && selectedDate > endDate) {
+                        uiCommon.fnShowAlertModal('시작일은 종료일보다 빨라야 합니다.', function() {
+                            $('#datepicker2').val('');
+                        });
+                    }
+                    // 교육일 종료일 변경 시 자동 조회 + URL 동기화
+                    _this.state.pageIndex = 1;
+                    await _this.search();
+                }
+            });
+
+            // 교육일 종료일 datepicker 초기화
+            uiCommon.datepicker.init('#datepicker3', {
+                onSelect: async function(selectedDate) {
+                    // 종료일 선택 시 시작일의 최대 날짜를 종료일로 설정
+                    $('#datepicker2').datepicker('option', 'maxDate', selectedDate);
+
+                    // 시작일이 이미 선택되어 있고 종료일보다 늦은 경우 경고
+                    const startDate = $('#datepicker2').val();
+                    if (startDate && startDate > selectedDate) {
+                        uiCommon.fnShowAlertModal('종료일은 시작일보다 늦어야 합니다.', function() {
+                            $('#datepicker3').val('');
+                        });
+                    }
+
+                    // 교육일 종료일 변경 시 자동 조회 + URL 동기화
+                    _this.state.pageIndex = 1;
+                    await _this.search();
+                }
+            });    
+
+            const saved = SearchState.restoreForm('admin402', '#admin402SearchWrap');
+            if (saved) {
+                this.state.pageIndex = saved._extra.pageIndex || 1;
+            }
+
+            //  1) 교육종류(공통코드) 로드 → 셀렉트 렌더링 → 이벤트 바인딩 → 초기조회(선택)
+            try {
+                await _this.getCodeData();
+                _this.renderEduTargetSelect();
+
+                _this.initEvent();
+
+                //  URL에 eduTargetCd가 있거나, ALL로 기본조회하고 싶으면 아래 주석 해제
+                await _this.search();
+            } catch (e) {
+                console.error(e);
+                uiCommon.fnShowAlertModal('교육종류 코드 로딩 중 오류가 발생했습니다.');
+            }
+        },
+
+        /**
+         *  교육종류 공통코드 조회
+         */
+        getCodeData: async function () {
+            const params = { grpCd: this.SELECTED_GCODE };
+            const list = await API.get(this.CODE_API_URL, params);
+            this.state.eduTargetCodes = Array.isArray(list) ? list : [];
+            return this.state.eduTargetCodes;
+        },
+
+        /**
+         *  교육종류 select 렌더링 (ALL + 공통코드)
+         */
+        renderEduTargetSelect: function () {
+            const sel = document.getElementById('eduTrgtCd');
+            if (!sel) return;
+
+            const current = this.state.eduTrgtCd ?? '';
+
+            // ALL
+            let html = `<option value="">전체</option>`;
+
+            // 공통코드 (GEN/EMB/BIO/ETC)
+            this.state.eduTargetCodes.forEach(code => {
+                const val = code.cdVal;
+                const nm = code.cdNm;
+                html += `<option value="${val}">${nm}</option>`;
+            });
+            sel.innerHTML = html;
+
+            // 현재값 반영 (파라미터 값이 코드에 없으면 ALL로)
+            const exists = Array.from(sel.options).some(o => o.value === current);
+            sel.value = exists ? current : '';
+            this.state.eduTrgtCd = sel.value;
+        },
+
+        /**
+         *  URL 파라미터 동기화
+         */
+        updateUrlEduTarget: function () {
+            try {
+                const url = new URL(window.location.href);
+                const cd = this.state.eduTrgtCd; // 그대로 사용
+
+                if (!cd || cd === 'ALL') url.searchParams.delete('eduTrgtCd');
+                else url.searchParams.set('eduTrgtCd', cd);
+
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {
+                console.error('updateUrlEduTarget error', e);
+            }
+        },
+
+        /**
+         * 이벤트 바인딩
+         */
+        initEvent: function () {
+            const _this = this;
+
+            // 검색 버튼 클릭
+            $("#admin402SearchBtn").off("click").on("click", async function (e) {
+                e.preventDefault();
+
+                _this.state.pageIndex = 1;
+                await _this.search();
+            });
+
+
+            //  교육종류 변경 시 자동 조회 + URL 동기화
+            $("#eduTrgtCd").off("change").on("change", async function () {
+                _this.state.pageIndex = 1;
+                _this.state.eduTrgtCd = $(this).val() || ''; // 빈값 유지
+                _this.updateUrlEduTarget();
+
+                await _this.search();
+            });
+
+            // 검색영역 전체 엔터 이벤트
+            document.getElementById("admin402SearchWrap").addEventListener('keydown', async e => {
+                if(e.key !== 'Enter') {
+                    return;
+                }
+                if (e.target.matches('input[type="text"], select')) {
+                    e.preventDefault();
+                    _this.state.pageIndex = 1;
+                    await _this.search();
+                }
+            });
+            // 검색영역 변경 이벤트
+            document.getElementById("admin402SearchWrap").addEventListener('change', async e => {
+                if (e.target.matches('select, input[type="radio"]') && e.target.id !== "eduTrgtCd") { // 예외처리
+                    e.preventDefault();
+                    _this.state.pageIndex = 1;
+                    await _this.search();
+                }
+            });
+
+            // 알람보내기 버튼 클릭
+            document.querySelector("#admin402_btn_send_mail").addEventListener("click", async function (e) {
+                e.preventDefault();
+
+                // 체크된 항목 찾기
+                const checkedItems = document.querySelectorAll(".row_check:checked");
+
+                if (checkedItems.length === 0) {
+                    uiCommon.fnShowAlertModal('메일을 발송할 대상을 선택해주세요.');
+                    return;
+                }
+
+                // crclmAplyOid 수집
+                const applyNos = Array.from(checkedItems).map(item => item.dataset.id);
+
+                try {
+                    // 수신자 정보 조회
+                    const recipients = await API.post('/api/admin/admin402/certificate/select-user-info', applyNos);
+
+                    // 모달 열기
+                    selectTemplate.initModal(recipients);
+                } catch (error) {
+                    console.error('수신자 조회 실패:', error);
+                }
+            });
+
+            // 엑셀 다운로드 버튼 클릭
+            $("#admin402exlDownBtn").off("click").on("click", async function (e) {
+                e.preventDefault();
+                
+                const eduTrgtCd = $('#eduTrgtCd').val() || '';
+                const crclmBgngDt = document.querySelector("#datepicker2").value.trim();
+                const crclmEndDt = document.querySelector("#datepicker3").value.trim();
+
+                const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                    title: '엑셀 다운로드 요청',
+                    defaultValue: '',
+                    placeholder: '사유 입력',
+                });
+
+                
+                // 취소 시 조용히 종료
+                if (reason === null) {
+                    return;
+                }
+
+                // 빈 값 체크
+                if (reason.trim() === '') {
+                    uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                    return;
+                }
+
+                // 2자 미만 체크
+                if (reason.trim().length < 2) {
+                    uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                    return;
+                }
+                const params = {
+                    pageId: 'admin402',
+                    eduTrgtCd: (eduTrgtCd !== 'ALL') ? eduTrgtCd : '',
+                    userNm: document.querySelector("#lab_01").value.trim(),
+                    crclmBgngDt: (crclmBgngDt && crclmBgngDt !== "시작일") ? crclmBgngDt : "",
+                    crclmEndDt: (crclmEndDt && crclmEndDt !== "종료일") ? crclmEndDt : "",
+                    crclmNm: document.querySelector("#lab_06").value.trim(),
+                    reason: reason
+                };
+
+                try{
+                    await API.excelDownload('/api/admin/admin402/certificate/excel/export', params);
+                } catch(err) {
+                    console.error(err);
+                    uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+                }
+            });
+
+            // 질병청 제출용 엑셀
+            $("#admin402KdcaExlDownBtn").off("click").on("click", async function (e) {
+                e.preventDefault();
+                
+                const eduTrgtCd = $('#eduTrgtCd').val();
+                if (!eduTrgtCd) {
+                    uiCommon.fnShowAlertModal('교육종류를 먼저 선택해주세요.');
+                    return;
+                }
+                
+                const crclmBgngDt = document.querySelector("#datepicker2").value.trim();
+                const crclmEndDt = document.querySelector("#datepicker3").value.trim();
+                const reason = await uiCommon.fnShowPromptModal('엑셀 다운로드 받으시겠습니까?', {
+                    title: '엑셀 다운로드 요청',
+                    defaultValue: '',
+                    placeholder: '사유 입력',
+                });
+
+                
+                // 취소 시 조용히 종료
+                if (reason === null) {
+                    return;
+                }
+
+                // 빈 값 체크
+                if (reason.trim() === '') {
+                    uiCommon.fnShowAlertModal('사유는 필수 입니다.');
+                    return;
+                }
+
+                // 2자 미만 체크
+                if (reason.trim().length < 2) {
+                    uiCommon.fnShowAlertModal('사유는 2자 이상 입력해주세요.');
+                    return;
+                }
+
+                const params = {
+                    pageId: 'admin402',
+                    eduTrgtCd: (eduTrgtCd !== 'ALL') ? eduTrgtCd : '',
+                    userNm: document.querySelector("#lab_01").value.trim(),
+                    crclmBgngDt: (crclmBgngDt && crclmBgngDt !== "시작일") ? crclmBgngDt : "",
+                    crclmEndDt: (crclmEndDt && crclmEndDt !== "종료일") ? crclmEndDt : "",
+                    crclmNm: document.querySelector("#lab_06").value.trim(),
+                    reason: reason
+                };
+
+                try{
+                    await API.excelDownload('/api/admin/admin402/certificate/excel-kdca/export', params);
+                } catch(err) {
+                    console.error(err);
+                    uiCommon.fnShowAlertModal("[error] : " + err, () => uiCommon.fnHideAlertModal());
+                }
+            })
+
+            // 전체 체크박스
+            document.querySelector("#all_check").addEventListener("click", (e) => {
+                const checked = e.target.checked;
+                document.querySelectorAll(".row_check").forEach(chk => {
+                    chk.checked = checked;
+                });
+            });
+
+            // 개별 체크박스 클릭 시 전체 체크박스 상태 업데이트
+            document.querySelector("#certificate_list_container").addEventListener("change", function (e) {
+                if (e.target.classList.contains("row_check")) {
+                    const allCheckboxes = document.querySelectorAll(".row_check");
+                    const checkedCheckboxes = document.querySelectorAll(".row_check:checked");
+                    const headerCheckbox = document.querySelector("thead input[type='checkbox']");
+
+                    headerCheckbox.checked = allCheckboxes.length === checkedCheckboxes.length && allCheckboxes.length > 0;
+                }
+            });
+        },
+
+        /**
+         * 페이지네이션 렌더링
+         */
+         renderPagination: function () {
+       	    const _this = this;
+       	    
+       	    uiCommon.pagination.render({
+       	        currentPage: _this.state.pageIndex,
+       	     	totalPages: _this.state.pages,
+       	        onPageChange: async function(page) {
+       	            _this.state.pageIndex = page;
+       	            await _this.search();
+       	        }
+       	    });
+       	},
+
+        /**
+         * 메인 테이블 렌더링
+         */
+        renderTable: function () {
+            const $tbody = $("#certificate_list_container");
+
+            const list = this.state.all;
+
+            if (list.length === 0) {
+                $tbody.html('<tr><td colspan="15" class="tac">조회된 결과가 없습니다.</td></tr>');
+                $('#total_count').text(0);
+                return;
+            }
+
+            let html = '';
+            $.each(list, function (_, item) {
+                html += `
+                    <tr>
+                        <td class="tac">
+                            <input type="checkbox" class="row_check" data-id="${item.crclmAplyOid}">
+                        </td>
+                        <td class="tac">
+                            <a href="#" class="a_link cert_link" data-id="${item.prdocNo}">
+                               ${item.userId}
+                            </a>
+                        </td>
+                        <td class="tac">
+                            <a href="#" class="a_link cert_link" data-id="${item.prdocNo}">
+                               ${item.userNm}
+                            </a>
+                        </td>
+                        <td class="tac">${common.formatDate(item.brdt)}</td>
+                        <td class="tac">${item.mpno}</td>
+                        <td class="tac">${item.hstInstNm}</td>
+                        <td class="tac">${item.eduMthdNm}</td>
+                        <td class="tal">${item.crclmNm}</td>
+                        <td class="tac">${item.crclmBgngDt}</td>
+                        <td class="tac">${item.crclmEndDt}</td>
+                        <td class="tac">${item.prdocNo}</td>
+                        <td class="tac">${item.issuDt}</td>
+                        <td class="tac">${item.userType}</td>
+                        <td class="tac">${item.multiRoleYn || '-'}</td>
+                    </tr>
+                `;
+            });
+            $tbody.html(html);
+
+            $('#total_count').text(this.state.total);
+
+            // 아이디/성명 클릭시 이수증 출력
+            $(".cert_link").off("click").on("click", function (e) {
+                e.preventDefault();
+                const prdocNo = e.target.dataset.id
+                API.reportPrint({ prdocNo }, "admin402", "/api/admin/admin402/certificate/report");
+            });
+        },
+
+        /**
+         * 검색
+         */
+        search: async function () {
+            SearchState.saveForm('admin402', '#admin402SearchWrap', { pageIndex: this.state.pageIndex });
+        	const eduTrgtCd = $('#eduTrgtCd').val() || '';
+            this.state.eduTrgtCd = eduTrgtCd;
+            const crclmBgngDt = document.querySelector("#datepicker2").value.trim();
+            const crclmEndDt = document.querySelector("#datepicker3").value.trim();
+            
+            const params = {
+                page: this.state.pageIndex,
+                size: this.state.pageSize,
+                eduTrgtCd: (eduTrgtCd && eduTrgtCd !== 'ALL') ? eduTrgtCd : '',
+                userNm: document.querySelector("#lab_01").value.trim(),
+                crclmBgngDt: (crclmBgngDt && crclmBgngDt !== "시작일") ? crclmBgngDt : "",
+                crclmEndDt: (crclmEndDt && crclmEndDt !== "종료일") ? crclmEndDt : "",
+                crclmNm: document.querySelector("#lab_06").value.trim()
+            };
+
+            const data = await API.get(`/api/admin/admin402/certificate/list`, params);
+
+            this.state.all = data.list || [];
+            this.state.filtered = data.list || [];
+            this.state.total = data.total || 0;
+            this.state.pages = data.pages || 0;
+
+            this.renderTable();
+            this.renderPagination();
+        },
+    };
+
+    $(document).ready(function () {
+        admin402.init();
+    });
+</script>
+</body>
+</html>
